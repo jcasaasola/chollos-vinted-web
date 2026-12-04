@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chollos Vinted Grupo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: una herramienta de grupo para comprar y revender ropa
+   IDEA el escaparate de Vinted pegado a la libreta de cuentas de la pandilla
+   PICTURE el propio escaparate de prendas con foto, y las deudas como flechas entre los cuatro
+   COLOUR blanco, tinta casi negra, verde Vinted #007782 dominante, coral #ff5a36 para chollos, azul para reservado
+   TYPE Outfit para títulos y cifras, Inter para el texto
+   LAYOUT barra verde con quién eres y pestañas; filtros arriba y rejilla de tarjetas; en móvil todo en una columna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1514);--ink:light-dark(#14191a,#e9f1f0);--soft:light-dark(#5d6869,#9fb0ae);--line:light-dark(#e3e8e8,#24302f);--card:light-dark(#ffffff,#131d1c);--tint:light-dark(#eef7f7,#16292a);--vg:#007782;--vg2:light-dark(#005c64,#2fb3bd);--coral:#ff5a36;--res:#2f6fe0;--ok:#1d8a4e;--bad:#c2410c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Outfit,Inter,sans-serif}
+a{color:var(--vg2)}
+.top{background:var(--vg);color:#fff;padding:14px max(4vw,16px) 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top h1{font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0;letter-spacing:-.02em;flex:1 1 260px}
+.top select{background:#ffffff22;color:#fff;border:1px solid #ffffff66}
+.top option{color:#14191a}
+.sync{font-size:13px;opacity:.9;width:100%}
+.tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+.tabs a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap}
+.tabs a.on{background:var(--bg);color:var(--ink)}
+main{padding:18px max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
+button,select,input,textarea{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px}
+input[type=radio]{min-height:0;width:20px;height:20px;padding:0;accent-color:var(--vg)}
+button{cursor:pointer;font-weight:600}
+button.pri{background:var(--vg);border-color:var(--vg);color:#fff}
+button.ghost{background:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px;border:2px solid var(--line);background:var(--card)}
+.chip[aria-pressed=true]{border-color:var(--c,var(--vg));background:color-mix(in srgb,var(--c,var(--vg)) 18%,var(--card))}
+.filt{display:grid;gap:10px;margin-bottom:16px}
+.filt .row>*{flex:0 1 auto}
+.filt input[type=search]{flex:1 1 200px}
+.meta{color:var(--soft);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ph{aspect-ratio:3/4;background:var(--tint);position:relative;display:grid;place-items:center;color:var(--soft);font-size:13px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:8px;left:8px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:var(--coral)}
+.badge.r{left:auto;right:8px;background:var(--res)}
+.body{padding:10px 12px 12px;display:grid;gap:4px;flex:1}
+.brand{font-weight:700;font-size:13px;color:var(--c,var(--vg2))}
+.t{font-weight:600;line-height:1.3}
+.price{font-family:Outfit,sans-serif;font-size:24px;font-weight:700;white-space:nowrap}
+.gain{font-size:13px;font-weight:600}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.act a,.act button{flex:1 1 auto;text-align:center;min-height:40px;font-size:14px;padding:8px 10px;border-radius:10px}
+.act a{border:1px solid var(--line);text-decoration:none;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--tint);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-family:Outfit,sans-serif;font-size:clamp(22px,3vw,30px);white-space:nowrap}
+.kpi span{font-size:13px;color:var(--soft)}
+.list{display:grid;gap:12px}
+.buy{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.buy .ph{aspect-ratio:3/4;border-radius:10px;overflow:hidden}
+.pays{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pay{min-height:36px;font-size:13px;padding:4px 10px;border-radius:999px}
+.pay.si{background:color-mix(in srgb,var(--ok) 16%,var(--card));border-color:var(--ok)}
+#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--vg)}
+.card-login{background:var(--bg);color:var(--ink);border-radius:16px;padding:24px;display:grid;gap:12px;width:min(380px,100%)}
+.card-login h1{font-size:26px;margin:0}
+.pick{display:grid;gap:8px;max-height:52vh;overflow:auto;margin:6px 0}
+.pick button{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:6px;border-radius:12px;min-height:64px}
+.pick .ph{aspect-ratio:3/4;border-radius:8px;overflow:hidden;font-size:10px}
+.fotos-v{display:flex;gap:6px;flex-wrap:wrap}.fotos-v img{width:64px;height:84px;object-fit:cover;border-radius:8px}
+.est{background:var(--tint);border-radius:12px;padding:10px 12px;font-size:15px}
+.pay.no{background:color-mix(in srgb,var(--bad) 12%,var(--card));border-color:var(--bad)}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:20px}
+.who div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.who b{font-family:Outfit,sans-serif;font-size:26px;display:block;white-space:nowrap}
+.debt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.debt .arrow{font-family:Outfit,sans-serif;font-size:20px;font-weight:600;flex:1 1 240px}
+.empty{padding:28px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:14px}
+.note{font-size:14px;color:var(--soft);margin-top:18px}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(520px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog form{display:grid;gap:10px;padding:18px}
+dialog h3{margin:0 0 4px;font-size:22px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9;max-width:92vw}
+@media(max-width:600px){.buy{grid-template-columns:76px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.price{font-size:20px}}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <form id="f-login" class="card-login">
+    <h1>Chollos Vinted del grupo</h1>
+    <p class="meta" style="margin:0">Entra con tu email y tu contraseña.</p>
+    <label>Email<input id="l-email" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="l-pass" type="password" autocomplete="current-password" required></label>
+    <p id="l-err" class="neg" style="margin:0" hidden></p>
+    <button class="pri">Entrar</button>
+  </form>
+</div>
+<header class="top" hidden>
+  <div class="row">
+    <h1>Chollos Vinted del grupo</h1>
+    <label style="color:#fff;font-weight:500">Soy
+      <select id="yo"></select>
+    </label>
+    <button id="salir" style="min-height:36px;padding:4px 12px;background:transparent;color:#fff;border:1px solid #ffffff80">Salir</button>
+  </div>
+  <div class="sync" id="sync">Conectando…</div>
+  <button id="b-avisos" hidden style="margin:6px 0 0;min-height:36px;padding:4px 12px;background:transparent;color:#fff;border:1px solid #ffffff80">📲 Avisos en el móvil</button>
+  <nav class="tabs">
+    <a href="#ofertas" id="t-ofertas">Ofertas</a>
+    <a href="#compras" id="t-compras">Compras del grupo</a>
+    <a href="#cuentas" id="t-cuentas">Cuentas</a>
+  </nav>
+</header>
+<main hidden>
+  <section id="v-ofertas">
+    <div class="filt">
+      <div class="chips" id="f-marcas" aria-label="Marcas"></div>
+      <div class="row">
+        <div class="chips" id="f-tallas" aria-label="Tallas"></div>
+        <div class="chips" id="f-genero" aria-label="Hombre, mujer o unisex"></div>
+        <select id="f-tipo" aria-label="Tipo de prenda"><option value="">Todas las prendas</option><option value="sudadera">Sudaderas</option><option value="chaqueta">Chaquetas y abrigos</option><option value="pantalon">Pantalones</option><option value="manga_larga">Manga larga</option><option value="camiseta">Camisetas</option><option value="accesorio">Accesorios</option></select>
+        <select id="f-orden" aria-label="Ordenar"><option value="ben">Más beneficio</option><option value="precio">Más baratas</option><option value="nuevo">Más nuevas</option></select>
+        <button class="chip" id="f-chollo" aria-pressed="false">Solo chollos</button>
+        <input type="search" id="f-q" placeholder="Buscar prenda…">
+      </div>
+      <div class="meta" id="f-n"></div>
+    </div>
+    <div class="grid" id="ofertas"></div>
+  </section>
+  <section id="v-compras" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="row" style="margin-bottom:10px"><button class="pri" id="nueva">Añadir compra de ropa</button><button class="pri" id="nueva-z">👟 Añadir zapatillas</button><button id="vender-r">💸 Vender ropa</button><button id="vender-z">💸 Vender zapatillas</button><span class="meta">Cada compra se reparte entre los cuatro a partes iguales. Pulsa un nombre para marcar si ya ha pagado su parte.</span></div>
+    <div class="chips" id="f-cat" style="margin-bottom:14px"><button class="chip" data-cat="" aria-pressed="true">Todo</button><button class="chip" data-cat="ropa" aria-pressed="false">Ropa</button><button class="chip" data-cat="zapatillas" aria-pressed="false">👟 Zapatillas</button></div>
+    <div class="list" id="compras"></div>
+  </section>
+  <section id="v-cuentas" hidden>
+    <div class="who" id="saldos"></div>
+    <h2 style="font-size:24px;margin:0 0 10px">Quién debe a quién</h2>
+    <div class="list" id="deudas"></div>
+    <p class="note">Las deudas se compensan: si Juanma te debe 5 € y tú le debes 8 €, aquí solo verás que tú le debes 3 €. Cuando alguien compra, los otros tres le deben su parte; cuando alguien cobra una venta, debe su parte a los otros tres. «Saldado» marca como pagadas todas las partes pendientes entre esas dos personas.</p>
+  </section>
+</main>
+
+<dialog id="dlg"><form id="fm" method="dialog"></form></dialog>
+<div class="msg" id="msg" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const M = ["Javi", "Juanma", "Terri", "Fonsi"];
+const MARCAS = [["Scuffers","#1d8a4e"],["Nude Project","#0f8f8a"],["Eme Studios","#b58a00"],["Yuxus","#7b3fc4"],["Twojeys","#d1338a"],["Fake Gods","#e0670f"],["Cold Culture","#6b5b4b"]];
+const MARCAS_Z = [["Adidas","#1c1c1c"],["New Balance","#9a2f2f"],["Nike","#e2552d"],["Otra marca","#5a6b78"]];
+const MODELOS_Z = ["Samba OG","Spezial","Gazelle","Gazelle Indoor","Campus","550","530","9060","2002R","1906R","Air Force 1","Dunk Low","Air Max"];
+const TALLAS_Z = ["36","36.5","37","37.5","38","38.5","39","40","40.5","41","42","42.5","43","44","44.5","45","46","47"];
+const COL = Object.fromEntries([...MARCAS, ...MARCAS_Z]);
+const esZ = (c) => c.cat === "zapatillas";
+let filtroCat = "";
+const TALLAS = ["S","M","L","XL"];
+const RUTA = "~/vinted-telegram-bot/datos/app_productos.json";
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = (n) => (Math.round((+n || 0) * 100) / 100).toLocaleString("es-ES", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €";
+const sg = (n) => (n >= 0 ? "+" : "−") + eur(Math.abs(n));
+const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const enlace = (u) => (typeof u === "string" && u.startsWith("https://")) ? u : "";
+const foto = (u) => /^https:\/\//.test(u || "") ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "Sin foto";
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+let puedeEscribir = true;
+const sb = window.supabase.createClient(window.CHOLLOS_CONFIG.url, window.CHOLLOS_CONFIG.anonKey);
+/* compras: cada fila es {id, datos}; en la app se usa como {id, ...datos} */
+const db = {
+  collection(tabla) {
+    return {
+      doc(id) {
+        return {
+          async update(cambios) {
+            const cur = compras.find((x) => x.id === id) || {};
+            const {id: _, ...datos} = {...cur, ...cambios};
+            const {error} = await sb.from(tabla).update({datos}).eq("id", id);
+            if (error) throw error;
+            await cargarCompras();
+          },
+          async delete() {
+            const {error} = await sb.from(tabla).delete().eq("id", id);
+            if (error) throw error;
+            await cargarCompras();
+          },
+        };
+      },
+      async add(datos) {
+        const {error} = await sb.from(tabla).insert({datos});
+        if (error) throw error;
+        await cargarCompras();
+      },
+    };
+  },
+};
+/* fotos de las compras: al almacén «fotos» de Supabase; se guarda su enlace */
+const assets = {
+  async upload(archivo) {
+    const ext = (archivo.type || "").includes("png") ? "png" : "jpg";
+    const ruta = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+    const {error} = await sb.storage.from("fotos").upload(ruta, archivo, {contentType: archivo.type || "image/jpeg"});
+    if (error) throw error;
+    return {id: sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl};
+  },
+};
+let productos = [], compras = [], syncInfo = null, sincronizando = false, peticion = null, mercado = {}, avisos = null;
+const TIPOS_R = [["sudadera","Sudadera / jersey"],["chaqueta","Chaqueta / abrigo"],["pantalon","Pantalón"],["manga_larga","Camiseta manga larga"],["camiseta","Camiseta"],["accesorio","Accesorio"]];
+const PATRONES = [  // los mismos que usa el bot para saber qué tipo de prenda es
+  ["accesorio", /\bgorra|\bcap\b|beanie|\bgorro|bucket hat|bolso|\bbag\b|tote|mochila|backpack|ri[nñ]onera|calcetines|\bsocks\b|cintur[oó]n|\bbelt\b|bufanda|guantes|llavero/],
+  ["chaqueta", /chaqueta|jacket|cazadora|abrigo|chaleco|veste|giacca|bomber|anorak|puffer|plum[ií]fero|parka|cortavientos|\bcoat\b|gabardina|varsity|sobrecamisa|overshirt/],
+  ["manga_larga", /manga larga|long ?sleeve|longsleeve|\bl\/s\b/],
+  ["sudadera", /sudadera|hoodie|hoody|sweat|crewneck|felpa|\bpull|jersey|jumper|knit|\bpunto\b|zip/],
+  ["pantalon", /pantal|jeans?\b|vaquero|\bpants\b|jogger|ch[aá]ndal|cargo|trouser|baggy|short|bermuda/],
+  ["camiseta", /camiseta|t-?shirt|\btee\b|camisa|\bpolo\b|\btop\b|tank/],
+];
+const adivinaTipo = (t) => { const n = (t || "").toLowerCase(); return (PATRONES.find(([, r]) => r.test(n)) || [""])[0]; };
+const ENVIO = 4; // como en el bot: beneficio = reventa − lo pagado − 4 € de envío
+const reventaMercado = (marca, tipo) => { const r = mercado?.[marca]?.[tipo]; return r ? [r[0], r[1]] : null; };
+const F = store.get("filtros", {marcas: [], tallas: [], tipo: "", orden: "ben", chollo: false, q: ""});
+let yo = store.get("yo", "Javi");
+
+function aviso(t) { const m = $("msg"); m.textContent = t; m.style.display = "block"; clearTimeout(aviso.t); aviso.t = setTimeout(() => m.style.display = "none", 3500); }
+
+/* ---------- vista y filtros ---------- */
+$("yo").innerHTML = M.map((m) => `<option ${m === yo ? "selected" : ""}>${m}</option>`).join("");
+$("yo").onchange = (e) => { yo = e.target.value; store.set("yo", yo); };
+function vista() {
+  const v = ["ofertas","compras","cuentas"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "ofertas";
+  for (const k of ["ofertas","compras","cuentas"]) { $("v-" + k).hidden = k !== v; $("t-" + k).classList.toggle("on", k === v); }
+}
+addEventListener("hashchange", vista); vista();
+
+function chips(el, lista, sel, color) {
+  el.innerHTML = lista.map((x) => `<button class="chip" data-v="${esc(x)}" aria-pressed="${sel.includes(x)}" style="--c:${color ? COL[x] : "var(--vg)"}">${esc(x)}</button>`).join("");
+  el.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const v = b.dataset.v; const i = sel.indexOf(v); i < 0 ? sel.push(v) : sel.splice(i, 1); b.setAttribute("aria-pressed", i < 0); guardarF(); };
+}
+chips($("f-marcas"), MARCAS.map((m) => m[0]), F.marcas, true);
+chips($("f-tallas"), TALLAS, F.tallas, false);
+if (!Array.isArray(F.genero)) F.genero = [];
+chips($("f-genero"), ["Hombre", "Mujer", "Unisex"], F.genero, false);
+// lo de hombre no sale en mujer ni al revés; lo unisex vale para los dos, así que sale en Hombre, en Mujer y en Unisex
+const gen = (p) => p.genero || "unisex";
+const pasaGenero = (p) => !F.genero.length || F.genero.some((g) => { g = g.toLowerCase(); return gen(p) === g || gen(p) === "unisex"; });
+$("f-tipo").value = F.tipo; $("f-orden").value = F.orden; $("f-q").value = F.q; $("f-chollo").setAttribute("aria-pressed", F.chollo);
+$("f-tipo").onchange = (e) => { F.tipo = e.target.value; guardarF(); };
+$("f-orden").onchange = (e) => { F.orden = e.target.value; guardarF(); };
+$("f-q").oninput = (e) => { F.q = e.target.value; guardarF(); };
+$("f-chollo").onclick = (e) => { F.chollo = !F.chollo; e.target.setAttribute("aria-pressed", F.chollo); guardarF(); };
+function guardarF() { store.set("filtros", F); pintarOfertas(); }
+
+function pintarOfertas() {
+  const q = F.q.trim().toLowerCase();
+  let l = productos.filter((p) => (!F.marcas.length || F.marcas.includes(p.marca)) && (!F.tallas.length || F.tallas.includes(p.talla))
+    && (!F.tipo || p.tipo === F.tipo) && pasaGenero(p) && (!F.chollo || p.chollo) && (!q || String(p.titulo).toLowerCase().includes(q)));
+  const ben = (p) => p.beneficio ? p.beneficio[1] : -999;
+  l.sort(F.orden === "precio" ? (a, b) => a.precio - b.precio : F.orden === "nuevo" ? (a, b) => (b.visto || 0) - (a.visto || 0) : (a, b) => ben(b) - ben(a));
+  $("f-n").textContent = productos.length ? `${l.length} de ${productos.length} ofertas` : "";
+  if (!productos.length) { $("ofertas").innerHTML = `<div class="empty" style="grid-column:1/-1">Todavía no hay ofertas. Aparecen cuando Javi carga lo que encuentra el bot.</div>`; return; }
+  if (!l.length) { $("ofertas").innerHTML = `<div class="empty" style="grid-column:1/-1">Ninguna oferta con estos filtros.</div>`; return; }
+  $("ofertas").innerHTML = l.map((p) => {
+    const b = p.beneficio, u = enlace(p.url);
+    return `<article class="card" style="--c:${COL[p.marca] || "var(--vg)"}">
+      <div class="ph">${foto(p.foto)}${p.chollo ? `<span class="badge">Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}</div>
+      <div class="body"><span class="brand">${esc(p.marca)}</span><span class="t">${esc(p.titulo)}</span>
+      <span class="meta">Talla ${esc(p.talla)} · ${gen(p) === "mujer" ? "Mujer" : gen(p) === "hombre" ? "Hombre" : "Unisex"} · ${esc(p.estado)}</span>
+      <span class="price">${eur(p.precio)}</span><span class="meta">${eur(p.total)} con protección</span>
+      <span class="gain ${b ? (b[1] > 0 ? "pos" : "neg") : ""}">${b ? `Beneficio posible ${sg(b[0])} a ${sg(b[1])}` : "Reventa: sin datos"}</span>
+      <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Ver en Vinted</a>` : ""}<button data-buy="${esc(p.id)}">La compramos</button></div></div></article>`;
+  }).join("");
+}
+$("ofertas").onclick = (e) => { const b = e.target.closest("[data-buy]"); if (b) dlgCompra(null, productos.find((p) => p.id === b.dataset.buy)); };
+
+/* ---------- compras y rendimiento ---------- */
+const coste = (c) => (+c.precio || 0) + (+c.gastos || 0);
+const MARGEN = 5; // beneficio estimado = precio de venta − lo que costó, ± 5 €
+const estimado = (c, precio) => { const b = (+precio || 0) - coste(c); return [b - MARGEN, b + MARGEN]; };
+const fotoDe = (c) => c.foto || c.anuncio?.fotos?.[0] || "";
+function pintarCompras() {
+  const inv = compras.reduce((s, c) => s + coste(c), 0);
+  const vend = compras.filter((c) => c.venta);
+  const cobrado = vend.reduce((s, c) => s + (+c.venta.precio || 0), 0);
+  const ben = vend.reduce((s, c) => s + (+c.venta.precio || 0) - coste(c), 0);
+  const stock = compras.filter((c) => !c.venta);
+  const est = stock.reduce((a, c) => {
+    if (+c.objetivo) { const e = estimado(c, c.objetivo); return [a[0] + e[0], a[1] + e[1]]; }
+    return c.reventa ? [a[0] + c.reventa[0] - coste(c) - ENVIO, a[1] + c.reventa[1] - coste(c) - ENVIO] : a;
+  }, [0, 0]);
+  $("kpis").innerHTML = [
+    [eur(inv), `invertido en ${compras.length} artículos`], [eur(cobrado), `cobrado de ${vend.length} vendidas`],
+    [sg(ben), `beneficio de lo vendido · ${sg(ben / 4)} cada uno`],
+    [stock.length ? `${sg(est[0])} a ${sg(est[1])}` : "—", `beneficio estimado de ${stock.length} sin vender (${stock.filter((c) => +c.objetivo).length} en venta)`],
+  ].map(([b, s]) => `<div class="kpi"><b class="num">${b}</b><span>${s}</span></div>`).join("");
+  if (!compras.length) { $("compras").innerHTML = `<div class="empty">Aún no habéis apuntado compras. Pulsa «Añadir compra», o «La compramos» en una oferta.</div>`; return; }
+  const l = [...compras].filter((c) => !filtroCat || (filtroCat === "zapatillas") === esZ(c)).sort((a, b) => (b.creado || 0) - (a.creado || 0));
+  if (!l.length) { $("compras").innerHTML = `<div class="empty">No hay nada en esta sección todavía.</div>`; return; }
+  $("compras").innerHTML = l.map((c) => {
+    const cu = coste(c) / 4, u = enlace(c.url), v = c.venta;
+    const pagos = M.filter((m) => m !== c.comprador).map((m) => `<button type="button" class="pay ${c.pagos?.[m] ? "si" : "no"}" data-pay="${esc(c.id)}" data-m="${m}">${m} ${c.pagos?.[m] ? "pagado" : "debe " + eur(cu)}</button>`).join("");
+    const pv = v ? M.filter((m) => m !== v.cobrador).map((m) => `<button type="button" class="pay ${v.pagos?.[m] ? "si" : "no"}" data-pv="${esc(c.id)}" data-m="${m}">a ${m} ${v.pagos?.[m] ? "pagado" : eur(v.precio / 4)}</button>`).join("") : "";
+    const bn = v ? (+v.precio || 0) - coste(c) : null;
+    return `<article class="buy"><div class="ph">${foto(fotoDe(c))}</div><div>
+      <div class="row" style="justify-content:space-between"><span class="brand" style="--c:${COL[c.marca] || "var(--vg)"}">${esZ(c) ? "👟 " : ""}${esc(c.marca)}${c.talla ? " · talla " + esc(c.talla) : ""}</span><span class="meta">${esc(c.fecha)}</span></div>
+      <div class="t">${esc(c.prenda)}</div>
+      <div><b>${esc(c.comprador)}</b> pagó <b>${eur(coste(c))}</b>${+c.gastos ? ` (${eur(c.precio)} + ${eur(c.gastos)} de gastos)` : ""} · ${eur(cu)} cada uno</div>
+      <div class="pays">${pagos}</div>
+      ${v ? `<div style="margin-top:8px"><b>Vendida por ${eur(v.precio)}</b>${v.precio_subido && v.precio_subido !== v.precio ? ` <span class="meta">(subida por ${eur(v.precio_subido)})</span>` : ""} · cobró ${esc(v.cobrador)} · <span class="gain ${bn >= 0 ? "pos" : "neg"}">beneficio ${sg(bn)} (${sg(bn / 4)} cada uno)</span></div><div class="pays">${pv}</div>`
+         : `<div class="meta" style="margin-top:6px">${+c.objetivo ? (() => { const e = estimado(c, c.objetivo); return `<b>En venta por ${eur(c.objetivo)}</b> · beneficio estimado <span class="gain ${e[0] + MARGEN >= 0 ? "pos" : "neg"}">${sg(e[0])} a ${sg(e[1])}</span>`; })() : "Comprada, sin poner a la venta"}${c.reventa ? ` · reventa estimada ${eur(c.reventa[0])} – ${eur(c.reventa[1])}${+c.objetivo ? "" : ` · beneficio estimado <span class="gain">${sg(c.reventa[0] - coste(c) - ENVIO)} a ${sg(c.reventa[1] - coste(c) - ENVIO)}</span>`}` : ""}</div>`}
+      <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esZ(c) ? "Dónde la compramos" : "Anuncio"}</a>` : ""}${enlace(c.url_venta) ? `<a href="${esc(enlace(c.url_venta))}" target="_blank" rel="noopener">Nuestro anuncio</a>` : ""}<button data-ed="${esc(c.id)}">Editar</button>${v ? "" : `<button data-conf="${esc(c.id)}">${+c.objetivo ? "Cambiar venta" : "Poner a la venta"}</button><button data-sell="${esc(c.id)}">Marcar vendida</button>`}</div>
+    </div></article>`;
+  }).join("");
+}
+$("compras").onclick = async (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  const c = compras.find((x) => x.id === (t.dataset.pay || t.dataset.pv || t.dataset.ed || t.dataset.sell || t.dataset.conf)); if (!c) return;
+  if (t.dataset.ed) return dlgCompra(c);
+  if (t.dataset.conf) return dlgAnuncio(c);
+  if (t.dataset.sell) return dlgVenta(c);
+  if (t.dataset.pay) return guardar(c.id, {pagos: {...(c.pagos || {}), [t.dataset.m]: !c.pagos?.[t.dataset.m]}});
+  if (t.dataset.pv) return guardar(c.id, {venta: {...c.venta, pagos: {...(c.venta.pagos || {}), [t.dataset.m]: !c.venta.pagos?.[t.dataset.m]}}});
+};
+$("nueva").onclick = () => dlgCompra(null);
+$("nueva-z").onclick = () => dlgCompra(null, null, "zapatillas");
+$("vender-r").onclick = () => dlgElegir("ropa");
+$("vender-z").onclick = () => dlgElegir("zapatillas");
+$("f-cat").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  filtroCat = b.dataset.cat;
+  for (const x of $("f-cat").children) x.setAttribute("aria-pressed", x === b);
+  pintarCompras();
+};
+
+async function guardar(id, cambios) {
+  if (!db) return aviso("Sin conexión con la base de datos compartida.");
+  try { await db.collection("compras").doc(id).update(cambios); }
+  catch (e) { aviso(e?.code === "invalid_argument" ? "No tienes permiso para cambiar las compras (pide acceso de colaborador)." : "No se pudo guardar. Prueba otra vez."); }
+}
+
+function dlgCompra(c, p, cat) {
+  const z = c ? esZ(c) : cat === "zapatillas";
+  const x = c || (z ? {prenda: "", marca: "Adidas", talla: "42", url: "", precio: "", gastos: 0, comprador: yo, fecha: hoy()}
+    : {prenda: p?.titulo || "", marca: p?.marca || MARCAS[0][0], talla: p?.talla || "M", url: p?.url || "", precio: p?.total ?? "", gastos: 0, comprador: yo, fecha: hoy()});
+  const marcas = z ? MARCAS_Z : MARCAS, tallas = z ? TALLAS_Z : ["XS",...TALLAS,"XXL"];
+  $("fm").innerHTML = `<h3>${c ? "Editar" : "Nueva compra del grupo"}${z ? " · 👟 zapatillas" : ""}</h3>
+    <label>${z ? "Modelo" : "Prenda"}<input id="c-prenda" required value="${esc(x.prenda)}" ${z ? `list="l-modelos" placeholder="Samba OG blancas, 550 grises…"` : ""}></label>
+    ${z ? `<datalist id="l-modelos">${MODELOS_Z.map((m) => `<option value="${esc(m)}">`).join("")}</datalist>` : ""}
+    <div class="two"><label>Marca<select id="c-marca">${marcas.map((m) => `<option ${m[0] === x.marca ? "selected" : ""}>${esc(m[0])}</option>`).join("")}${z ? "" : `<option ${COL[x.marca] ? "" : "selected"}>Otra</option>`}</select></label>
+    <label>Talla<select id="c-talla">${tallas.map((t) => `<option ${t === String(x.talla) ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
+    ${z ? "" : `<label>Tipo de prenda<select id="c-tipo"><option value="">— elige —</option>${TIPOS_R.map(([v, n]) => `<option value="${v}" ${v === (x.tipo || adivinaTipo(x.prenda)) ? "selected" : ""}>${n}</option>`).join("")}</select></label>`}
+    <div class="two"><label>Pagado (€)<input id="c-precio" type="number" step="0.01" min="0" required value="${esc(x.precio)}"></label>
+    <label>Gastos extra (€)<input id="c-gastos" type="number" step="0.01" min="0" value="${esc(x.gastos || 0)}"></label></div>
+    <div class="two"><label>Lo pagó<select id="c-comprador">${M.map((m) => `<option ${m === x.comprador ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+    <label>Fecha<input id="c-fecha" type="date" value="${esc(x.fecha)}"></label></div>
+    ${z ? "" : `<div class="est" id="c-est"></div>`}
+    <label>${z ? "Dónde la compramos (enlace)" : "Enlace del anuncio"}<input id="c-url" type="url" value="${esc(x.url)}" placeholder="https://…"></label>
+    <label>Foto<input id="c-foto" type="file" accept="image/*"></label>
+    <div class="row" style="justify-content:space-between">${c ? `<button type="button" class="ghost" id="c-del">Borrar</button>` : "<span></span>"}<div class="row"><button type="button" class="ghost" id="c-no">Cancelar</button><button class="pri" id="c-ok">Guardar</button></div></div>`;
+  $("dlg").showModal();
+  $("c-no").onclick = () => $("dlg").close();
+  let reventaCalc = null;
+  const calcEst = () => {
+    if (z) return;
+    reventaCalc = reventaMercado($("c-marca").value, $("c-tipo").value);
+    const pagado = (+$("c-precio").value || 0) + (+$("c-gastos").value || 0);
+    if (!$("c-tipo").value) { $("c-est").textContent = "Elige el tipo de prenda para ver la reventa y el beneficio estimados."; return; }
+    if (!reventaCalc) { $("c-est").textContent = "Aún no hay suficientes anuncios de esta marca y tipo para estimar la reventa."; return; }
+    const lo = reventaCalc[0] - pagado - ENVIO, hi = reventaCalc[1] - pagado - ENVIO;
+    $("c-est").innerHTML = `Reventa estimada <b>${eur(reventaCalc[0])} – ${eur(reventaCalc[1])}</b>` + (pagado
+      ? ` · beneficio estimado <b class="${hi >= 0 ? "pos" : "neg"}">${sg(lo)} a ${sg(hi)}</b> (${sg(lo / 4)} a ${sg(hi / 4)} cada uno)` : "");
+  };
+  if (!z) {
+    $("c-prenda").addEventListener("input", () => { if (!$("c-tipo").dataset.toc) { const t = adivinaTipo($("c-prenda").value); if (t) $("c-tipo").value = t; } calcEst(); });
+    $("c-tipo").onchange = () => { $("c-tipo").dataset.toc = 1; calcEst(); };
+    ["c-marca", "c-precio", "c-gastos"].forEach((id) => $(id).addEventListener("input", calcEst));
+    $("c-marca").addEventListener("change", calcEst);
+    calcEst();
+  }
+  if (c) $("c-del").onclick = () => {
+    const b = $("c-del"); if (b.dataset.sure) { $("dlg").close(); db?.collection("compras").doc(c.id).delete().catch(() => aviso("No se pudo borrar.")); return; }
+    b.dataset.sure = 1; b.textContent = "Pulsa otra vez para borrarla";
+  };
+  $("fm").onsubmit = async (e) => {
+    e.preventDefault();
+    const d = {prenda: $("c-prenda").value.trim(), marca: $("c-marca").value, talla: $("c-talla").value, precio: +$("c-precio").value || 0,
+      gastos: +$("c-gastos").value || 0, comprador: $("c-comprador").value, fecha: $("c-fecha").value || hoy(), url: enlace($("c-url").value.trim()),
+      cat: z ? "zapatillas" : "ropa"};
+    if (!z) { d.tipo = $("c-tipo").value || ""; if (reventaCalc) d.reventa = reventaCalc; else if (!p?.reventa && !c?.reventa) d.reventa = null; }
+    if (!d.prenda) return;
+    const archivo = $("c-foto").files?.[0];
+    $("dlg").close();
+    if (!db) return aviso("Sin conexión con la base de datos compartida.");
+    try {
+      if (archivo && assets) {
+        try { d.foto = (await assets.upload(archivo)).id; } catch (er) { aviso("No se pudo subir la foto; guardo el resto."); }
+      }
+      if (c) {
+        const pagos = Object.fromEntries(M.filter((m) => m !== d.comprador).map((m) => [m, d.comprador === c.comprador ? !!c.pagos?.[m] : false]));
+        await db.collection("compras").doc(c.id).update({...d, pagos});
+      } else {
+        await db.collection("compras").add({...d, foto: d.foto || p?.foto || "", reventa: d.reventa || p?.reventa || null, creado: Date.now(), venta: null,
+          pagos: Object.fromEntries(M.filter((m) => m !== d.comprador).map((m) => [m, false]))});
+        aviso("Compra apuntada"); location.hash = "#compras";
+      }
+    } catch (er) { aviso(er?.code === "invalid_argument" ? "No tienes permiso para apuntar compras (pide acceso de colaborador)." : "No se pudo guardar."); }
+  };
+}
+
+/* ---------- avisos en el móvil (ntfy) ---------- */
+$("b-avisos").onclick = () => {
+  if (!avisos?.tema) return;
+  const serv = enlace(avisos.servidor) || "https://ntfy.sh";
+  const web = `${serv.replace(/\/$/, "")}/${encodeURIComponent(avisos.tema)}`;
+  $("fm").innerHTML = `<h3>📲 Avisos en el móvil</h3>
+    <p style="margin:0">Cada vez que entre una oferta nueva en la app, baje o suba de precio, se reserve o se venda, os llega una notificación al móvil. Al tocarla se abre la app.</p>
+    <ol style="margin:0;padding-left:20px;display:grid;gap:6px">
+      <li>Instala la app gratuita <b>ntfy</b> (App Store o Google Play).</li>
+      <li>Ábrela, pulsa <b>+</b> (suscribirse a un tema) y escribe este tema:</li>
+    </ol>
+    <div class="row"><input id="av-tema" readonly value="${esc(avisos.tema)}" style="flex:1;min-width:0"><button type="button" id="av-copiar">Copiar</button></div>
+    <p class="meta" style="margin:0">El tema funciona como una contraseña: no lo compartáis fuera del grupo. En el ordenador también podéis verlos en <a href="${esc(web)}" target="_blank" rel="noopener">esta página</a>.</p>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="pri" id="av-ok">Listo</button></div>`;
+  $("dlg").showModal();
+  $("av-ok").onclick = () => $("dlg").close();
+  $("av-copiar").onclick = () => { navigator.clipboard?.writeText(avisos.tema).then(() => aviso("Tema copiado"), () => { $("av-tema").select(); }); };
+};
+
+/* ---------- vender: 1) elegir lo comprado  2) configurar la venta ---------- */
+function dlgElegir(cat) {
+  const z = cat === "zapatillas";
+  const l = compras.filter((c) => !c.venta && esZ(c) === z).sort((a, b) => (b.creado || 0) - (a.creado || 0));
+  $("fm").innerHTML = `<h3>💸 Vender ${z ? "zapatillas" : "ropa"}</h3>
+    <p class="meta" style="margin:0">Elige qué ${z ? "zapatillas" : "prenda"} queréis vender.</p>
+    <div class="pick">${l.length ? l.map((c) => `<button type="button" data-id="${esc(c.id)}"><div class="ph">${foto(fotoDe(c))}</div>
+      <div><b>${esc(c.prenda)}</b><div class="meta">${esc(c.marca)}${c.talla ? " · talla " + esc(c.talla) : ""} · costó ${eur(coste(c))}</div></div>
+      <span class="meta">${+c.objetivo ? "en venta" : ""}</span></button>`).join("")
+      : `<div class="empty">No tenéis ${z ? "zapatillas" : "ropa"} comprada sin vender. Apúntala primero con «${z ? "👟 Añadir zapatillas" : "Añadir compra de ropa"}».</div>`}</div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="e-no">Cancelar</button></div>`;
+  $("dlg").showModal();
+  $("e-no").onclick = () => $("dlg").close();
+  $("fm").querySelector(".pick").onclick = (e) => {
+    const b = e.target.closest("button[data-id]"); if (!b) return;
+    const c = compras.find((x) => x.id === b.dataset.id); if (c) dlgAnuncio(c);
+  };
+}
+
+function dlgAnuncio(c) {
+  const an = c.anuncio || {};
+  let fotos = [...(an.fotos || (c.foto ? [c.foto] : []))];
+  const pintarFotos = () => { $("a-fotos").innerHTML = fotos.filter((f) => /^https:\/\//.test(f)).map((f) => `<img src="${esc(f)}" alt="" referrerpolicy="no-referrer">`).join("") || `<span class="meta">Sin fotos todavía</span>`; };
+  $("fm").innerHTML = `<h3>Configurar la venta</h3>
+    <p class="meta" style="margin:0">${esc(c.prenda)} · ${esc(c.marca)}${c.talla ? " · talla " + esc(c.talla) : ""} · <b>costó ${eur(coste(c))}</b></p>
+    <label>Título del anuncio<input id="a-tit" required value="${esc(an.titulo || c.prenda)}"></label>
+    <label>Descripción<textarea id="a-desc" rows="3" placeholder="Estado, talla, detalles…">${esc(an.descripcion || "")}</textarea></label>
+    <div class="two"><label>Estado<select id="a-estado">${["Nuevo con etiquetas","Nuevo sin etiquetas","Muy bueno","Bueno","Satisfactorio"].map((e) => `<option ${e === (an.estado || "Muy bueno") ? "selected" : ""}>${e}</option>`).join("")}</select></label>
+    <label>Precio de venta (€)<input id="a-precio" type="number" step="0.01" min="0" required value="${esc(c.objetivo || "")}"></label></div>
+    <div class="est" id="a-est">Pon el precio de venta para ver el beneficio estimado.</div>
+    <label>Fotos del producto<input id="a-file" type="file" accept="image/*" multiple></label>
+    <div class="fotos-v" id="a-fotos"></div>
+    <label>Enlace de nuestro anuncio en Vinted<input id="a-url" type="url" value="${esc(c.url_venta || "")}" placeholder="https://www.vinted.es/items/… (cuando lo subáis)"></label>
+    <div class="row" style="justify-content:space-between">${+c.objetivo ? `<button type="button" class="ghost" id="a-quitar">Quitar de la venta</button>` : "<span></span>"}<div class="row"><button type="button" class="ghost" id="a-no">Cancelar</button><button class="pri">Poner a la venta</button></div></div>`;
+  $("dlg").showModal();
+  pintarFotos();
+  const calc = () => {
+    const p = +$("a-precio").value;
+    if (!p) { $("a-est").textContent = "Pon el precio de venta para ver el beneficio estimado."; return; }
+    const [lo, hi] = estimado(c, p);
+    $("a-est").innerHTML = `Beneficio estimado: <b class="${lo + MARGEN >= 0 ? "pos" : "neg"}">${sg(lo)} a ${sg(hi)}</b> (±${MARGEN} € sobre ${eur(p)} − ${eur(coste(c))}) · ${sg(lo / 4)} a ${sg(hi / 4)} cada uno`;
+  };
+  $("a-precio").oninput = calc; calc();
+  $("a-file").onchange = async () => {
+    const fs = [...($("a-file").files || [])]; if (!fs.length) return;
+    if (!assets) return aviso("No se pueden subir fotos desde aquí.");
+    $("a-fotos").insertAdjacentHTML("beforeend", `<span class="meta" id="a-subiendo">subiendo ${fs.length} foto(s)…</span>`);
+    for (const f of fs) { try { fotos.push((await assets.upload(f)).id); } catch (e) { aviso("Una foto no se pudo subir."); } }
+    pintarFotos();
+  };
+  $("a-no").onclick = () => $("dlg").close();
+  if (+c.objetivo) $("a-quitar").onclick = () => { $("dlg").close(); guardar(c.id, {objetivo: null}); };
+  $("fm").onsubmit = (e) => {
+    e.preventDefault();
+    const precio = +$("a-precio").value || 0; if (!precio) return;
+    $("dlg").close();
+    guardar(c.id, {objetivo: precio, url_venta: enlace($("a-url").value.trim()),
+      anuncio: {titulo: $("a-tit").value.trim(), descripcion: $("a-desc").value.trim(), estado: $("a-estado").value, fotos, fecha: hoy()}});
+    aviso(`En venta por ${eur(precio)}`);
+  };
+}
+
+/* ---------- marcar vendida: pregunta si el precio cambió ---------- */
+function dlgVenta(c) {
+  const subido = +c.objetivo || 0;
+  $("fm").innerHTML = `<h3>Vendida: ${esc(c.prenda)}</h3>
+    ${subido ? `<p style="margin:0">La subisteis por <b>${eur(subido)}</b>. ¿Ha cambiado el precio al venderla?</p>
+      <div class="row"><label class="row" style="gap:6px"><input type="radio" name="cambio" value="no" checked> No, se vendió por ${eur(subido)}</label>
+      <label class="row" style="gap:6px"><input type="radio" name="cambio" value="si"> Sí, cambió</label></div>` : ""}
+    <label id="v-plab" ${subido ? "hidden" : ""}>Precio real de venta (€)<input id="v-precio" type="number" step="0.01" min="0" ${subido ? "" : "required"}></label>
+    <div class="two"><label>Lo cobró<select id="v-cob">${M.map((m) => `<option ${m === yo ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+    <label>Fecha<input id="v-fecha" type="date" value="${hoy()}"></label></div>
+    <div class="est" id="v-est"></div>
+    <p class="meta" style="margin:0">Quien cobra debe un cuarto de la venta a cada uno de los otros tres.</p>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="v-no">Cancelar</button><button class="pri">Guardar</button></div>`;
+  $("dlg").showModal(); $("v-no").onclick = () => $("dlg").close();
+  const precioFinal = () => {
+    const cambio = $("fm").querySelector("input[name=cambio]:checked")?.value || "si";
+    return cambio === "no" ? subido : (+$("v-precio").value || 0);
+  };
+  const calc = () => {
+    const p = precioFinal();
+    $("v-est").innerHTML = p ? `Beneficio real: <b class="${p - coste(c) >= 0 ? "pos" : "neg"}">${sg(p - coste(c))}</b> (${sg((p - coste(c)) / 4)} cada uno)` : "Pon el precio por el que se vendió.";
+  };
+  $("fm").querySelectorAll("input[name=cambio]").forEach((r) => r.onchange = () => {
+    const si = r.value === "si" && r.checked;
+    $("v-plab").hidden = !si; $("v-precio").required = si; calc();
+  });
+  $("v-precio").oninput = calc; calc();
+  $("fm").onsubmit = (e) => {
+    e.preventDefault();
+    const precio = precioFinal(); if (!precio) return;
+    const cob = $("v-cob").value; $("dlg").close();
+    guardar(c.id, {venta: {precio, precio_subido: subido || null, cobrador: cob, fecha: $("v-fecha").value || hoy(),
+      pagos: Object.fromEntries(M.filter((m) => m !== cob).map((m) => [m, false]))}});
+  };
+}
+
+/* ---------- cuentas ---------- */
+function deudas() {
+  const d = {}; M.forEach((a) => { d[a] = {}; M.forEach((b) => d[a][b] = 0); });
+  for (const c of compras) {
+    for (const m of M) if (m !== c.comprador && !c.pagos?.[m] && d[m]) d[m][c.comprador] = (d[m][c.comprador] || 0) + coste(c) / 4;
+    const v = c.venta; if (v) for (const m of M) if (m !== v.cobrador && !v.pagos?.[m] && d[v.cobrador]) d[v.cobrador][m] += (+v.precio || 0) / 4;
+  }
+  const netas = [];
+  M.forEach((a, i) => M.slice(i + 1).forEach((b) => { const n = (d[a][b] || 0) - (d[b][a] || 0); if (Math.abs(n) >= 0.005) netas.push(n > 0 ? {de: a, a: b, n} : {de: b, a: a, n: -n}); }));
+  return netas;
+}
+function pintarCuentas() {
+  const netas = deudas(); const saldo = Object.fromEntries(M.map((m) => [m, 0]));
+  netas.forEach((x) => { saldo[x.de] -= x.n; saldo[x.a] += x.n; });
+  $("saldos").innerHTML = M.map((m) => `<div><span class="meta">${m}${m === yo ? " (tú)" : ""}</span><b class="${saldo[m] > 0.004 ? "pos" : saldo[m] < -0.004 ? "neg" : ""}">${Math.abs(saldo[m]) < 0.005 ? "En paz" : saldo[m] > 0 ? "Le deben " + eur(saldo[m]) : "Debe " + eur(-saldo[m])}</b></div>`).join("");
+  $("deudas").innerHTML = netas.length ? netas.sort((a, b) => b.n - a.n).map((x) => `<div class="debt"><span class="arrow">${x.de} → ${x.a}: ${eur(x.n)}</span><button data-de="${x.de}" data-a="${x.a}">Saldado</button></div>`).join("")
+    : `<div class="empty">Nadie debe nada a nadie.</div>`;
+}
+$("deudas").onclick = async (e) => {
+  const b = e.target.closest("[data-de]"); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Pulsa otra vez para confirmar"; return; }
+  const p = [b.dataset.de, b.dataset.a]; b.disabled = true;
+  for (const c of compras) {
+    const cambios = {};
+    const pagos = {...(c.pagos || {})}; let ch = false;
+    for (const [x, y] of [p, [p[1], p[0]]]) if (c.comprador === y && pagos[x] === false) { pagos[x] = true; ch = true; }
+    if (ch) cambios.pagos = pagos;
+    if (c.venta) { const vp = {...(c.venta.pagos || {})}; let cv = false;
+      for (const [x, y] of [p, [p[1], p[0]]]) if (c.venta.cobrador === x && vp[y] === false) { vp[y] = true; cv = true; }
+      if (cv) cambios.venta = {...c.venta, pagos: vp}; }
+    if (Object.keys(cambios).length) await guardar(c.id, cambios);
+  }
+  aviso(`Saldado entre ${p[0]} y ${p[1]}`);
+};
+
+function pintar() { pintarOfertas(); pintarCompras(); pintarCuentas(); }
+function pintarSync(extra) {
+  const t = syncInfo?.actualizado ? new Date(syncInfo.actualizado).toLocaleString("es-ES", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : null;
+  $("sync").textContent = (t ? `Ofertas actualizadas el ${t} · ${syncInfo.n} productos` : "Las ofertas aún no se han cargado") + (extra ? " · " + extra : "");
+}
+
+async function cargarProductos() {
+  const filas = [];
+  for (let desde = 0; ; desde += 1000) {
+    const {data, error} = await sb.from("productos").select("*").range(desde, desde + 999);
+    if (error) { pintarSync("no se pudieron cargar las ofertas"); return; }
+    filas.push(...data);
+    if (data.length < 1000) break;
+  }
+  productos = filas.map((p) => ({...p, precio: +p.precio, total: +p.total}));
+  pintar();
+}
+async function cargarCompras() {
+  const {data, error} = await sb.from("compras").select("id,datos");
+  if (error) { pintarSync("no se pudieron cargar las compras"); return; }
+  compras = data.map((r) => ({...(r.datos || {}), id: r.id}));
+  pintar();
+}
+async function cargarMeta() {
+  const {data, error} = await sb.from("meta").select("clave,valor");
+  if (error) return;
+  const m = Object.fromEntries(data.map((r) => [r.clave, r.valor]));
+  syncInfo = m.sync || null; mercado = m.mercado?.precios || {}; avisos = m.avisos || null;
+  $("b-avisos").hidden = !avisos?.tema;
+  pintarSync();
+}
+let recarga = null;
+const recargarProductos = () => { clearTimeout(recarga); recarga = setTimeout(cargarProductos, 2000); };
+
+function icono() {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
+  x.fillStyle = "#007782"; x.beginPath(); x.roundRect(0, 0, 256, 256, 56); x.fill();
+  x.fillStyle = "#fff"; x.beginPath(); x.moveTo(78, 70); x.lineTo(128, 50); x.lineTo(178, 70); x.lineTo(210, 110); x.lineTo(180, 128); x.lineTo(172, 112); x.lineTo(172, 206); x.lineTo(84, 206); x.lineTo(84, 112); x.lineTo(76, 128); x.lineTo(46, 110); x.closePath(); x.fill();
+  x.fillStyle = "#ff5a36"; x.beginPath(); x.arc(128, 150, 24, 0, 7); x.fill();
+  return c.toDataURL("image/png");
+}
+
+let arrancada = false;
+async function arrancar() {
+  if (arrancada) return; arrancada = true;
+  $("login").hidden = true; document.querySelector("header.top").hidden = false; document.querySelector("main").hidden = false;
+  pintar(); pintarSync("cargando…");
+  await Promise.all([cargarMeta(), cargarCompras(), cargarProductos()]);
+  sb.channel("cambios")
+    .on("postgres_changes", {event: "*", schema: "public", table: "compras"}, () => cargarCompras())
+    .on("postgres_changes", {event: "*", schema: "public", table: "meta"}, () => cargarMeta())
+    .on("postgres_changes", {event: "*", schema: "public", table: "productos"}, recargarProductos)
+    .subscribe();
+  // por si el móvil corta la conexión en segundo plano: al volver a la web se recarga todo
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { cargarMeta(); cargarCompras(); cargarProductos(); } });
+  setInterval(() => { if (document.visibilityState === "visible") { cargarMeta(); cargarProductos(); } }, 2 * 60 * 1000);
+}
+function pedirLogin() {
+  $("login").hidden = false; document.querySelector("header.top").hidden = true; document.querySelector("main").hidden = true;
+}
+$("f-login").onsubmit = async (e) => {
+  e.preventDefault();
+  $("l-err").hidden = true;
+  const {error} = await sb.auth.signInWithPassword({email: $("l-email").value.trim(), password: $("l-pass").value});
+  if (error) { $("l-err").textContent = "Email o contraseña incorrectos."; $("l-err").hidden = false; return; }
+  arrancar();
+};
+$("salir").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+(async () => {
+  const {data} = await sb.auth.getSession();
+  if (data.session) arrancar(); else pedirLogin();
+})();
+}
+</script>
+</body>
+</html>
