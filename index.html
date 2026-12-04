@@ -112,6 +112,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}
     <label style="color:#fff;font-weight:500">Soy
       <select id="yo"></select>
     </label>
+    <button id="ajustes" style="min-height:36px;padding:4px 12px;background:transparent;color:#fff;border:1px solid #ffffff80">⚙️ Ajustes</button>
     <button id="salir" style="min-height:36px;padding:4px 12px;background:transparent;color:#fff;border:1px solid #ffffff80">Salir</button>
   </div>
   <div class="sync" id="sync">Conectando…</div>
@@ -238,7 +239,8 @@ function aviso(t) { const m = $("msg"); m.textContent = t; m.style.display = "bl
 
 /* ---------- vista y filtros ---------- */
 $("yo").innerHTML = M.map((m) => `<option ${m === yo ? "selected" : ""}>${m}</option>`).join("");
-$("yo").onchange = (e) => { yo = e.target.value; store.set("yo", yo); };
+function ponerYo(n) { if (!M.includes(n)) return; yo = n; store.set("yo", yo); $("yo").value = n; }
+$("yo").onchange = (e) => { ponerYo(e.target.value); sb.auth.updateUser({data: {nombre: yo}}).catch(() => {}); };
 function vista() {
   const v = ["ofertas","compras","cuentas"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "ofertas";
   for (const k of ["ofertas","compras","cuentas"]) { $("v-" + k).hidden = k !== v; $("t-" + k).classList.toggle("on", k === v); }
@@ -613,10 +615,41 @@ function icono() {
   return c.toDataURL("image/png");
 }
 
-let arrancada = false;
+let arrancada = false, usuario = null;
+$("ajustes").onclick = () => {
+  $("fm").innerHTML = `<h3>⚙️ Ajustes</h3>
+    <p class="meta" style="margin:0">Has entrado como <b>${esc(usuario?.email || "")}</b></p>
+    <label>Soy<select id="a-yo">${M.map((m) => `<option ${m === yo ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+    <p class="meta" style="margin:-6px 0 0">Se guarda en tu cuenta: en cualquier móvil u ordenador saldrás como esta persona.</p>
+    <h3 style="margin-top:8px">Cambiar contraseña</h3>
+    <label>Contraseña nueva<input id="a-p1" type="password" autocomplete="new-password" minlength="8"></label>
+    <label>Repítela<input id="a-p2" type="password" autocomplete="new-password" minlength="8"></label>
+    <p id="a-err" class="neg" style="margin:0" hidden></p>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="a-no">Cerrar</button><button class="pri">Guardar</button></div>`;
+  $("dlg").showModal();
+  $("a-no").onclick = () => $("dlg").close();
+  $("fm").onsubmit = async (e) => {
+    e.preventDefault();
+    const err = (t) => { $("a-err").textContent = t; $("a-err").hidden = false; };
+    const p1 = $("a-p1").value, p2 = $("a-p2").value, nombre = $("a-yo").value;
+    if (p1 || p2) {
+      if (p1.length < 8) return err("La contraseña tiene que tener al menos 8 caracteres.");
+      if (p1 !== p2) return err("Las dos contraseñas no coinciden.");
+    }
+    const cambios = {data: {nombre}};
+    if (p1) cambios.password = p1;
+    const {data, error} = await sb.auth.updateUser(cambios);
+    if (error) return err(/same/i.test(error.message) ? "La contraseña nueva es igual que la de ahora." : "No se pudo guardar: " + error.message);
+    usuario = data.user; ponerYo(nombre); $("dlg").close();
+    aviso(p1 ? "Contraseña cambiada" : "Guardado");
+  };
+};
 async function arrancar() {
   if (arrancada) return; arrancada = true;
   $("login").hidden = true; document.querySelector("header.top").hidden = false; document.querySelector("main").hidden = false;
+  const {data: u} = await sb.auth.getUser();
+  usuario = u?.user || null;
+  if (usuario?.user_metadata?.nombre) ponerYo(usuario.user_metadata.nombre);
   pintar(); pintarSync("cargando…");
   await Promise.all([cargarMeta(), cargarCompras(), cargarProductos()]);
   sb.channel("cambios")
