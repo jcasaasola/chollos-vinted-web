@@ -76,6 +76,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .kpi{background:var(--tint);border-radius:14px;padding:12px 14px}
 .kpi b{display:block;font-family:Outfit,sans-serif;font-size:clamp(22px,3vw,30px);white-space:nowrap}
 .kpi span{font-size:13px;color:var(--soft)}
+.hero{margin-bottom:8px}.hero .kpi b{font-size:clamp(28px,5vw,40px)}
 .list{display:grid;gap:12px}
 .buy{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
 .buy .ph{aspect-ratio:3/4;border-radius:10px;overflow:hidden}
@@ -208,6 +209,8 @@ input.mini{width:110px;flex:0 0 auto}
     <div id="historial"></div>
   </section>
   <section id="v-resultados" hidden>
+    <div class="panel" id="r-ganancias"></div>
+    <div class="panel"><h2>El dinero de cada uno</h2><p class="meta" id="r-personas-nota"></p><div class="scroll" id="r-personas"></div></div>
     <div class="kpis" id="r-kpis"></div>
     <div class="row" style="margin-bottom:16px">
       <button id="exp-compras">⬇️ Excel de compras y ventas</button>
@@ -215,7 +218,6 @@ input.mini{width:110px;flex:0 0 auto}
       <span class="meta">Se abren con Excel (Windows y Mac) o con Numbers (iPhone y Mac).</span>
     </div>
     <div class="panel"><h2>Beneficio por mes</h2><p class="meta">Lo ganado con lo vendido cada mes (precio de venta − gastos de la venta − lo que costó).</p><div class="bars" id="r-meses"></div></div>
-    <div class="panel"><h2>Ganancia de cada uno</h2><p class="meta">El beneficio se reparte entre los cuatro a partes iguales. «Ha adelantado» es lo que ha pagado de su bolsillo al comprar y «Ha cobrado», lo que ha recibido de las ventas.</p><div class="scroll" id="r-personas"></div></div>
     <div class="panel"><h2>¿Qué marca nos deja más?</h2><p class="meta">Beneficio de lo vendido por marca, y cuánto se gana por cada euro invertido (rentabilidad).</p><div class="bars" id="r-marcas"></div></div>
     <div class="panel"><h2>Por tipo de prenda</h2><p class="meta">Beneficio y rentabilidad de lo vendido por tipo.</p><div class="bars" id="r-tipos"></div></div>
     <div class="panel"><h2>Cuánto tardamos en vender</h2><p class="meta">Días desde la compra hasta la venta, por marca.</p><div class="bars" id="r-dias"></div></div>
@@ -430,20 +432,25 @@ function preciosSugeridos(c) {
   const merc = esZ(c) ? null : (c.reventa || reventaMercado(c.marca, c.tipo || adivinaTipo(c.prenda)));
   return {min, ganar5: Math.ceil(coste(c) + 20), ganar10: Math.ceil(coste(c) + 40), merc};
 }
+// beneficio estimado [mínimo, máximo] de lo que aún no se ha vendido: con el precio puesto si está en venta,
+// y si no, con lo que dice el mercado. Se usa igual en Compras y en Resultados.
+function estimadoStock(stock) {
+  return stock.reduce((a, c) => {
+    if (+c.objetivo) { const e = estimado(c, c.objetivo); return [a[0] + e[0], a[1] + e[1]]; }
+    return c.reventa ? [a[0] + c.reventa[0] - coste(c) - ENVIO, a[1] + c.reventa[1] - coste(c) - ENVIO] : a;
+  }, [0, 0]);
+}
 function pintarCompras() {
   const inv = compras.reduce((s, c) => s + coste(c), 0);
   const vend = compras.filter((c) => c.venta);
   const cobrado = vend.reduce((s, c) => s + neto(c.venta), 0);
   const ben = vend.reduce((s, c) => s + beneficioDe(c), 0);
   const stock = compras.filter((c) => !c.venta);
-  const est = stock.reduce((a, c) => {
-    if (+c.objetivo) { const e = estimado(c, c.objetivo); return [a[0] + e[0], a[1] + e[1]]; }
-    return c.reventa ? [a[0] + c.reventa[0] - coste(c) - ENVIO, a[1] + c.reventa[1] - coste(c) - ENVIO] : a;
-  }, [0, 0]);
+  const est = estimadoStock(stock);
   $("kpis").innerHTML = [
     [eur(inv), `invertido en ${compras.length} artículos`], [eur(cobrado), `cobrado de ${vend.length} vendidas`],
     [sg(ben), `beneficio de lo vendido · ${sg(ben / 4)} cada uno`],
-    [stock.length ? `${sg(est[0])} a ${sg(est[1])}` : "—", `beneficio estimado de ${stock.length} sin vender (${stock.filter((c) => +c.objetivo).length} en venta)`],
+    [stock.length ? `${sg(est[0])} a ${sg(est[1])}` : "—", `beneficio estimado de ${stock.length} sin vender (${stock.filter((c) => +c.objetivo).length} en venta; cuentan las que tienen precio puesto o de mercado)`],
   ].map(([b, s]) => `<div class="kpi"><b class="num">${b}</b><span>${s}</span></div>`).join("");
   pintarStockZ();
   if (!compras.length) { $("compras").innerHTML = `<div class="empty">Aún no habéis apuntado compras. Pulsa «Añadir compra», o «La compramos» en una oferta.</div>`; return; }
@@ -857,32 +864,48 @@ function pintarResultados() {
   const ben = vend.reduce((s, c) => s + beneficioDe(c), 0), invV = vend.reduce((s, c) => s + coste(c), 0);
   const ds = vend.map((c) => dias(c.fecha, c.venta.fecha)).filter((d) => d !== null);
   const parados = compras.filter((c) => !c.venta && (dias(c.fecha) ?? 0) >= DIAS_PARADA).length;
-  const mesAct = hoy().slice(0, 7), estemes = resumenMeses().find((x) => x.mes === mesAct);
+  const mesAct = hoy().slice(0, 7), benMes = resumenMeses().find((x) => x.mes === mesAct)?.beneficio || 0;
+  const cl = (n) => n >= 0 ? "pos" : "neg";
+  // ganancias: el total del grupo, lo de cada uno (los cuatro lo mismo) y de dónde sale
+  const vendidoPor = vend.reduce((s, c) => s + (+c.venta.precio || 0), 0), gastosV = vend.reduce((s, c) => s + (+c.venta.gastos || 0), 0);
+  const stock = compras.filter((c) => !c.venta), enStock = stock.reduce((s, c) => s + coste(c), 0);
+  const est = estimadoStock(stock), conDatos = stock.filter((c) => +c.objetivo || c.reventa).length;
+  $("r-ganancias").innerHTML = `<h2>💰 Lo que hemos ganado</h2>
+    <div class="kpis hero">
+      <div class="kpi"><b class="${cl(ben)}">${sg(ben)}</b><span>Ganancia total del grupo</span></div>
+      <div class="kpi"><b class="${cl(ben)}">${sg(ben / 4)}</b><span>Para cada uno (los cuatro ganáis lo mismo)</span></div>
+      <div class="kpi"><b class="${cl(benMes)}">${sg(benMes)}</b><span>Con lo vendido este mes · ${sg(benMes / 4)} cada uno</span></div>
+    </div>
+    <p class="meta">${vend.length ? `Sale de ${vend.length} venta${vend.length === 1 ? "" : "s"}: vendidas por ${eur(vendidoPor)} − ${eur(gastosV)} de gastos de venta − ${eur(invV)} que costaron = <b class="${cl(ben)}">${sg(ben)}</b>.`
+      : "Todavía no habéis vendido nada: la ganancia empieza a contar con la primera venta."}</p>
+    ${stock.length ? `<p class="meta">Aún quedan ${stock.length} sin vender, que costaron ${eur(enStock)} (${eur(enStock / 4)} cada uno). Ese dinero vuelve cuando se vendan${conDatos
+      ? `; con el precio puesto o el de mercado de ${conDatos === stock.length ? "todas" : `${conDatos} de ellas`}, se ganaría entre ${sg(est[0])} y ${sg(est[1])} más (${sg(est[0] / 4)} a ${sg(est[1] / 4)} cada uno)` : ""}.</p>` : ""}`;
   $("r-kpis").innerHTML = [
-    [sg(ben), "Beneficio total de lo vendido", ben >= 0 ? "pos" : "neg"],
-    [sg(ben / 4), "Para cada uno", ben >= 0 ? "pos" : "neg"],
     [invV ? pct(ben / invV * 100) : "—", "Rentabilidad (beneficio ÷ lo invertido en lo vendido)", ""],
-    [sg(estemes?.beneficio || 0), "Beneficio este mes", (estemes?.beneficio || 0) >= 0 ? "pos" : "neg"],
     [ds.length ? Math.round(ds.reduce((s, d) => s + d, 0) / ds.length) + " días" : "—", "Tardamos de media en vender", ""],
     [String(parados), `Prendas que llevan ${DIAS_PARADA} días o más sin venderse`, parados ? "neg" : ""],
   ].map(([v, t, c]) => `<div class="kpi"><b class="${c}">${v}</b><span>${t}</span></div>`).join("");
   // por mes: los últimos 12 meses con ventas o compras
   barras("r-meses", resumenMeses().filter((x) => x.ventas).slice(-12).map((x) => ({lab: NOMBRE_MES(x.mes), v: x.beneficio, t: `${x.ventas} vendida${x.ventas === 1 ? "" : "s"}`})),
-    (r) => `${sg(r.v)} <span class="meta">(${esc(r.t)})</span>`);
+    (r) => `${sg(r.v)} <span class="meta">· ${sg(r.v / 4)} cada uno · ${esc(r.t)}</span>`);
   const conRent = (r) => `${sg(r.v)} <span class="meta">· ${r.inv ? pct(r.v / r.inv * 100) : "—"} · ${r.n} vend.</span>`;
   barras("r-marcas", agrupar(vend, (c) => c.marca || "Sin marca").sort((a, b) => b.ben - a.ben).map((x) => ({lab: x.k, v: x.ben, inv: x.inv, n: x.n})), conRent);
   barras("r-tipos", agrupar(vend, (c) => esZ(c) ? "👟 Zapatillas" : NOMBRE_TIPO[c.tipo || adivinaTipo(c.prenda)] || "Otras prendas")
     .sort((a, b) => b.ben - a.ben).map((x) => ({lab: x.k, v: x.ben, inv: x.inv, n: x.n})), conRent);
   barras("r-dias", agrupar(vend, (c) => c.marca || "Sin marca").filter((x) => x.nd).map((x) => ({lab: x.k, v: x.dias / x.nd, n: x.nd}))
     .sort((a, b) => a.v - b.v), (r) => `${Math.round(r.v)} días <span class="meta">· ${r.n} vend.</span>`);
-  // cada persona: lo que ha puesto al comprar, lo que ha cobrado de ventas, su ganancia (1/4 del beneficio) y lo que le deben o debe
+  // cada persona: por qué manos ha pasado el dinero (la ganancia es la misma para los cuatro y está arriba).
+  // «Pendiente» sale de deudas(), lo mismo que en Cuentas.
   const saldo = Object.fromEntries(M.map((m) => [m, 0]));
   deudas().forEach((x) => { saldo[x.de] -= x.n; saldo[x.a] += x.n; });
-  $("r-personas").innerHTML = `<table class="tabla"><thead><tr><th>Quién</th><th class="n">Ha adelantado</th><th class="n">Ha cobrado</th><th class="n">Su ganancia</th><th class="n">Pendiente</th></tr></thead><tbody>${M.map((m) => {
-    const ad = compras.filter((c) => c.comprador === m).reduce((s, c) => s + coste(c), 0);
-    const co = vend.filter((c) => c.venta.cobrador === m).reduce((s, c) => s + neto(c.venta), 0);
+  const enPaz = (ben - enStock) / 4;  // ventas − todo lo comprado, entre cuatro
+  $("r-personas-nota").innerHTML = `Los cuatro ganáis lo mismo (<b class="${cl(ben)}">${sg(ben / 4)}</b> cada uno). Esta tabla no es la ganancia: dice quién ha pagado al comprar, quién ha recibido el dinero al vender y lo que le falta a cada uno para quedar en paz (lo mismo que en Cuentas).`
+    + (stock.length ? ` Al quedar en paz, cada uno llevaría ${sg(enPaz)}: la ganancia menos su parte de lo que aún no se ha vendido (${eur(enStock / 4)}), que sigue metido en ropa y zapatillas.` : "");
+  $("r-personas").innerHTML = `<table class="tabla"><thead><tr><th>Quién</th><th class="n">Pagó al comprar</th><th class="n">Recibió de ventas</th><th class="n">Pendiente</th></tr></thead><tbody>${M.map((m) => {
+    const pago = compras.filter((c) => c.comprador === m).reduce((s, c) => s + coste(c), 0);
+    const recibio = vend.filter((c) => c.venta.cobrador === m).reduce((s, c) => s + neto(c.venta), 0);
     const p = saldo[m];
-    return `<tr><td><b>${m}</b>${m === yo ? " (tú)" : ""}</td><td class="n">${eur(ad)}</td><td class="n">${eur(co)}</td><td class="n ${ben >= 0 ? "pos" : "neg"}">${sg(ben / 4)}</td><td class="n">${Math.abs(p) < 0.005 ? "En paz" : p > 0 ? "Le deben " + eur(p) : "Debe " + eur(-p)}</td></tr>`;
+    return `<tr><td><b>${esc(m)}</b>${m === yo ? " (tú)" : ""}</td><td class="n">${eur(pago)}</td><td class="n">${eur(recibio)}</td><td class="n ${p > 0.004 ? "pos" : p < -0.004 ? "neg" : ""}">${Math.abs(p) < 0.005 ? "En paz" : p > 0 ? "Le deben " + eur(p) : "Debe " + eur(-p)}</td></tr>`;
   }).join("")}</tbody></table>`;
 }
 
