@@ -68,6 +68,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .t{font-weight:600;line-height:1.3}
 .price{font-family:Outfit,sans-serif;font-size:24px;font-weight:700;white-space:nowrap}
 .gain{font-size:13px;font-weight:600}
+.precio-old{font-size:14px;font-weight:600;color:var(--soft);text-decoration:line-through;margin-left:6px}
+.baja{font-size:13px;font-weight:700;color:var(--ok)}.sube{font-size:13px;font-weight:600;color:var(--bad)}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
 .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .act a,.act button{flex:1 1 auto;text-align:center;min-height:40px;font-size:14px;padding:8px 10px;border-radius:10px}
@@ -175,14 +177,16 @@ input.mini{width:110px;flex:0 0 auto}
         <div class="chips" id="f-tallas" aria-label="Tallas"></div>
         <div class="chips" id="f-genero" aria-label="Hombre, mujer o unisex"></div>
         <select id="f-tipo" aria-label="Tipo de prenda"><option value="">Todas las prendas</option><option value="sudadera">Sudaderas</option><option value="chaqueta">Chaquetas y abrigos</option><option value="pantalon">Pantalones</option><option value="manga_larga">Manga larga</option><option value="camiseta">Camisetas</option><option value="accesorio">Accesorios</option></select>
-        <select id="f-orden" aria-label="Ordenar"><option value="ben">Más beneficio</option><option value="precio">Más baratas</option><option value="nuevo">Más nuevas</option><option value="likes">Más likes</option><option value="tendencia">Populares y nuevas (likes por día)</option></select>
+        <select id="f-orden" aria-label="Ordenar"><option value="ben">Más beneficio</option><option value="precio">Más baratas</option><option value="nuevo">Más nuevas</option><option value="likes">Más likes</option><option value="tendencia">Populares y nuevas (likes por día)</option><option value="rebaja">Más rebajadas</option></select>
         <button class="chip" id="f-chollo" aria-pressed="false">Solo chollos</button>
         <input type="search" id="f-q" placeholder="Buscar prenda…">
       </div>
       <div class="row">
         <label class="row" style="gap:6px;font-weight:500">Hasta<input class="mini" type="number" id="f-pmax" min="0" step="1" inputmode="decimal" placeholder="€ máx."></label>
         <label class="row" style="gap:6px;font-weight:500">Ganar al menos<input class="mini" type="number" id="f-bmin" step="1" inputmode="decimal" placeholder="€"></label>
-        <button class="chip" id="f-sinres" aria-pressed="false">Ocultar reservadas</button>      </div>
+        <button class="chip" id="f-sinres" aria-pressed="false">Ocultar reservadas</button>
+        <button class="chip" id="f-rebaja" aria-pressed="false">📉 Solo rebajadas</button>
+      </div>
       <div class="meta" id="f-n"></div>
     </div>
     <div class="grid" id="ofertas"></div>
@@ -329,7 +333,7 @@ const PATRONES = [  // los mismos que usa el bot para saber qué tipo de prenda 
 const adivinaTipo = (t) => { const n = (t || "").toLowerCase(); return (PATRONES.find(([, r]) => r.test(n)) || [""])[0]; };
 const ENVIO = 4; // como en el bot: beneficio = reventa − lo pagado − 4 € de envío
 const reventaMercado = (marca, tipo) => { const r = mercado?.[marca]?.[tipo]; return r ? [r[0], r[1]] : null; };
-const F = {marcas: [], tallas: [], tipo: "", orden: "ben", chollo: false, q: "", pmax: "", bmin: "", sinres: false,
+const F = {marcas: [], tallas: [], tipo: "", orden: "ben", chollo: false, q: "", pmax: "", bmin: "", sinres: false, rebaja: false,
   ...store.get("filtros", {})};
 delete F.sincomp;  // filtro antiguo «ocultar las ya compradas»: ya no existe (el bot quita de la web las vendidas)
 const NOMBRE_TIPO = Object.fromEntries(TIPOS_R);
@@ -364,10 +368,12 @@ $("f-orden").onchange = (e) => { F.orden = e.target.value; guardarF(); };
 $("f-q").oninput = (e) => { F.q = e.target.value; guardarF(); };
 $("f-chollo").onclick = (e) => { F.chollo = !F.chollo; e.target.setAttribute("aria-pressed", F.chollo); guardarF(); };
 $("f-pmax").value = F.pmax; $("f-bmin").value = F.bmin;
-$("f-sinres").setAttribute("aria-pressed", F.sinres);
+$("f-sinres").setAttribute("aria-pressed", F.sinres); $("f-rebaja").setAttribute("aria-pressed", F.rebaja);
 $("f-pmax").oninput = (e) => { F.pmax = e.target.value; guardarF(); };
 $("f-bmin").oninput = (e) => { F.bmin = e.target.value; guardarF(); };
-$("f-sinres").onclick = (e) => { F.sinres = !F.sinres; e.target.setAttribute("aria-pressed", F.sinres); guardarF(); };function guardarF() { store.set("filtros", F); pintarOfertas(); }
+$("f-sinres").onclick = (e) => { F.sinres = !F.sinres; e.target.setAttribute("aria-pressed", F.sinres); guardarF(); };
+$("f-rebaja").onclick = (e) => { F.rebaja = !F.rebaja; e.target.setAttribute("aria-pressed", F.rebaja); guardarF(); };
+function guardarF() { store.set("filtros", F); pintarOfertas(); }
 
 /* ofertas que ya hemos comprado: por el id de la oferta (compras nuevas) o por el enlace (compras de antes) */
 function compradasPor() {
@@ -385,6 +391,18 @@ const quienCompro = (p, m) => m.get("id:" + p.id) || m.get("url:" + String(p.url
 // con 1 like no salga por delante de las que llevan muchos.
 const likesDe = (p) => p.likes != null && Number.isFinite(+p.likes) ? Math.max(0, Math.round(+p.likes)) : -1;
 const tendenciaDe = (p) => likesDe(p) < 0 ? -1 : likesDe(p) / (Math.max(0, Date.now() - (+p.visto || 0)) / 86400000 + 1);
+// historial de precios que sube el bot: [[milisegundos, precio], ...] (solo si el precio ha cambiado alguna vez).
+// «antes» es el precio con el que la vio por primera vez; «cuando», el último cambio.
+function historialDe(p) {
+  const h = Array.isArray(p.historial) ? p.historial.filter((x) => Array.isArray(x) && Number.isFinite(+x[0]) && Number.isFinite(+x[1])) : [];
+  if (h.length < 2) return null;
+  const antes = +h[0][1], ahora = +p.precio, cuando = +h[h.length - 1][0];
+  const lista = h.map((x) => +x[1]);
+  if (Math.abs(lista[lista.length - 1] - ahora) > 0.004) lista.push(ahora);  // por si el precio de ahora es más nuevo
+  return {antes, ahora, cuando, lista, baja: antes - ahora, pct: antes > 0 ? (antes - ahora) / antes * 100 : 0};
+}
+const haceDias = (ms) => { const d = Math.floor((Date.now() - ms) / 86400000); return d <= 0 ? "hoy" : d === 1 ? "ayer" : `hace ${d} días`; };
+const rebajaDe = (p) => { const r = historialDe(p); return r && r.baja > 0.004 ? r.pct : 0; };
 function pintarOfertas() {
   const q = F.q.trim().toLowerCase();
   const ya = compradasPor();
@@ -392,7 +410,7 @@ function pintarOfertas() {
   let l = productos.filter((p) => (!F.marcas.length || F.marcas.includes(p.marca)) && (!F.tallas.length || F.tallas.includes(p.talla))
     && (!F.tipo || p.tipo === F.tipo) && pasaGenero(p) && (!F.chollo || p.chollo) && (!q || String(p.titulo).toLowerCase().includes(q))
     && p.precio <= pmax && (bmin === -Infinity || (p.beneficio && p.beneficio[0] >= bmin))
-    && !(F.sinres && p.reservado));
+    && !(F.sinres && p.reservado) && !(F.rebaja && !rebajaDe(p)));
   const ben = (p) => p.beneficio ? p.beneficio[1] : -999;
   const nuevo = (a, b) => (b.visto || 0) - (a.visto || 0);
   const orden = {
@@ -401,18 +419,24 @@ function pintarOfertas() {
     // las que aún no tienen el dato de likes van al final; a igualdad de likes, primero las más nuevas
     likes: (a, b) => likesDe(b) - likesDe(a) || nuevo(a, b),
     tendencia: (a, b) => tendenciaDe(b) - tendenciaDe(a) || nuevo(a, b),
+    // las que más han bajado (en %) primero; a igualdad, la bajada más reciente
+    rebaja: (a, b) => rebajaDe(b) - rebajaDe(a) || (historialDe(b)?.cuando || 0) - (historialDe(a)?.cuando || 0),
   }[F.orden] || ((a, b) => ben(b) - ben(a));
   l.sort(orden);
   $("f-n").textContent = productos.length ? `${l.length} de ${productos.length} ofertas` : "";
   if (!productos.length) { $("ofertas").innerHTML = `<div class="empty" style="grid-column:1/-1">Todavía no hay ofertas. El bot las sube solo en cuanto encuentra algo.</div>`; return; }
   if (!l.length) { $("ofertas").innerHTML = `<div class="empty" style="grid-column:1/-1">Ninguna oferta con estos filtros.</div>`; return; }
   $("ofertas").innerHTML = l.map((p) => {
-    const b = p.beneficio, u = enlace(p.url), quien = quienCompro(p, ya);
+    const b = p.beneficio, u = enlace(p.url), quien = quienCompro(p, ya), r = historialDe(p);
+    const evol = r && r.lista.length > 2 ? `<span class="meta" title="Precios que ha tenido">${r.lista.map((x) => eur(x)).join(" → ")}</span>` : "";
+    const hist = !r ? "" : r.baja > 0.004
+      ? `<span class="baja">📉 Ha bajado ${eur(r.baja)} (−${Math.round(r.pct)} %) · ${haceDias(r.cuando)}</span>${evol}`
+      : r.baja < -0.004 ? `<span class="sube">📈 Ha subido ${eur(-r.baja)} · ${haceDias(r.cuando)}</span>${evol}` : evol;
     return `<article class="card${quien ? " comprada" : ""}" style="--c:${COL[p.marca] || "var(--vg)"}">
       <div class="ph">${foto(p.foto)}${p.chollo ? `<span class="badge">Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}${quien ? `<span class="badge c">✓ La compró ${esc(quien)}</span>` : ""}</div>
       <div class="body"><span class="brand">${esc(p.marca)}</span><span class="t">${esc(p.titulo)}</span>
       <span class="meta">Talla ${esc(p.talla)} · ${gen(p) === "mujer" ? "Mujer" : gen(p) === "hombre" ? "Hombre" : "Unisex"} · ${esc(p.estado)}${likesDe(p) >= 0 ? ` · ♥ ${likesDe(p)}` : ""}</span>
-      <span class="price">${eur(p.precio)}</span><span class="meta">${eur(p.total)} con protección</span>
+      <span class="price">${eur(p.precio)}${r && r.baja > 0.004 ? `<span class="precio-old">${eur(r.antes)}</span>` : ""}</span>${hist}<span class="meta">${eur(p.total)} con protección</span>
       <span class="gain ${b ? (b[1] > 0 ? "pos" : "neg") : ""}">${b ? `Beneficio posible ${sg(b[0])} a ${sg(b[1])}` : "Reventa: sin datos"}</span>
       <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Ver en Vinted</a>` : ""}${quien ? `<button disabled title="Ya la compró ${esc(quien)}">Ya comprada</button>` : `<button data-buy="${esc(p.id)}">La compramos</button>`}</div></div></article>`;
   }).join("");
