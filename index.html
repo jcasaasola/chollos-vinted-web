@@ -2,7 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Para instalarla como app: iPhone (Safari → Compartir → Añadir a pantalla de inicio), Mac (Safari → Archivo →
+     Añadir al Dock) y Windows (Edge o Chrome → icono «Instalar» de la barra de direcciones). -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chollos">
+<meta name="theme-color" content="#007782">
 <!-- Seguridad: la página solo puede cargar código de aquí y de jsdelivr (la librería de Supabase) y solo puede
      enviar datos a nuestro Supabase. Si cambia la url de config.js, hay que cambiarla también aquí. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src https://qjzkdmcrdqygysukcxaq.supabase.co wss://qjzkdmcrdqygysukcxaq.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
@@ -24,14 +34,14 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:Outfit,Inter,sans-serif}
 a{color:var(--vg2)}
-.top{background:var(--vg);color:#fff;padding:14px max(4vw,16px) 0}
+.top{background:var(--vg);color:#fff;padding:max(14px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left))}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .top h1{font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0;letter-spacing:-.02em;flex:1 1 260px}
 .top select{background:#ffffff22;color:#fff;border:1px solid #ffffff66}
 .top option{color:#14191a}
 .sync{font-size:13px;opacity:.9;width:100%}
 .tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
-.tabs a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap}
+.tabs a{flex:0 0 auto;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap}
 .tabs a.on{background:var(--bg);color:var(--ink)}
 main{padding:18px max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
 button,select,input,textarea{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px}
@@ -96,7 +106,37 @@ dialog h3{margin:0 0 4px;font-size:22px}
 label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9;max-width:92vw}
-@media(max-width:600px){.buy{grid-template-columns:76px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.price{font-size:20px}}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--tint);color:var(--soft)}
+.tag.warn{background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}
+.badge.c{top:auto;bottom:8px;background:#14191a}
+.card.comprada{opacity:.6}
+input.mini{width:110px;flex:0 0 auto}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
+.panel h2{font-size:20px;margin:0 0 4px}
+.panel .meta{margin:0 0 10px}
+/* gráficos de barras: una serie, valor escrito al lado (no hace falta leyenda) */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(80px,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .pista{height:14px;border-radius:4px;background:var(--tint);position:relative}
+.bar .rel{position:absolute;inset:0 auto 0 0;border-radius:0 4px 4px 0;background:var(--vg);min-width:2px}
+.bar .rel.neg{background:var(--bad)}
+.bar .val{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.tabla{width:100%;border-collapse:collapse;font-size:14px}
+.tabla th,.tabla td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla td.n,.tabla th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.lineas{display:grid;gap:8px}
+.linea{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) 90px 96px 40px;gap:6px;align-items:end}
+.sug{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.sug button{min-height:36px;padding:4px 10px;font-size:14px;border-radius:999px}
+.hist{display:grid;gap:6px}
+.hist div{display:flex;flex-wrap:wrap;gap:4px 10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.consejo{background:var(--tint);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){.buy{grid-template-columns:76px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.price{font-size:20px}
+  .linea{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.linea .quitar{grid-column:span 2}
+  .bar{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.bar .pista{grid-column:1/-1;grid-row:2}
+  .tabs a{padding:10px 8px}.tabs .largo{display:none}}
 </style>
 </head>
 <body>
@@ -121,8 +161,9 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}
   <button id="b-avisos" hidden style="margin:6px 0 0;min-height:36px;padding:4px 12px;background:transparent;color:#fff;border:1px solid #ffffff80">📲 Avisos en el móvil</button>
   <nav class="tabs">
     <a href="#ofertas" id="t-ofertas">Ofertas</a>
-    <a href="#compras" id="t-compras">Compras del grupo</a>
+    <a href="#compras" id="t-compras">Compras<span class="largo"> del grupo</span></a>
     <a href="#cuentas" id="t-cuentas">Cuentas</a>
+    <a href="#resultados" id="t-resultados">Resultados</a>
   </nav>
 </header>
 <main hidden>
@@ -137,21 +178,47 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}
         <button class="chip" id="f-chollo" aria-pressed="false">Solo chollos</button>
         <input type="search" id="f-q" placeholder="Buscar prenda…">
       </div>
+      <div class="row">
+        <label class="row" style="gap:6px;font-weight:500">Hasta<input class="mini" type="number" id="f-pmax" min="0" step="1" inputmode="decimal" placeholder="€ máx."></label>
+        <label class="row" style="gap:6px;font-weight:500">Ganar al menos<input class="mini" type="number" id="f-bmin" step="1" inputmode="decimal" placeholder="€"></label>
+        <button class="chip" id="f-sinres" aria-pressed="false">Ocultar reservadas</button>
+        <button class="chip" id="f-sincomp" aria-pressed="true">Ocultar las que ya hemos comprado</button>
+      </div>
       <div class="meta" id="f-n"></div>
     </div>
     <div class="grid" id="ofertas"></div>
   </section>
   <section id="v-compras" hidden>
     <div class="kpis" id="kpis"></div>
-    <div class="row" style="margin-bottom:10px"><button class="pri" id="nueva">Añadir compra de ropa</button><button class="pri" id="nueva-z">👟 Añadir zapatillas</button><button id="vender-r">💸 Vender ropa</button><button id="vender-z">💸 Vender zapatillas</button><span class="meta">Cada compra se reparte entre los cuatro a partes iguales. Pulsa un nombre para marcar si ya ha pagado su parte.</span></div>
-    <div class="chips" id="f-cat" style="margin-bottom:14px"><button class="chip" data-cat="" aria-pressed="true">Todo</button><button class="chip" data-cat="ropa" aria-pressed="false">Ropa</button><button class="chip" data-cat="zapatillas" aria-pressed="false">👟 Zapatillas</button></div>
+    <div class="row" style="margin-bottom:10px"><button class="pri" id="nueva">Añadir compra de ropa</button><button class="pri" id="nueva-z">👟 Añadir zapatillas</button><button class="pri" id="nuevo-pedido">📦 Pedido de zapatillas</button><button id="vender-r">💸 Vender ropa</button><button id="vender-z">💸 Vender zapatillas</button><span class="meta">Cada compra se reparte entre los cuatro a partes iguales. Pulsa un nombre para marcar si ya ha pagado su parte.</span></div>
+    <div class="row" style="margin-bottom:8px">
+      <div class="chips" id="f-cat"><button class="chip" data-cat="" aria-pressed="true">Todo</button><button class="chip" data-cat="ropa" aria-pressed="false">Ropa</button><button class="chip" data-cat="zapatillas" aria-pressed="false">👟 Zapatillas</button></div>
+      <input type="search" id="f-cq" placeholder="Buscar en las compras…" style="flex:1 1 200px">
+    </div>
+    <div class="chips" id="f-estado" style="margin-bottom:14px"></div>
+    <details class="panel" id="stock-z" hidden><summary><b>👟 Stock de zapatillas sin vender</b></summary><div class="scroll" id="stock-z-tabla" style="margin-top:10px"></div></details>
     <div class="list" id="compras"></div>
   </section>
   <section id="v-cuentas" hidden>
     <div class="who" id="saldos"></div>
     <h2 style="font-size:24px;margin:0 0 10px">Quién debe a quién</h2>
     <div class="list" id="deudas"></div>
-    <p class="note">Las deudas se compensan: si Juanma te debe 5 € y tú le debes 8 €, aquí solo verás que tú le debes 3 €. Cuando alguien compra, los otros tres le deben su parte; cuando alguien cobra una venta, debe su parte a los otros tres. «Saldado» marca como pagadas todas las partes pendientes entre esas dos personas.</p>
+    <p class="note">Las deudas se compensan: si Juanma te debe 5 € y tú le debes 8 €, aquí solo verás que tú le debes 3 €. Cuando alguien compra, los otros tres le deben su parte; cuando alguien cobra una venta, debe su parte a los otros tres. «Saldado» marca como pagadas todas las partes pendientes entre esas dos personas. Si al vender hubo gastos (envío, embalaje…), quien cobra reparte lo que queda después de pagarlos.</p>
+    <h2 style="font-size:24px;margin:24px 0 10px">Historial de pagos</h2>
+    <div id="historial"></div>
+  </section>
+  <section id="v-resultados" hidden>
+    <div class="kpis" id="r-kpis"></div>
+    <div class="row" style="margin-bottom:16px">
+      <button id="exp-compras">⬇️ Excel de compras y ventas</button>
+      <button id="exp-meses">⬇️ Excel de resultados por mes</button>
+      <span class="meta">Se abren con Excel (Windows y Mac) o con Numbers (iPhone y Mac).</span>
+    </div>
+    <div class="panel"><h2>Beneficio por mes</h2><p class="meta">Lo ganado con lo vendido cada mes (precio de venta − gastos de la venta − lo que costó).</p><div class="bars" id="r-meses"></div></div>
+    <div class="panel"><h2>Ganancia de cada uno</h2><p class="meta">El beneficio se reparte entre los cuatro a partes iguales. «Ha adelantado» es lo que ha pagado de su bolsillo al comprar y «Ha cobrado», lo que ha recibido de las ventas.</p><div class="scroll" id="r-personas"></div></div>
+    <div class="panel"><h2>¿Qué marca nos deja más?</h2><p class="meta">Beneficio de lo vendido por marca, y cuánto se gana por cada euro invertido (rentabilidad).</p><div class="bars" id="r-marcas"></div></div>
+    <div class="panel"><h2>Por tipo de prenda</h2><p class="meta">Beneficio y rentabilidad de lo vendido por tipo.</p><div class="bars" id="r-tipos"></div></div>
+    <div class="panel"><h2>Cuánto tardamos en vender</h2><p class="meta">Días desde la compra hasta la venta, por marca.</p><div class="bars" id="r-dias"></div></div>
   </section>
 </main>
 
@@ -173,7 +240,6 @@ const COL = Object.fromEntries([...MARCAS, ...MARCAS_Z]);
 const esZ = (c) => c.cat === "zapatillas";
 let filtroCat = "";
 const TALLAS = ["S","M","L","XL"];
-const RUTA = "~/vinted-telegram-bot/datos/app_productos.json";
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur = (n) => (Math.round((+n || 0) * 100) / 100).toLocaleString("es-ES", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €";
@@ -182,8 +248,11 @@ const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.
 const enlace = (u) => (typeof u === "string" && u.startsWith("https://")) ? u : "";
 const foto = (u) => /^https:\/\//.test(u || "") ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "Sin foto";
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const fechaES = (f) => /^\d{4}-\d{2}-\d{2}/.test(f || "") ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}` : (f || "");
+// días entre dos fechas "aaaa-mm-dd" (hasta hoy si no se da la segunda)
+const dias = (desde, hasta) => { const a = Date.parse(desde), b = Date.parse(hasta || hoy()); return isNaN(a) || isNaN(b) ? null : Math.max(0, Math.round((b - a) / 86400000)); };
+const DIAS_PARADA = 30;  // a partir de aquí se avisa de que una prenda lleva mucho sin venderse
 
-let puedeEscribir = true;
 const sb = window.supabase.createClient(window.CHOLLOS_CONFIG.url, window.CHOLLOS_CONFIG.anonKey);
 /* compras: cada fila es {id, datos}; en la app se usa como {id, ...datos} */
 const db = {
@@ -229,6 +298,11 @@ const db = {
         if (error) throw error;
         await cargarCompras();
       },
+      async addVarias(lista) {  // varias de una vez (los pares de un pedido de zapatillas)
+        const {error} = await sb.from(tabla).insert(lista.map((datos) => ({datos})));
+        if (error) throw error;
+        await cargarCompras();
+      },
     };
   },
 };
@@ -242,7 +316,7 @@ const assets = {
     return {id: sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl};
   },
 };
-let productos = [], compras = [], syncInfo = null, sincronizando = false, peticion = null, mercado = {}, avisos = null;
+let productos = [], compras = [], syncInfo = null, mercado = {}, avisos = null;
 const TIPOS_R = [["sudadera","Sudadera / jersey"],["chaqueta","Chaqueta / abrigo"],["pantalon","Pantalón"],["manga_larga","Camiseta manga larga"],["camiseta","Camiseta"],["accesorio","Accesorio"]];
 const PATRONES = [  // los mismos que usa el bot para saber qué tipo de prenda es
   ["accesorio", /\bgorra|\bcap\b|beanie|\bgorro|bucket hat|bolso|\bbag\b|tote|mochila|backpack|ri[nñ]onera|calcetines|\bsocks\b|cintur[oó]n|\bbelt\b|bufanda|guantes|llavero/],
@@ -255,7 +329,9 @@ const PATRONES = [  // los mismos que usa el bot para saber qué tipo de prenda 
 const adivinaTipo = (t) => { const n = (t || "").toLowerCase(); return (PATRONES.find(([, r]) => r.test(n)) || [""])[0]; };
 const ENVIO = 4; // como en el bot: beneficio = reventa − lo pagado − 4 € de envío
 const reventaMercado = (marca, tipo) => { const r = mercado?.[marca]?.[tipo]; return r ? [r[0], r[1]] : null; };
-const F = store.get("filtros", {marcas: [], tallas: [], tipo: "", orden: "ben", chollo: false, q: ""});
+const F = {marcas: [], tallas: [], tipo: "", orden: "ben", chollo: false, q: "", pmax: "", bmin: "", sinres: false, sincomp: true,
+  ...store.get("filtros", {})};
+const NOMBRE_TIPO = Object.fromEntries(TIPOS_R);
 let yo = store.get("yo", "Javi");
 
 function aviso(t) { const m = $("msg"); m.textContent = t; m.style.display = "block"; clearTimeout(aviso.t); aviso.t = setTimeout(() => m.style.display = "none", 3500); }
@@ -263,9 +339,10 @@ function aviso(t) { const m = $("msg"); m.textContent = t; m.style.display = "bl
 /* ---------- vista y filtros ---------- */
 // Cada cuenta es siempre la misma persona: el nombre está en app_metadata, que solo el administrador puede cambiar.
 function ponerYo(n) { if (!M.includes(n)) return; yo = n; $("yo").textContent = "👤 " + n; }
+const VISTAS = ["ofertas", "compras", "cuentas", "resultados"];
 function vista() {
-  const v = ["ofertas","compras","cuentas"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "ofertas";
-  for (const k of ["ofertas","compras","cuentas"]) { $("v-" + k).hidden = k !== v; $("t-" + k).classList.toggle("on", k === v); }
+  const v = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "ofertas";
+  for (const k of VISTAS) { $("v-" + k).hidden = k !== v; $("t-" + k).classList.toggle("on", k === v); }
 }
 addEventListener("hashchange", vista); vista();
 
@@ -285,40 +362,79 @@ $("f-tipo").onchange = (e) => { F.tipo = e.target.value; guardarF(); };
 $("f-orden").onchange = (e) => { F.orden = e.target.value; guardarF(); };
 $("f-q").oninput = (e) => { F.q = e.target.value; guardarF(); };
 $("f-chollo").onclick = (e) => { F.chollo = !F.chollo; e.target.setAttribute("aria-pressed", F.chollo); guardarF(); };
+$("f-pmax").value = F.pmax; $("f-bmin").value = F.bmin;
+$("f-sinres").setAttribute("aria-pressed", F.sinres); $("f-sincomp").setAttribute("aria-pressed", F.sincomp);
+$("f-pmax").oninput = (e) => { F.pmax = e.target.value; guardarF(); };
+$("f-bmin").oninput = (e) => { F.bmin = e.target.value; guardarF(); };
+$("f-sinres").onclick = (e) => { F.sinres = !F.sinres; e.target.setAttribute("aria-pressed", F.sinres); guardarF(); };
+$("f-sincomp").onclick = (e) => { F.sincomp = !F.sincomp; e.target.setAttribute("aria-pressed", F.sincomp); guardarF(); };
 function guardarF() { store.set("filtros", F); pintarOfertas(); }
+
+/* ofertas que ya hemos comprado: por el id de la oferta (compras nuevas) o por el enlace (compras de antes) */
+function compradasPor() {
+  const m = new Map();
+  for (const c of compras) {
+    if (c.oferta_id) m.set("id:" + c.oferta_id, c.comprador);
+    if (enlace(c.url)) m.set("url:" + c.url.split("?")[0], c.comprador);
+  }
+  return m;
+}
+const quienCompro = (p, m) => m.get("id:" + p.id) || m.get("url:" + String(p.url || "").split("?")[0]) || "";
 
 function pintarOfertas() {
   const q = F.q.trim().toLowerCase();
+  const ya = compradasPor();
+  const pmax = F.pmax === "" ? Infinity : +F.pmax, bmin = F.bmin === "" ? -Infinity : +F.bmin;
   let l = productos.filter((p) => (!F.marcas.length || F.marcas.includes(p.marca)) && (!F.tallas.length || F.tallas.includes(p.talla))
-    && (!F.tipo || p.tipo === F.tipo) && pasaGenero(p) && (!F.chollo || p.chollo) && (!q || String(p.titulo).toLowerCase().includes(q)));
+    && (!F.tipo || p.tipo === F.tipo) && pasaGenero(p) && (!F.chollo || p.chollo) && (!q || String(p.titulo).toLowerCase().includes(q))
+    && p.precio <= pmax && (bmin === -Infinity || (p.beneficio && p.beneficio[0] >= bmin))
+    && !(F.sinres && p.reservado) && !(F.sincomp && quienCompro(p, ya)));
   const ben = (p) => p.beneficio ? p.beneficio[1] : -999;
   l.sort(F.orden === "precio" ? (a, b) => a.precio - b.precio : F.orden === "nuevo" ? (a, b) => (b.visto || 0) - (a.visto || 0) : (a, b) => ben(b) - ben(a));
   $("f-n").textContent = productos.length ? `${l.length} de ${productos.length} ofertas` : "";
-  if (!productos.length) { $("ofertas").innerHTML = `<div class="empty" style="grid-column:1/-1">Todavía no hay ofertas. Aparecen cuando Javi carga lo que encuentra el bot.</div>`; return; }
+  if (!productos.length) { $("ofertas").innerHTML = `<div class="empty" style="grid-column:1/-1">Todavía no hay ofertas. El bot las sube solo en cuanto encuentra algo.</div>`; return; }
   if (!l.length) { $("ofertas").innerHTML = `<div class="empty" style="grid-column:1/-1">Ninguna oferta con estos filtros.</div>`; return; }
   $("ofertas").innerHTML = l.map((p) => {
-    const b = p.beneficio, u = enlace(p.url);
-    return `<article class="card" style="--c:${COL[p.marca] || "var(--vg)"}">
-      <div class="ph">${foto(p.foto)}${p.chollo ? `<span class="badge">Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}</div>
+    const b = p.beneficio, u = enlace(p.url), quien = quienCompro(p, ya);
+    return `<article class="card${quien ? " comprada" : ""}" style="--c:${COL[p.marca] || "var(--vg)"}">
+      <div class="ph">${foto(p.foto)}${p.chollo ? `<span class="badge">Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}${quien ? `<span class="badge c">✓ La compró ${esc(quien)}</span>` : ""}</div>
       <div class="body"><span class="brand">${esc(p.marca)}</span><span class="t">${esc(p.titulo)}</span>
       <span class="meta">Talla ${esc(p.talla)} · ${gen(p) === "mujer" ? "Mujer" : gen(p) === "hombre" ? "Hombre" : "Unisex"} · ${esc(p.estado)}</span>
       <span class="price">${eur(p.precio)}</span><span class="meta">${eur(p.total)} con protección</span>
       <span class="gain ${b ? (b[1] > 0 ? "pos" : "neg") : ""}">${b ? `Beneficio posible ${sg(b[0])} a ${sg(b[1])}` : "Reventa: sin datos"}</span>
-      <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Ver en Vinted</a>` : ""}<button data-buy="${esc(p.id)}">La compramos</button></div></div></article>`;
+      <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Ver en Vinted</a>` : ""}${quien ? `<button disabled title="Ya la compró ${esc(quien)}">Ya comprada</button>` : `<button data-buy="${esc(p.id)}">La compramos</button>`}</div></div></article>`;
   }).join("");
 }
-$("ofertas").onclick = (e) => { const b = e.target.closest("[data-buy]"); if (b) dlgCompra(null, productos.find((p) => p.id === b.dataset.buy)); };
+$("ofertas").onclick = (e) => {
+  const b = e.target.closest("[data-buy]"); if (!b) return;
+  const p = productos.find((x) => x.id === b.dataset.buy); if (!p) return;
+  const quien = quienCompro(p, compradasPor());
+  if (quien) return aviso(`Esta ya la compró ${quien}.`);  // por si otro la apuntó hace un momento
+  dlgCompra(null, p);
+};
 
 /* ---------- compras y rendimiento ---------- */
 const coste = (c) => (+c.precio || 0) + (+c.gastos || 0);
 const MARGEN = 5; // beneficio estimado = precio de venta − lo que costó, ± 5 €
 const estimado = (c, precio) => { const b = (+precio || 0) - coste(c); return [b - MARGEN, b + MARGEN]; };
 const fotoDe = (c) => c.foto || c.anuncio?.fotos?.[0] || "";
+// lo que queda de una venta después de pagar sus gastos (envío, embalaje…): es lo que se reparte
+const neto = (v) => (+v?.precio || 0) - (+v?.gastos || 0);
+const beneficioDe = (c) => c.venta ? neto(c.venta) - coste(c) : null;
+const estadoDe = (c) => c.venta ? "vendida" : +c.objetivo ? "en_venta" : "sin_poner";
+const ESTADOS = [["", "Todas"], ["sin_poner", "Sin poner a la venta"], ["en_venta", "En venta"], ["vendida", "Vendidas"]];
+let filtroEstado = "", filtroCQ = "";
+// precio para no perder y para ganar algo, y lo que dice el mercado (lo que ve el bot) para esa marca y tipo
+function preciosSugeridos(c) {
+  const min = Math.ceil(coste(c));
+  const merc = esZ(c) ? null : (c.reventa || reventaMercado(c.marca, c.tipo || adivinaTipo(c.prenda)));
+  return {min, ganar5: Math.ceil(coste(c) + 20), ganar10: Math.ceil(coste(c) + 40), merc};
+}
 function pintarCompras() {
   const inv = compras.reduce((s, c) => s + coste(c), 0);
   const vend = compras.filter((c) => c.venta);
-  const cobrado = vend.reduce((s, c) => s + (+c.venta.precio || 0), 0);
-  const ben = vend.reduce((s, c) => s + (+c.venta.precio || 0) - coste(c), 0);
+  const cobrado = vend.reduce((s, c) => s + neto(c.venta), 0);
+  const ben = vend.reduce((s, c) => s + beneficioDe(c), 0);
   const stock = compras.filter((c) => !c.venta);
   const est = stock.reduce((a, c) => {
     if (+c.objetivo) { const e = estimado(c, c.objetivo); return [a[0] + e[0], a[1] + e[1]]; }
@@ -329,21 +445,32 @@ function pintarCompras() {
     [sg(ben), `beneficio de lo vendido · ${sg(ben / 4)} cada uno`],
     [stock.length ? `${sg(est[0])} a ${sg(est[1])}` : "—", `beneficio estimado de ${stock.length} sin vender (${stock.filter((c) => +c.objetivo).length} en venta)`],
   ].map(([b, s]) => `<div class="kpi"><b class="num">${b}</b><span>${s}</span></div>`).join("");
+  pintarStockZ();
   if (!compras.length) { $("compras").innerHTML = `<div class="empty">Aún no habéis apuntado compras. Pulsa «Añadir compra», o «La compramos» en una oferta.</div>`; return; }
-  const l = [...compras].filter((c) => !filtroCat || (filtroCat === "zapatillas") === esZ(c)).sort((a, b) => (b.creado || 0) - (a.creado || 0));
-  if (!l.length) { $("compras").innerHTML = `<div class="empty">No hay nada en esta sección todavía.</div>`; return; }
+  const enCat = compras.filter((c) => !filtroCat || (filtroCat === "zapatillas") === esZ(c));
+  $("f-estado").innerHTML = ESTADOS.map(([k, n]) => `<button class="chip" data-est="${k}" aria-pressed="${filtroEstado === k}">${n} (${k ? enCat.filter((c) => estadoDe(c) === k).length : enCat.length})</button>`).join("");
+  const q = filtroCQ.trim().toLowerCase();
+  const l = enCat.filter((c) => (!filtroEstado || estadoDe(c) === filtroEstado)
+      && (!q || [c.prenda, c.marca, c.talla, c.comprador, c.pedido?.nombre].some((x) => String(x || "").toLowerCase().includes(q))))
+    .sort((a, b) => (b.creado || 0) - (a.creado || 0));
+  if (!l.length) { $("compras").innerHTML = `<div class="empty">No hay nada ${q ? "que coincida con la búsqueda" : "en esta sección todavía"}.</div>`; return; }
   $("compras").innerHTML = l.map((c) => {
     const cu = coste(c) / 4, u = enlace(c.url), v = c.venta;
     const pagos = M.filter((m) => m !== c.comprador).map((m) => `<button type="button" class="pay ${c.pagos?.[m] ? "si" : "no"}" data-pay="${esc(c.id)}" data-m="${m}">${m} ${c.pagos?.[m] ? "pagado" : "debe " + eur(cu)}</button>`).join("");
-    const pv = v ? M.filter((m) => m !== v.cobrador).map((m) => `<button type="button" class="pay ${v.pagos?.[m] ? "si" : "no"}" data-pv="${esc(c.id)}" data-m="${m}">a ${m} ${v.pagos?.[m] ? "pagado" : eur(v.precio / 4)}</button>`).join("") : "";
-    const bn = v ? (+v.precio || 0) - coste(c) : null;
+    const pv = v ? M.filter((m) => m !== v.cobrador).map((m) => `<button type="button" class="pay ${v.pagos?.[m] ? "si" : "no"}" data-pv="${esc(c.id)}" data-m="${m}">a ${m} ${v.pagos?.[m] ? "pagado" : eur(neto(v) / 4)}</button>`).join("") : "";
+    const bn = beneficioDe(c);
+    const d = dias(c.fecha, v?.fecha);
+    const tiempo = d == null ? "" : v ? `<span class="tag">vendida en ${d} día${d === 1 ? "" : "s"}</span>`
+      : d >= DIAS_PARADA ? `<span class="tag warn">⚠️ lleva ${d} días sin venderse</span>` : `<span class="tag">lleva ${d} día${d === 1 ? "" : "s"}</span>`;
+    const consejo = !v && d != null && d >= DIAS_PARADA
+      ? `<div class="meta" style="margin-top:4px">Lleva mucho parada: prueba a bajarla${+c.objetivo ? ` (ahora ${eur(c.objetivo)}; sin perder dinero, hasta ${eur(preciosSugeridos(c).min)})` : " o ponla ya a la venta"}.</div>` : "";
     return `<article class="buy"><div class="ph">${foto(fotoDe(c))}</div><div>
-      <div class="row" style="justify-content:space-between"><span class="brand" style="--c:${COL[c.marca] || "var(--vg)"}">${esZ(c) ? "👟 " : ""}${esc(c.marca)}${c.talla ? " · talla " + esc(c.talla) : ""}</span><span class="meta">${esc(c.fecha)}</span></div>
-      <div class="t">${esc(c.prenda)}</div>
+      <div class="row" style="justify-content:space-between"><span class="brand" style="--c:${COL[c.marca] || "var(--vg)"}">${esZ(c) ? "👟 " : ""}${esc(c.marca)}${c.talla ? " · talla " + esc(c.talla) : ""}</span><span class="meta">${esc(fechaES(c.fecha))} ${tiempo}</span></div>
+      <div class="t">${esc(c.prenda)}${c.pedido?.nombre ? ` <span class="tag">📦 ${esc(c.pedido.nombre)}</span>` : ""}</div>
       <div><b>${esc(c.comprador)}</b> pagó <b>${eur(coste(c))}</b>${+c.gastos ? ` (${eur(c.precio)} + ${eur(c.gastos)} de gastos)` : ""} · ${eur(cu)} cada uno</div>
       <div class="pays">${pagos}</div>
-      ${v ? `<div style="margin-top:8px"><b>Vendida por ${eur(v.precio)}</b>${v.precio_subido && v.precio_subido !== v.precio ? ` <span class="meta">(subida por ${eur(v.precio_subido)})</span>` : ""} · cobró ${esc(v.cobrador)} · <span class="gain ${bn >= 0 ? "pos" : "neg"}">beneficio ${sg(bn)} (${sg(bn / 4)} cada uno)</span></div><div class="pays">${pv}</div>`
-         : `<div class="meta" style="margin-top:6px">${+c.objetivo ? (() => { const e = estimado(c, c.objetivo); return `<b>En venta por ${eur(c.objetivo)}</b> · beneficio estimado <span class="gain ${e[0] + MARGEN >= 0 ? "pos" : "neg"}">${sg(e[0])} a ${sg(e[1])}</span>`; })() : "Comprada, sin poner a la venta"}${c.reventa ? ` · reventa estimada ${eur(c.reventa[0])} – ${eur(c.reventa[1])}${+c.objetivo ? "" : ` · beneficio estimado <span class="gain">${sg(c.reventa[0] - coste(c) - ENVIO)} a ${sg(c.reventa[1] - coste(c) - ENVIO)}</span>`}` : ""}</div>`}
+      ${v ? `<div style="margin-top:8px"><b>Vendida por ${eur(v.precio)}</b>${+v.gastos ? ` <span class="meta">− ${eur(v.gastos)} de gastos de la venta</span>` : ""}${v.precio_subido && v.precio_subido !== v.precio ? ` <span class="meta">(subida por ${eur(v.precio_subido)})</span>` : ""} · cobró ${esc(v.cobrador)} · <span class="gain ${bn >= 0 ? "pos" : "neg"}">beneficio ${sg(bn)} (${sg(bn / 4)} cada uno)</span></div><div class="pays">${pv}</div>`
+         : `${consejo}<div class="meta" style="margin-top:6px">${+c.objetivo ? (() => { const e = estimado(c, c.objetivo); return `<b>En venta por ${eur(c.objetivo)}</b> · beneficio estimado <span class="gain ${e[0] + MARGEN >= 0 ? "pos" : "neg"}">${sg(e[0])} a ${sg(e[1])}</span>`; })() : "Comprada, sin poner a la venta"}${c.reventa ? ` · reventa estimada ${eur(c.reventa[0])} – ${eur(c.reventa[1])}${+c.objetivo ? "" : ` · beneficio estimado <span class="gain">${sg(c.reventa[0] - coste(c) - ENVIO)} a ${sg(c.reventa[1] - coste(c) - ENVIO)}</span>`}` : ""}</div>`}
       <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esZ(c) ? "Dónde la compramos" : "Anuncio"}</a>` : ""}${enlace(c.url_venta) ? `<a href="${esc(enlace(c.url_venta))}" target="_blank" rel="noopener">Nuestro anuncio</a>` : ""}<button data-ed="${esc(c.id)}">Editar</button>${v ? "" : `<button data-conf="${esc(c.id)}">${+c.objetivo ? "Cambiar venta" : "Poner a la venta"}</button><button data-sell="${esc(c.id)}">Marcar vendida</button>`}</div>
     </div></article>`;
   }).join("");
@@ -354,13 +481,31 @@ $("compras").onclick = async (e) => {
   if (t.dataset.ed) return dlgCompra(c);
   if (t.dataset.conf) return dlgAnuncio(c);
   if (t.dataset.sell) return dlgVenta(c);
-  // se cambia solo el pago de esa persona, sobre lo que haya guardado ahora (no sobre la copia de la pantalla)
+  // se cambia solo el pago de esa persona, sobre lo que haya guardado ahora (no sobre la copia de la pantalla);
+  // se apunta también la fecha, para el historial de pagos
   const m = t.dataset.m;
-  if (t.dataset.pay) { const nuevo = !c.pagos?.[m]; return guardar(c.id, (d) => ({pagos: {...(d.pagos || {}), [m]: nuevo}})); }
-  if (t.dataset.pv) { const nuevo = !c.venta.pagos?.[m]; return guardar(c.id, (d) => d.venta ? {venta: {...d.venta, pagos: {...(d.venta.pagos || {}), [m]: nuevo}}} : null); }
+  if (t.dataset.pay) { const nuevo = !c.pagos?.[m]; return guardar(c.id, (d) => ({pagos: {...(d.pagos || {}), [m]: nuevo}, pagos_fecha: conFecha(d.pagos_fecha, m, nuevo)})); }
+  if (t.dataset.pv) { const nuevo = !c.venta.pagos?.[m]; return guardar(c.id, (d) => d.venta ? {venta: {...d.venta, pagos: {...(d.venta.pagos || {}), [m]: nuevo}, pagos_fecha: conFecha(d.venta.pagos_fecha, m, nuevo)}} : null); }
 };
+// fechas de pago: {persona: "aaaa-mm-dd"}; al desmarcar un pago se quita su fecha
+function conFecha(fechas, m, pagado) { const f = {...(fechas || {})}; if (pagado) f[m] = hoy(); else delete f[m]; return f; }
+$("f-estado").onclick = (e) => { const b = e.target.closest("[data-est]"); if (!b) return; filtroEstado = b.dataset.est; pintarCompras(); };
+$("f-cq").oninput = (e) => { filtroCQ = e.target.value; pintarCompras(); };
+/* stock de zapatillas sin vender, por modelo y talla */
+function pintarStockZ() {
+  const z = compras.filter((c) => esZ(c) && !c.venta);
+  $("stock-z").hidden = !z.length || filtroCat === "ropa";
+  if (!z.length) return;
+  const modelos = {}, tallas = new Set();
+  for (const c of z) { const k = `${c.marca} ${c.prenda}`.trim(); (modelos[k] ||= {})[c.talla] = (modelos[k][c.talla] || 0) + 1; tallas.add(String(c.talla)); }
+  const ts = [...tallas].sort((a, b) => parseFloat(a) - parseFloat(b));
+  $("stock-z-tabla").innerHTML = `<table class="tabla"><thead><tr><th>Modelo</th>${ts.map((t) => `<th class="n">${esc(t)}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>
+    ${Object.entries(modelos).sort().map(([k, porTalla]) => `<tr><td>${esc(k)}</td>${ts.map((t) => `<td class="n">${porTalla[t] || ""}</td>`).join("")}<td class="n"><b>${Object.values(porTalla).reduce((a, b) => a + b, 0)}</b></td></tr>`).join("")}
+    </tbody></table><p class="meta" style="margin:8px 0 0">${z.length} pares sin vender · ${eur(z.reduce((s, c) => s + coste(c), 0))} invertidos</p>`;
+}
 $("nueva").onclick = () => dlgCompra(null);
 $("nueva-z").onclick = () => dlgCompra(null, null, "zapatillas");
+$("nuevo-pedido").onclick = () => dlgPedido();
 $("vender-r").onclick = () => dlgElegir("ropa");
 $("vender-z").onclick = () => dlgElegir("zapatillas");
 $("f-cat").onclick = (e) => {
@@ -446,10 +591,64 @@ function dlgCompra(c, p, cat) {
           pagos: Object.fromEntries(M.filter((m) => m !== d.comprador).map((m) => [m, d.comprador === ahora.comprador ? !!ahora.pagos?.[m] : false]))}));
       } else {
         await db.collection("compras").add({...d, foto: d.foto || p?.foto || "", reventa: d.reventa || p?.reventa || null, creado: Date.now(), venta: null,
+          oferta_id: p?.id ? String(p.id) : "",  // así la oferta sale como «ya comprada» para los demás
           pagos: Object.fromEntries(M.filter((m) => m !== d.comprador).map((m) => [m, false]))});
         aviso("Compra apuntada"); location.hash = "#compras";
       }
     } catch (er) { aviso(textoError(er, "No se pudo guardar.")); }
+  };
+}
+
+/* ---------- pedido de zapatillas al proveedor: varios pares de una vez ---------- */
+// Los gastos del pedido (envío, aduanas…) se reparten a partes iguales entre los pares, para saber lo que cuesta de verdad cada uno.
+function dlgPedido() {
+  const linea = (i) => `<div class="linea" data-l="${i}">
+      <label>Modelo<input class="p-mod" list="l-modelos" required placeholder="Samba OG blancas"></label>
+      <label>Marca<select class="p-marca">${MARCAS_Z.map((m) => `<option>${esc(m[0])}</option>`).join("")}</select></label>
+      <label>Talla<select class="p-talla">${TALLAS_Z.map((t) => `<option ${t === "42" ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label>Precio (€)<input class="p-precio" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+      <button type="button" class="ghost quitar" title="Quitar este par" aria-label="Quitar este par">✕</button>
+    </div>`;
+  $("fm").innerHTML = `<h3>📦 Pedido de zapatillas al proveedor</h3>
+    <p class="meta" style="margin:0">Apunta todos los pares del pedido. Los gastos del pedido se reparten entre los pares, y cada par queda como una compra.</p>
+    <datalist id="l-modelos">${MODELOS_Z.map((m) => `<option value="${esc(m)}">`).join("")}</datalist>
+    <div class="two"><label>Nombre del pedido<input id="p-nombre" placeholder="Pedido proveedor diciembre" value="Pedido ${esc(fechaES(hoy()))}"></label>
+    <label>Proveedor (enlace)<input id="p-url" type="url" placeholder="https://…"></label></div>
+    <div class="lineas" id="p-lineas">${linea(0)}</div>
+    <button type="button" id="p-mas">＋ Añadir otro par</button>
+    <div class="two"><label>Gastos del pedido (€)<input id="p-gastos" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
+    <label>Lo pagó<select id="p-comprador">${M.map((m) => `<option ${m === yo ? "selected" : ""}>${m}</option>`).join("")}</select></label></div>
+    <label>Fecha<input id="p-fecha" type="date" value="${hoy()}"></label>
+    <div class="est" id="p-est"></div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="p-no">Cancelar</button><button class="pri">Guardar pedido</button></div>`;
+  $("dlg").showModal();
+  let n = 1;
+  const filas = () => [...$("p-lineas").querySelectorAll(".linea")];
+  const calc = () => {
+    const ls = filas(), g = +$("p-gastos").value || 0, total = ls.reduce((s, l) => s + (+l.querySelector(".p-precio").value || 0), 0);
+    $("p-est").innerHTML = `${ls.length} par${ls.length === 1 ? "" : "es"} · total <b>${eur(total + g)}</b> (${eur(g)} de gastos: ${eur(ls.length ? g / ls.length : 0)} por par) · ${eur((total + g) / 4)} cada uno`;
+  };
+  $("p-mas").onclick = () => { $("p-lineas").insertAdjacentHTML("beforeend", linea(n++)); calc(); };
+  $("p-lineas").onclick = (e) => { const b = e.target.closest(".quitar"); if (b && filas().length > 1) { b.closest(".linea").remove(); calc(); } };
+  $("fm").oninput = calc; calc();
+  $("p-no").onclick = () => $("dlg").close();
+  $("fm").onsubmit = async (e) => {
+    e.preventDefault();
+    const ls = filas(), g = +$("p-gastos").value || 0, porPar = ls.length ? Math.floor(g / ls.length * 100) / 100 : 0;
+    // los céntimos que sobran al repartir van al primer par, para que la suma sea exactamente lo que costó el pedido
+    const resto = Math.round((g - porPar * ls.length) * 100) / 100;
+    const comprador = $("p-comprador").value, fecha = $("p-fecha").value || hoy(), ahora = Date.now();
+    const pedido = {id: "p" + ahora.toString(36), nombre: $("p-nombre").value.trim() || "Pedido " + fechaES(fecha), pares: ls.length};
+    const lista = ls.map((l, i) => ({
+      prenda: l.querySelector(".p-mod").value.trim(), marca: l.querySelector(".p-marca").value, talla: l.querySelector(".p-talla").value,
+      precio: +l.querySelector(".p-precio").value || 0, gastos: i === 0 ? Math.round((porPar + resto) * 100) / 100 : porPar, comprador, fecha, url: enlace($("p-url").value.trim()),
+      cat: "zapatillas", pedido, foto: "", reventa: null, creado: ahora + i, venta: null,
+      pagos: Object.fromEntries(M.filter((m) => m !== comprador).map((m) => [m, false])),
+    }));
+    if (lista.some((x) => !x.prenda)) return;
+    $("dlg").close();
+    try { await db.collection("compras").addVarias(lista); aviso(`Pedido apuntado: ${lista.length} pares`); location.hash = "#compras"; }
+    catch (er) { aviso(textoError(er, "No se pudo guardar el pedido.")); }
   };
 }
 
@@ -502,6 +701,7 @@ function dlgAnuncio(c) {
     <div class="two"><label>Estado<select id="a-estado">${["Nuevo con etiquetas","Nuevo sin etiquetas","Muy bueno","Bueno","Satisfactorio"].map((e) => `<option ${e === (an.estado || "Muy bueno") ? "selected" : ""}>${e}</option>`).join("")}</select></label>
     <label>Precio de venta (€)<input id="a-precio" type="number" step="0.01" min="0" required value="${esc(c.objetivo || "")}"></label></div>
     <div class="est" id="a-est">Pon el precio de venta para ver el beneficio estimado.</div>
+    <div class="sug" id="a-sug"></div>
     <label>Fotos del producto<input id="a-file" type="file" accept="image/*" multiple></label>
     <div class="fotos-v" id="a-fotos"></div>
     <label>Enlace de nuestro anuncio en Vinted<input id="a-url" type="url" value="${esc(c.url_venta || "")}" placeholder="https://www.vinted.es/items/… (cuando lo subáis)"></label>
@@ -514,6 +714,12 @@ function dlgAnuncio(c) {
     const [lo, hi] = estimado(c, p);
     $("a-est").innerHTML = `Beneficio estimado: <b class="${lo + MARGEN >= 0 ? "pos" : "neg"}">${sg(lo)} a ${sg(hi)}</b> (±${MARGEN} € sobre ${eur(p)} − ${eur(coste(c))}) · ${sg(lo / 4)} a ${sg(hi / 4)} cada uno`;
   };
+  // precio sugerido: botones que rellenan el precio (cada uno se gana 5 € o 10 €, sin perder dinero, o lo que dice el mercado)
+  const s = preciosSugeridos(c);
+  const opc = [[s.ganar10, "ganar 10 € cada uno"], [s.ganar5, "ganar 5 € cada uno"], [s.min, "sin perder dinero"]];
+  if (s.merc) opc.unshift([Math.round((s.merc[0] + s.merc[1]) / 2), `lo normal en Vinted (${eur(s.merc[0])}–${eur(s.merc[1])})`]);
+  $("a-sug").innerHTML = `<span class="meta">Precio sugerido:</span>` + opc.map(([p, t]) => `<button type="button" data-p="${p}" title="${esc(t)}">${eur(p)} · ${esc(t)}</button>`).join("");
+  $("a-sug").onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) { $("a-precio").value = b.dataset.p; calc(); } };
   $("a-precio").oninput = calc; calc();
   $("a-file").onchange = async () => {
     const fs = [...($("a-file").files || [])]; if (!fs.length) return;
@@ -544,8 +750,10 @@ function dlgVenta(c) {
     <label id="v-plab" ${subido ? "hidden" : ""}>Precio real de venta (€)<input id="v-precio" type="number" step="0.01" min="0" ${subido ? "" : "required"}></label>
     <div class="two"><label>Lo cobró<select id="v-cob">${M.map((m) => `<option ${m === yo ? "selected" : ""}>${m}</option>`).join("")}</select></label>
     <label>Fecha<input id="v-fecha" type="date" value="${hoy()}"></label></div>
+    <label>Gastos de la venta (€)<input id="v-gastos" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
+    <p class="meta" style="margin:0">Envío que pagáis vosotros, embalaje, comisión… Se restan antes de repartir.</p>
     <div class="est" id="v-est"></div>
-    <p class="meta" style="margin:0">Quien cobra debe un cuarto de la venta a cada uno de los otros tres.</p>
+    <p class="meta" style="margin:0">Quien cobra debe un cuarto de lo que queda (venta − gastos) a cada uno de los otros tres.</p>
     <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="v-no">Cancelar</button><button class="pri">Guardar</button></div>`;
   $("dlg").showModal(); $("v-no").onclick = () => $("dlg").close();
   const precioFinal = () => {
@@ -553,9 +761,10 @@ function dlgVenta(c) {
     return cambio === "no" ? subido : (+$("v-precio").value || 0);
   };
   const calc = () => {
-    const p = precioFinal();
-    $("v-est").innerHTML = p ? `Beneficio real: <b class="${p - coste(c) >= 0 ? "pos" : "neg"}">${sg(p - coste(c))}</b> (${sg((p - coste(c)) / 4)} cada uno)` : "Pon el precio por el que se vendió.";
+    const p = precioFinal(), b = p - (+$("v-gastos").value || 0) - coste(c);
+    $("v-est").innerHTML = p ? `Beneficio real: <b class="${b >= 0 ? "pos" : "neg"}">${sg(b)}</b> (${sg(b / 4)} cada uno)` : "Pon el precio por el que se vendió.";
   };
+  $("v-gastos").oninput = calc;
   $("fm").querySelectorAll("input[name=cambio]").forEach((r) => r.onchange = () => {
     const si = r.value === "si" && r.checked;
     $("v-plab").hidden = !si; $("v-precio").required = si; calc();
@@ -565,7 +774,7 @@ function dlgVenta(c) {
     e.preventDefault();
     const precio = precioFinal(); if (!precio) return;
     const cob = $("v-cob").value; $("dlg").close();
-    guardar(c.id, {venta: {precio, precio_subido: subido || null, cobrador: cob, fecha: $("v-fecha").value || hoy(),
+    guardar(c.id, {venta: {precio, gastos: +$("v-gastos").value || 0, precio_subido: subido || null, cobrador: cob, fecha: $("v-fecha").value || hoy(),
       pagos: Object.fromEntries(M.filter((m) => m !== cob).map((m) => [m, false]))}});
   };
 }
@@ -575,7 +784,7 @@ function deudas() {
   const d = {}; M.forEach((a) => { d[a] = {}; M.forEach((b) => d[a][b] = 0); });
   for (const c of compras) {
     for (const m of M) if (m !== c.comprador && !c.pagos?.[m] && d[m]) d[m][c.comprador] = (d[m][c.comprador] || 0) + coste(c) / 4;
-    const v = c.venta; if (v) for (const m of M) if (m !== v.cobrador && !v.pagos?.[m] && d[v.cobrador]) d[v.cobrador][m] += (+v.precio || 0) / 4;
+    const v = c.venta; if (v) for (const m of M) if (m !== v.cobrador && !v.pagos?.[m] && d[v.cobrador]) d[v.cobrador][m] += neto(v) / 4;
   }
   const netas = [];
   M.forEach((a, i) => M.slice(i + 1).forEach((b) => { const n = (d[a][b] || 0) - (d[b][a] || 0); if (Math.abs(n) >= 0.005) netas.push(n > 0 ? {de: a, a: b, n} : {de: b, a: a, n: -n}); }));
@@ -587,7 +796,116 @@ function pintarCuentas() {
   $("saldos").innerHTML = M.map((m) => `<div><span class="meta">${m}${m === yo ? " (tú)" : ""}</span><b class="${saldo[m] > 0.004 ? "pos" : saldo[m] < -0.004 ? "neg" : ""}">${Math.abs(saldo[m]) < 0.005 ? "En paz" : saldo[m] > 0 ? "Le deben " + eur(saldo[m]) : "Debe " + eur(-saldo[m])}</b></div>`).join("");
   $("deudas").innerHTML = netas.length ? netas.sort((a, b) => b.n - a.n).map((x) => `<div class="debt"><span class="arrow">${x.de} → ${x.a}: ${eur(x.n)}</span><button data-de="${x.de}" data-a="${x.a}">Saldado</button></div>`).join("")
     : `<div class="empty">Nadie debe nada a nadie.</div>`;
+  pintarHistorial();
 }
+/* historial: cada parte pagada, con su fecha (los pagos marcados antes de existir el historial no tienen fecha) */
+function pintarHistorial() {
+  const l = []; let sinFecha = 0;
+  for (const c of compras) {
+    for (const m of M) if (m !== c.comprador && c.pagos?.[m]) {
+      const f = c.pagos_fecha?.[m]; if (!f) { sinFecha++; continue; }
+      l.push({f, de: m, a: c.comprador, n: coste(c) / 4, que: `su parte de la compra de ${c.prenda}`});
+    }
+    const v = c.venta;
+    if (v) for (const m of M) if (m !== v.cobrador && v.pagos?.[m]) {
+      const f = v.pagos_fecha?.[m]; if (!f) { sinFecha++; continue; }
+      l.push({f, de: v.cobrador, a: m, n: neto(v) / 4, que: `su parte de la venta de ${c.prenda}`});
+    }
+  }
+  l.sort((a, b) => b.f.localeCompare(a.f));
+  const mios = $("historial").dataset.todos ? l : l.slice(0, 30);
+  $("historial").innerHTML = (l.length ? `<div class="hist">${mios.map((x) => `<div><span class="meta">${esc(fechaES(x.f))}</span><b>${esc(x.de)} → ${esc(x.a)}: ${eur(x.n)}</b><span class="meta">${esc(x.que)}</span></div>`).join("")}</div>`
+      + (l.length > mios.length ? `<button class="ghost" id="hist-mas" style="margin-top:8px">Ver los ${l.length} pagos</button>` : "")
+    : `<div class="empty">Todavía no hay pagos con fecha. A partir de ahora, cada pago que marquéis aparecerá aquí.</div>`)
+    + (sinFecha ? `<p class="meta">Hay ${sinFecha} pago${sinFecha === 1 ? "" : "s"} marcado${sinFecha === 1 ? "" : "s"} antes de que existiera el historial, sin fecha.</p>` : "");
+  if ($("hist-mas")) $("hist-mas").onclick = () => { $("historial").dataset.todos = 1; pintarHistorial(); };
+}
+
+/* ---------- resultados ---------- */
+const mesDe = (f) => /^\d{4}-\d{2}/.test(f || "") ? f.slice(0, 7) : "";
+const NOMBRE_MES = (ym) => new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1).toLocaleDateString("es-ES", {month: "short", year: "numeric"});
+const pct = (n) => (Math.round(n * 10) / 10).toLocaleString("es-ES") + " %";
+// barras de una sola serie: el valor va escrito al lado; las negativas en rojo
+function barras(el, filas, fmt = (r) => sg(r.v)) {
+  if (!filas.length) { $(el).innerHTML = `<div class="empty">Todavía no hay ventas para calcularlo.</div>`; return; }
+  const max = Math.max(...filas.map((r) => Math.abs(r.v)), 0.01);
+  $(el).innerHTML = filas.map((r) => `<div class="bar" title="${esc(r.t || "")}"><span class="lab">${esc(r.lab)}</span><span class="pista"><span class="rel${r.v < 0 ? " neg" : ""}" style="width:${Math.abs(r.v) / max * 100}%"></span></span><span class="val">${fmt(r)}</span></div>`).join("");
+}
+function agrupar(lista, clave) {
+  const g = new Map();
+  for (const c of lista) {
+    const k = clave(c); if (!k) continue;
+    const x = g.get(k) || {k, n: 0, ben: 0, inv: 0, dias: 0, nd: 0};
+    x.n++; x.ben += beneficioDe(c); x.inv += coste(c);
+    const d = dias(c.fecha, c.venta.fecha); if (d !== null) { x.dias += d; x.nd++; }
+    g.set(k, x);
+  }
+  return [...g.values()];
+}
+function resumenMeses() {
+  const g = new Map();
+  const de = (k) => g.get(k) || g.set(k, {mes: k, compras: 0, invertido: 0, ventas: 0, cobrado: 0, gastos_venta: 0, beneficio: 0}).get(k);
+  for (const c of compras) {
+    const k = mesDe(c.fecha); if (k) { const x = de(k); x.compras++; x.invertido += coste(c); }
+    const v = c.venta, kv = v && mesDe(v.fecha);
+    if (kv) { const x = de(kv); x.ventas++; x.cobrado += +v.precio || 0; x.gastos_venta += +v.gastos || 0; x.beneficio += beneficioDe(c); }
+  }
+  return [...g.values()].sort((a, b) => a.mes.localeCompare(b.mes));
+}
+function pintarResultados() {
+  const vend = compras.filter((c) => c.venta);
+  const ben = vend.reduce((s, c) => s + beneficioDe(c), 0), invV = vend.reduce((s, c) => s + coste(c), 0);
+  const ds = vend.map((c) => dias(c.fecha, c.venta.fecha)).filter((d) => d !== null);
+  const parados = compras.filter((c) => !c.venta && (dias(c.fecha) ?? 0) >= DIAS_PARADA).length;
+  const mesAct = hoy().slice(0, 7), estemes = resumenMeses().find((x) => x.mes === mesAct);
+  $("r-kpis").innerHTML = [
+    [sg(ben), "Beneficio total de lo vendido", ben >= 0 ? "pos" : "neg"],
+    [sg(ben / 4), "Para cada uno", ben >= 0 ? "pos" : "neg"],
+    [invV ? pct(ben / invV * 100) : "—", "Rentabilidad (beneficio ÷ lo invertido en lo vendido)", ""],
+    [sg(estemes?.beneficio || 0), "Beneficio este mes", (estemes?.beneficio || 0) >= 0 ? "pos" : "neg"],
+    [ds.length ? Math.round(ds.reduce((s, d) => s + d, 0) / ds.length) + " días" : "—", "Tardamos de media en vender", ""],
+    [String(parados), `Prendas que llevan ${DIAS_PARADA} días o más sin venderse`, parados ? "neg" : ""],
+  ].map(([v, t, c]) => `<div class="kpi"><b class="${c}">${v}</b><span>${t}</span></div>`).join("");
+  // por mes: los últimos 12 meses con ventas o compras
+  barras("r-meses", resumenMeses().filter((x) => x.ventas).slice(-12).map((x) => ({lab: NOMBRE_MES(x.mes), v: x.beneficio, t: `${x.ventas} vendida${x.ventas === 1 ? "" : "s"}`})),
+    (r) => `${sg(r.v)} <span class="meta">(${esc(r.t)})</span>`);
+  const conRent = (r) => `${sg(r.v)} <span class="meta">· ${r.inv ? pct(r.v / r.inv * 100) : "—"} · ${r.n} vend.</span>`;
+  barras("r-marcas", agrupar(vend, (c) => c.marca || "Sin marca").sort((a, b) => b.ben - a.ben).map((x) => ({lab: x.k, v: x.ben, inv: x.inv, n: x.n})), conRent);
+  barras("r-tipos", agrupar(vend, (c) => esZ(c) ? "👟 Zapatillas" : NOMBRE_TIPO[c.tipo || adivinaTipo(c.prenda)] || "Otras prendas")
+    .sort((a, b) => b.ben - a.ben).map((x) => ({lab: x.k, v: x.ben, inv: x.inv, n: x.n})), conRent);
+  barras("r-dias", agrupar(vend, (c) => c.marca || "Sin marca").filter((x) => x.nd).map((x) => ({lab: x.k, v: x.dias / x.nd, n: x.nd}))
+    .sort((a, b) => a.v - b.v), (r) => `${Math.round(r.v)} días <span class="meta">· ${r.n} vend.</span>`);
+  // cada persona: lo que ha puesto al comprar, lo que ha cobrado de ventas, su ganancia (1/4 del beneficio) y lo que le deben o debe
+  const saldo = Object.fromEntries(M.map((m) => [m, 0]));
+  deudas().forEach((x) => { saldo[x.de] -= x.n; saldo[x.a] += x.n; });
+  $("r-personas").innerHTML = `<table class="tabla"><thead><tr><th>Quién</th><th class="n">Ha adelantado</th><th class="n">Ha cobrado</th><th class="n">Su ganancia</th><th class="n">Pendiente</th></tr></thead><tbody>${M.map((m) => {
+    const ad = compras.filter((c) => c.comprador === m).reduce((s, c) => s + coste(c), 0);
+    const co = vend.filter((c) => c.venta.cobrador === m).reduce((s, c) => s + neto(c.venta), 0);
+    const p = saldo[m];
+    return `<tr><td><b>${m}</b>${m === yo ? " (tú)" : ""}</td><td class="n">${eur(ad)}</td><td class="n">${eur(co)}</td><td class="n ${ben >= 0 ? "pos" : "neg"}">${sg(ben / 4)}</td><td class="n">${Math.abs(p) < 0.005 ? "En paz" : p > 0 ? "Le deben " + eur(p) : "Debe " + eur(-p)}</td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+
+/* ---------- exportar a Excel (CSV con punto y coma, que es lo que entiende Excel en español) ---------- */
+const celda = (v) => typeof v === "number" ? String(Math.round(v * 100) / 100).replace(".", ",") : /[;"\r\n]/.test(String(v ?? "")) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+function descargar(nombre, cab, filas) {
+  const csv = "﻿" + [cab, ...filas].map((f) => f.map(celda).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  a.download = nombre; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+$("exp-compras").onclick = () => descargar(`chollos-compras-${hoy()}.csv`,
+  ["Fecha compra", "Categoría", "Prenda", "Marca", "Talla", "Compró", "Precio", "Gastos", "Coste", "Estado", "Precio puesto", "Fecha venta", "Vendida por", "Gastos venta", "Cobró", "Beneficio", "Por persona", "Días hasta vender", "Pedido"],
+  [...compras].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map((c) => {
+    const v = c.venta, b = beneficioDe(c);
+    return [fechaES(c.fecha), esZ(c) ? "Zapatillas" : "Ropa", c.prenda, c.marca, c.talla || "", c.comprador, +c.precio || 0, +c.gastos || 0, coste(c),
+      {vendida: "Vendida", en_venta: "En venta", sin_poner: "Sin poner a la venta"}[estadoDe(c)], +c.objetivo || "", v ? fechaES(v.fecha) : "",
+      v ? +v.precio || 0 : "", v ? +v.gastos || 0 : "", v?.cobrador || "", b ?? "", b === null ? "" : b / 4, v ? dias(c.fecha, v.fecha) ?? "" : "", c.pedido?.nombre || ""];
+  }));
+$("exp-meses").onclick = () => descargar(`chollos-meses-${hoy()}.csv`,
+  ["Mes", "Compras", "Invertido", "Ventas", "Vendido por", "Gastos de venta", "Beneficio", "Por persona"],
+  resumenMeses().map((x) => [x.mes.slice(5) + "/" + x.mes.slice(0, 4), x.compras, x.invertido, x.ventas, x.cobrado, x.gastos_venta, x.beneficio, x.beneficio / 4]));
 $("deudas").onclick = async (e) => {
   const b = e.target.closest("[data-de]"); if (!b) return;
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Pulsa otra vez para confirmar"; return; }
@@ -595,19 +913,19 @@ $("deudas").onclick = async (e) => {
   // qué hay que marcar como pagado en una compra entre esas dos personas (se calcula sobre lo guardado ahora)
   const saldar = (c) => {
     const cambios = {};
-    const pagos = {...(c.pagos || {})}; let ch = false;
-    for (const [x, y] of [p, [p[1], p[0]]]) if (c.comprador === y && pagos[x] === false) { pagos[x] = true; ch = true; }
-    if (ch) cambios.pagos = pagos;
-    if (c.venta) { const vp = {...(c.venta.pagos || {})}; let cv = false;
-      for (const [x, y] of [p, [p[1], p[0]]]) if (c.venta.cobrador === x && vp[y] === false) { vp[y] = true; cv = true; }
-      if (cv) cambios.venta = {...c.venta, pagos: vp}; }
+    const pagos = {...(c.pagos || {})}; let pf = c.pagos_fecha; let ch = false;
+    for (const [x, y] of [p, [p[1], p[0]]]) if (c.comprador === y && pagos[x] === false) { pagos[x] = true; pf = conFecha(pf, x, true); ch = true; }
+    if (ch) { cambios.pagos = pagos; cambios.pagos_fecha = pf; }
+    if (c.venta) { const vp = {...(c.venta.pagos || {})}; let vf = c.venta.pagos_fecha; let cv = false;
+      for (const [x, y] of [p, [p[1], p[0]]]) if (c.venta.cobrador === x && vp[y] === false) { vp[y] = true; vf = conFecha(vf, y, true); cv = true; }
+      if (cv) cambios.venta = {...c.venta, pagos: vp, pagos_fecha: vf}; }
     return Object.keys(cambios).length ? cambios : null;
   };
   for (const c of [...compras]) if (saldar(c)) await guardar(c.id, saldar);
   aviso(`Saldado entre ${p[0]} y ${p[1]}`);
 };
 
-function pintar() { pintarOfertas(); pintarCompras(); pintarCuentas(); }
+function pintar() { pintarOfertas(); pintarCompras(); pintarCuentas(); pintarResultados(); }
 function pintarSync(extra) {
   const t = syncInfo?.actualizado ? new Date(syncInfo.actualizado).toLocaleString("es-ES", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : null;
   $("sync").textContent = (t ? `Ofertas actualizadas el ${t} · ${syncInfo.n} productos` : "Las ofertas aún no se han cargado") + (extra ? " · " + extra : "");
@@ -641,19 +959,23 @@ async function cargarMeta() {
 let recarga = null;
 const recargarProductos = () => { clearTimeout(recarga); recarga = setTimeout(cargarProductos, 2000); };
 
-function icono() {
-  const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
-  x.fillStyle = "#007782"; x.beginPath(); x.roundRect(0, 0, 256, 256, 56); x.fill();
-  x.fillStyle = "#fff"; x.beginPath(); x.moveTo(78, 70); x.lineTo(128, 50); x.lineTo(178, 70); x.lineTo(210, 110); x.lineTo(180, 128); x.lineTo(172, 112); x.lineTo(172, 206); x.lineTo(84, 206); x.lineTo(84, 112); x.lineTo(76, 128); x.lineTo(46, 110); x.closePath(); x.fill();
-  x.fillStyle = "#ff5a36"; x.beginPath(); x.arc(128, 150, 24, 0, 7); x.fill();
-  return c.toDataURL("image/png");
-}
+// ¿se está usando ya como app instalada (desde el icono de la pantalla de inicio o del Dock)?
+const instalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const INSTALAR = `<h3 style="margin-top:8px">📲 Tener la web como app</h3>
+    <p class="meta" style="margin:0">Se abre a pantalla completa, con su icono, y no hay que buscar el enlace.</p>
+    <ul class="meta" style="margin:0;padding-left:18px">
+      <li><b>iPhone:</b> ábrela en <b>Safari</b> → botón Compartir (el cuadrado con la flecha) → «Añadir a pantalla de inicio».</li>
+      <li><b>Mac:</b> en <b>Safari</b> → menú Archivo → «Añadir al Dock».</li>
+      <li><b>Windows:</b> en <b>Edge</b> o <b>Chrome</b> → icono «Instalar» a la derecha de la barra de direcciones (o menú ⋯ → Aplicaciones → Instalar).</li>
+    </ul>`;
 
 let arrancada = false, usuario = null;
 $("ajustes").onclick = () => {
   $("fm").innerHTML = `<h3>⚙️ Ajustes</h3>
     <p class="meta" style="margin:0">Has entrado como <b>${esc(usuario?.email || "")}</b></p>
     <p class="meta" style="margin:0">Eres <b>${esc(yo)}</b>. Va unido a tu cuenta y no se puede cambiar.</p>
+    ${instalada() ? `<p class="meta" style="margin:0">✅ Estás usando la web como app.</p>` : INSTALAR}
     <h3 style="margin-top:8px">Cambiar contraseña</h3>
     <label>Contraseña nueva<input id="a-p1" type="password" autocomplete="new-password" minlength="8"></label>
     <label>Repítela<input id="a-p2" type="password" autocomplete="new-password" minlength="8"></label>
@@ -682,6 +1004,8 @@ async function arrancar() {
   if (!quien) { await sb.auth.signOut(); location.reload(); return; }
   ponerYo(quien);
   pintar(); pintarSync("cargando…");
+  // en el iPhone, la primera vez se recuerda que se puede poner en la pantalla de inicio (las instrucciones están en Ajustes)
+  if (esIOS && !instalada() && !store.get("consejo-app", false)) { store.set("consejo-app", true); setTimeout(() => aviso("Consejo: ponla en la pantalla de inicio como una app. Mira cómo en ⚙️ Ajustes."), 1500); }
   await Promise.all([cargarMeta(), cargarCompras(), cargarProductos()]);
   sb.channel("cambios")
     .on("postgres_changes", {event: "*", schema: "public", table: "compras"}, () => cargarCompras())
