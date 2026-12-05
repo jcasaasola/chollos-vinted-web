@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Seguridad: la página solo puede cargar código de aquí y de jsdelivr (la librería de Supabase) y solo puede
+     enviar datos a nuestro Supabase. Si cambia la url de config.js, hay que cambiarla también aquí. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src https://qjzkdmcrdqygysukcxaq.supabase.co wss://qjzkdmcrdqygysukcxaq.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <title>Chollos Vinted Grupo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -154,7 +158,9 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}
 <dialog id="dlg"><form id="fm" method="dialog"></form></dialog>
 <div class="msg" id="msg" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<!-- integrity = huella del archivo: si alguien lo cambiara en jsdelivr, el navegador no lo ejecuta.
+     Si se cambia de versión, hay que calcular la huella nueva (sha384) de ese archivo. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -185,12 +191,31 @@ const db = {
     return {
       doc(id) {
         return {
+          /* Guarda cambios en una compra sin pisar lo que haya cambiado otro mientras tanto.
+             cambios = {campo: valor} o una función (datos_actuales) => {campo: valor} (o null si no hay nada que cambiar).
+             1) lee la compra tal y como está AHORA en la base de datos (no la copia que tenía la pantalla);
+             2) aplica encima solo lo que has cambiado tú;
+             3) guarda solo si nadie la ha tocado entre 1) y 3); si alguien la tocó, vuelve a empezar. */
           async update(cambios) {
-            const cur = compras.find((x) => x.id === id) || {};
-            const {id: _, ...datos} = {...cur, ...cambios};
-            const {error} = await sb.from(tabla).update({datos}).eq("id", id);
-            if (error) throw error;
-            await cargarCompras();
+            for (let intento = 0; intento < 5; intento++) {
+              const {data: fila, error: e1} = await sb.from(tabla).select("datos").eq("id", id).maybeSingle();
+              if (e1) throw e1;
+              if (!fila) { await cargarCompras(); throw Object.assign(new Error("La compra ya no existe"), {code: "no_existe"}); }
+              const actual = fila.datos || {};
+              const mios = typeof cambios === "function" ? cambios(actual) : cambios;
+              if (!mios) return;  // ya estaba así: no hay nada que guardar
+              const {id: _, ...datos} = {...actual, ...mios};
+              let r = await sb.from(tabla).update({datos}).eq("id", id).eq("datos", JSON.stringify(actual)).select("id");
+              if (r.error && !esPermiso(r.error)) {
+                // la comprobación "nadie la ha tocado" no ha podido hacerse (p. ej. compra muy larga): se guarda igual,
+                // con los datos recién leídos, que ya es casi imposible que pise nada
+                r = await sb.from(tabla).update({datos}).eq("id", id).select("id");
+              }
+              if (r.error) throw r.error;
+              if (r.data.length) { await cargarCompras(); return; }
+              // otra persona la ha cambiado justo ahora: se vuelve a leer y se aplica otra vez el cambio
+            }
+            throw Object.assign(new Error("Demasiados cambios a la vez"), {code: "conflicto"});
           },
           async delete() {
             const {error} = await sb.from(tabla).delete().eq("id", id);
@@ -329,8 +354,10 @@ $("compras").onclick = async (e) => {
   if (t.dataset.ed) return dlgCompra(c);
   if (t.dataset.conf) return dlgAnuncio(c);
   if (t.dataset.sell) return dlgVenta(c);
-  if (t.dataset.pay) return guardar(c.id, {pagos: {...(c.pagos || {}), [t.dataset.m]: !c.pagos?.[t.dataset.m]}});
-  if (t.dataset.pv) return guardar(c.id, {venta: {...c.venta, pagos: {...(c.venta.pagos || {}), [t.dataset.m]: !c.venta.pagos?.[t.dataset.m]}}});
+  // se cambia solo el pago de esa persona, sobre lo que haya guardado ahora (no sobre la copia de la pantalla)
+  const m = t.dataset.m;
+  if (t.dataset.pay) { const nuevo = !c.pagos?.[m]; return guardar(c.id, (d) => ({pagos: {...(d.pagos || {}), [m]: nuevo}})); }
+  if (t.dataset.pv) { const nuevo = !c.venta.pagos?.[m]; return guardar(c.id, (d) => d.venta ? {venta: {...d.venta, pagos: {...(d.venta.pagos || {}), [m]: nuevo}}} : null); }
 };
 $("nueva").onclick = () => dlgCompra(null);
 $("nueva-z").onclick = () => dlgCompra(null, null, "zapatillas");
@@ -346,7 +373,14 @@ $("f-cat").onclick = (e) => {
 async function guardar(id, cambios) {
   if (!db) return aviso("Sin conexión con la base de datos compartida.");
   try { await db.collection("compras").doc(id).update(cambios); }
-  catch (e) { aviso(e?.code === "invalid_argument" ? "No tienes permiso para cambiar las compras (pide acceso de colaborador)." : "No se pudo guardar. Prueba otra vez."); }
+  catch (e) { aviso(textoError(e, "No se pudo guardar. Prueba otra vez.")); }
+}
+const esPermiso = (e) => e?.code === "42501" || /permission|row-level|jwt/i.test(e?.message || "");
+function textoError(e, normal) {
+  if (esPermiso(e)) return "No tienes permiso para cambiar las compras. Sal y vuelve a entrar con tu cuenta.";
+  if (e?.code === "no_existe") return "Esa compra ya no existe (alguien la ha borrado).";
+  if (e?.code === "conflicto") return "Varias personas estáis cambiando esta compra a la vez. Prueba otra vez en un momento.";
+  return normal;
 }
 
 function dlgCompra(c, p, cat) {
@@ -407,14 +441,15 @@ function dlgCompra(c, p, cat) {
         try { d.foto = (await assets.upload(archivo)).id; } catch (er) { aviso("No se pudo subir la foto; guardo el resto."); }
       }
       if (c) {
-        const pagos = Object.fromEntries(M.filter((m) => m !== d.comprador).map((m) => [m, d.comprador === c.comprador ? !!c.pagos?.[m] : false]));
-        await db.collection("compras").doc(c.id).update({...d, pagos});
+        // los pagos se toman de lo guardado ahora (alguien puede haber marcado un pago mientras editabas)
+        await db.collection("compras").doc(c.id).update((ahora) => ({...d,
+          pagos: Object.fromEntries(M.filter((m) => m !== d.comprador).map((m) => [m, d.comprador === ahora.comprador ? !!ahora.pagos?.[m] : false]))}));
       } else {
         await db.collection("compras").add({...d, foto: d.foto || p?.foto || "", reventa: d.reventa || p?.reventa || null, creado: Date.now(), venta: null,
           pagos: Object.fromEntries(M.filter((m) => m !== d.comprador).map((m) => [m, false]))});
         aviso("Compra apuntada"); location.hash = "#compras";
       }
-    } catch (er) { aviso(er?.code === "invalid_argument" ? "No tienes permiso para apuntar compras (pide acceso de colaborador)." : "No se pudo guardar."); }
+    } catch (er) { aviso(textoError(er, "No se pudo guardar.")); }
   };
 }
 
@@ -557,7 +592,8 @@ $("deudas").onclick = async (e) => {
   const b = e.target.closest("[data-de]"); if (!b) return;
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Pulsa otra vez para confirmar"; return; }
   const p = [b.dataset.de, b.dataset.a]; b.disabled = true;
-  for (const c of compras) {
+  // qué hay que marcar como pagado en una compra entre esas dos personas (se calcula sobre lo guardado ahora)
+  const saldar = (c) => {
     const cambios = {};
     const pagos = {...(c.pagos || {})}; let ch = false;
     for (const [x, y] of [p, [p[1], p[0]]]) if (c.comprador === y && pagos[x] === false) { pagos[x] = true; ch = true; }
@@ -565,8 +601,9 @@ $("deudas").onclick = async (e) => {
     if (c.venta) { const vp = {...(c.venta.pagos || {})}; let cv = false;
       for (const [x, y] of [p, [p[1], p[0]]]) if (c.venta.cobrador === x && vp[y] === false) { vp[y] = true; cv = true; }
       if (cv) cambios.venta = {...c.venta, pagos: vp}; }
-    if (Object.keys(cambios).length) await guardar(c.id, cambios);
-  }
+    return Object.keys(cambios).length ? cambios : null;
+  };
+  for (const c of [...compras]) if (saldar(c)) await guardar(c.id, saldar);
   aviso(`Saldado entre ${p[0]} y ${p[1]}`);
 };
 
