@@ -43,7 +43,7 @@ a{color:var(--vg2)}
 .tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
 .tabs a{flex:0 0 auto;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap}
 .tabs a.on{background:var(--bg);color:var(--ink)}
-main{padding:18px max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
+main{padding:18px max(3vw,16px) 48px;max-width:1640px;margin:0 auto}
 button,select,input,textarea{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px}
 input[type=radio]{min-height:0;width:20px;height:20px;padding:0;accent-color:var(--vg)}
 button{cursor:pointer;font-weight:600}
@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .filt .row>*{flex:0 1 auto}
 .filt input[type=search]{flex:1 1 200px}
 .meta{color:var(--soft);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .ph{aspect-ratio:3/4;background:var(--tint);position:relative;display:grid;place-items:center;color:var(--soft);font-size:13px}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -66,6 +66,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .body{padding:10px 12px 12px;display:grid;gap:4px;flex:1}
 .brand{font-weight:700;font-size:13px;color:var(--c,var(--vg2))}
 .t{font-weight:600;line-height:1.3}
+.card .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
 .price{font-family:Outfit,sans-serif;font-size:24px;font-weight:700;white-space:nowrap}
 .gain{font-size:13px;font-weight:600}
 .precio-old{font-size:14px;font-weight:600;color:var(--soft);text-decoration:line-through;margin-left:6px}
@@ -136,6 +137,111 @@ input.mini{width:110px;flex:0 0 auto}
 .hist{display:grid;gap:6px}
 .hist div{display:flex;flex-wrap:wrap;gap:4px 10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
 .consejo{background:var(--tint);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* ---------- interfaz nueva ---------- */
+.solo-estrecho{display:none}
+.top .cab{flex-wrap:nowrap}
+.top h1{flex:1 1 auto}
+#yo{color:#fff;font-weight:600;white-space:nowrap}
+.btop{min-height:36px;padding:4px 12px;background:transparent;color:#fff;border:1px solid #ffffff80;white-space:nowrap}
+.vivo{display:flex;align-items:center;gap:7px;font-size:13px;margin-top:4px;opacity:.95}
+.vivo i{width:9px;height:9px;border-radius:50%;background:#9be7a5;box-shadow:0 0 0 3px #9be7a540;flex:0 0 auto}
+.vivo.tarde i{background:#ffd166;box-shadow:0 0 0 3px #ffd16640}
+.vivo.parado i{background:#ff8a80;box-shadow:0 0 0 3px #ff8a8040}
+.vivo.vivo-ok i{animation:latido 2.4s ease-in-out infinite}
+@keyframes latido{50%{box-shadow:0 0 0 6px #9be7a500}}
+.tabs .ico{display:none}
+/* barra de búsqueda, filtros activos y panel */
+.barra{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.barra select{max-width:230px}
+.b-filtros{display:none;gap:6px;align-items:center;white-space:nowrap}
+.cuenta{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--vg);color:#fff;font-size:12px;margin-left:6px}
+.activos{display:none;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.activos:empty{display:none!important}
+.activos .chip{flex:0 0 auto;border-color:var(--vg);background:color-mix(in srgb,var(--vg) 12%,var(--card))}
+.lay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start;margin-top:14px}
+.fpanel{position:sticky;top:12px;display:grid;gap:14px;max-height:calc(100vh - 24px);overflow:auto;padding:2px 4px 12px 2px}
+.fp-cab{display:flex;align-items:center;gap:8px}.fp-cab b{flex:1;font-family:Outfit,sans-serif;font-size:20px}
+.fp-cab button{min-height:34px;padding:4px 8px;font-size:14px;border:0}
+.fp-cab .cerrar,.fp-ver{display:none}
+.fp-sec h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.fp-sec select{width:100%}
+.contenido>.meta{margin-bottom:10px}
+.fondo{position:fixed;inset:0;background:#0008;z-index:19}
+.mas{height:1px}
+/* tarjetas de oferta */
+.card{cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0000001a}
+.card:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.badge.b{top:auto;bottom:8px;left:8px;background:var(--ok)}
+.card .badge.c{bottom:8px;left:auto;right:8px}
+.l1{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.l1 .meta{font-size:13px;white-space:nowrap}
+.precio{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.precio s{color:var(--soft);font-size:14px;font-weight:600}
+.ben{justify-self:start;display:inline-flex;align-items:baseline;gap:5px;font-family:Outfit,sans-serif;font-weight:700;font-size:15px;padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--soft)}
+.ben small{font-family:Inter,sans-serif;font-weight:600;font-size:11px;opacity:.85}
+.ben.pos{background:color-mix(in srgb,var(--ok) 15%,var(--card));color:var(--ok)}
+.ben.neg{background:color-mix(in srgb,var(--bad) 13%,var(--card));color:var(--bad)}
+.ben.grande{font-size:20px;padding:6px 14px}
+/* esqueletos mientras carga */
+.esq .ph,.esq .lin{background:linear-gradient(90deg,var(--tint) 25%,color-mix(in srgb,var(--tint) 55%,var(--card)) 50%,var(--tint) 75%);background-size:300% 100%;animation:brillo 1.4s linear infinite}
+.esq .lin{height:12px;border-radius:6px}
+@keyframes brillo{to{background-position:-150% 0}}
+/* aviso de ofertas nuevas */
+.nuevas{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:15;background:var(--vg);color:#fff;border:0;border-radius:999px;padding:8px 16px;box-shadow:0 6px 20px #0003}
+/* ficha de una oferta */
+.ficha{display:grid;gap:12px}.ficha .info{display:grid;gap:10px;align-content:start}
+dialog:has(.ficha){max-width:min(880px,94vw)}
+@media(min-width:701px){.ficha{grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}.ficha .ph{position:sticky;top:0}}
+.ficha .ph{border-radius:12px;overflow:hidden;height:min(52vh,460px);aspect-ratio:3/4;margin:0 auto;max-width:100%}
+.ficha .price{font-size:30px}
+.ficha .acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ficha .acc a{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600}
+.datos{display:grid;gap:6px;background:var(--tint);border-radius:12px;padding:10px 12px;font-size:14px}
+/* compras */
+.acciones{margin-bottom:12px}
+.seg{display:flex;gap:4px;overflow-x:auto;background:var(--tint);border-radius:12px;padding:4px;margin-bottom:14px;scrollbar-width:none}
+.seg .chip{flex:1 0 auto;border:0;background:transparent;border-radius:9px;min-height:38px;white-space:nowrap}
+.seg .chip[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0002}
+details.pagos{margin-top:6px}
+details.pagos summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;font-size:14px;font-weight:600;line-height:1.35;padding:7px 10px;border-radius:10px}
+details.pagos summary .n{margin-left:auto;white-space:nowrap;opacity:.75;font-weight:500}
+details.pagos summary::-webkit-details-marker{display:none}
+details.pagos.pend summary{background:color-mix(in srgb,var(--bad) 10%,var(--card));color:var(--bad)}
+details.pagos.ok summary{background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ok)}
+.elegir{display:grid;gap:8px}.elegir button{text-align:left;min-height:56px;display:grid;grid-template-columns:36px 1fr;align-items:center;font-size:16px}
+.elegir small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+@media(max-width:899px){
+  .lay{grid-template-columns:minmax(0,1fr);margin-top:6px}
+  .b-filtros{display:inline-flex}
+  .activos{display:flex}
+  .fpanel{display:none;position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;max-height:86vh;background:var(--card);border-radius:18px 18px 0 0;padding:16px max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0003}
+  .fpanel.abierto{display:grid}
+  .fp-cab .cerrar{display:inline-block;font-size:18px}
+  .fp-ver{display:block;position:sticky;bottom:0}
+}
+@media(max-width:700px){
+  .solo-ancho{display:none!important}.solo-estrecho{display:inline}
+  .top{padding-bottom:12px}
+  .top h1{font-size:26px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:12;margin:0;gap:2px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:5px 6px max(6px,env(safe-area-inset-bottom));overflow:visible}
+  .tabs a{flex:1 1 0;display:grid;justify-items:center;padding:4px 2px;border-radius:12px;color:var(--soft);font-size:12px;font-weight:600}
+  .tabs a .ico{display:block;font-size:21px;line-height:1.25}
+  .tabs a.on{background:var(--tint);color:var(--vg2)}
+  main{padding:12px 12px calc(92px + env(safe-area-inset-bottom))}
+  .msg{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .barra{grid-template-columns:minmax(0,1fr) auto;position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -12px;padding:8px 12px}
+  .barra select{grid-column:1/-1;max-width:none;order:3}
+  .grid{gap:10px}
+  .body{padding:8px 10px 10px}
+  .card .t{font-size:14px}
+  .acciones .meta{display:none}
+  .ficha .ph{height:38vh}
+  .seg .chip{font-size:13px;padding:4px 8px;flex:1 1 auto}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px 12px}.kpi b{font-size:20px}
+  dialog{max-width:100vw;width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:92vh}
+  dialog form{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+}
 @media(max-width:600px){.buy{grid-template-columns:76px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.price{font-size:20px}
   .linea{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.linea .quitar{grid-column:span 2}
   .bar{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.bar .pista{grid-column:1/-1;grid-row:2}
@@ -154,51 +260,66 @@ input.mini{width:110px;flex:0 0 auto}
   </form>
 </div>
 <header class="top" hidden>
-  <div class="row">
-    <h1>Chollos Vinted del grupo</h1>
-    <span id="yo" style="color:#fff;font-weight:600"></span>
-    <button id="ajustes" style="min-height:36px;padding:4px 12px;background:transparent;color:#fff;border:1px solid #ffffff80">⚙️ Ajustes</button>
-    <button id="salir" style="min-height:36px;padding:4px 12px;background:transparent;color:#fff;border:1px solid #ffffff80">Salir</button>
+  <div class="row cab">
+    <h1><span class="solo-ancho">Chollos Vinted del grupo</span><span class="solo-estrecho">Chollos</span></h1>
+    <span id="yo"></span>
+    <button id="b-avisos" class="btop solo-ancho" hidden>📲 Avisos en el móvil</button>
+    <button id="ajustes" class="btop" aria-label="Ajustes">⚙️<span class="solo-ancho"> Ajustes</span></button>
+    <button id="salir" class="btop solo-ancho">Salir</button>
   </div>
-  <div class="sync" id="sync">Conectando…</div>
-  <button id="b-avisos" hidden style="margin:6px 0 0;min-height:36px;padding:4px 12px;background:transparent;color:#fff;border:1px solid #ffffff80">📲 Avisos en el móvil</button>
+  <div class="vivo" id="vivo"><i aria-hidden="true"></i><span id="sync">Conectando…</span></div>
   <nav class="tabs">
-    <a href="#ofertas" id="t-ofertas">Ofertas</a>
-    <a href="#compras" id="t-compras">Compras<span class="largo"> del grupo</span></a>
-    <a href="#cuentas" id="t-cuentas">Cuentas</a>
-    <a href="#resultados" id="t-resultados">Resultados</a>
+    <a href="#ofertas" id="t-ofertas"><span class="ico" aria-hidden="true">🏷️</span>Ofertas</a>
+    <a href="#compras" id="t-compras"><span class="ico" aria-hidden="true">🛍️</span>Compras<span class="largo"> del grupo</span></a>
+    <a href="#cuentas" id="t-cuentas"><span class="ico" aria-hidden="true">💶</span>Cuentas</a>
+    <a href="#resultados" id="t-resultados"><span class="ico" aria-hidden="true">📊</span>Resultados</a>
   </nav>
 </header>
 <main hidden>
   <section id="v-ofertas">
-    <div class="filt">
-      <div class="chips" id="f-marcas" aria-label="Marcas"></div>
-      <div class="row">
-        <div class="chips" id="f-tallas" aria-label="Tallas"></div>
-        <div class="chips" id="f-genero" aria-label="Hombre, mujer o unisex"></div>
-        <select id="f-tipo" aria-label="Tipo de prenda"><option value="">Todas las prendas</option><option value="sudadera">Sudaderas</option><option value="chaqueta">Chaquetas y abrigos</option><option value="pantalon">Pantalones</option><option value="manga_larga">Manga larga</option><option value="camiseta">Camisetas</option><option value="accesorio">Accesorios</option></select>
-        <select id="f-orden" aria-label="Ordenar"><option value="ben">Más beneficio</option><option value="precio">Más baratas</option><option value="nuevo">Más nuevas</option><option value="likes">Más likes</option><option value="tendencia">Populares y nuevas (likes por día)</option><option value="rebaja">Más rebajadas</option></select>
-        <button class="chip" id="f-chollo" aria-pressed="false">Solo chollos</button>
-        <input type="search" id="f-q" placeholder="Buscar prenda…">
-      </div>
-      <div class="row">
-        <label class="row" style="gap:6px;font-weight:500">Hasta<input class="mini" type="number" id="f-pmax" min="0" step="1" inputmode="decimal" placeholder="€ máx."></label>
-        <label class="row" style="gap:6px;font-weight:500">Ganar al menos<input class="mini" type="number" id="f-bmin" step="1" inputmode="decimal" placeholder="€"></label>
-        <button class="chip" id="f-sinres" aria-pressed="false">Ocultar reservadas</button>
-        <button class="chip" id="f-rebaja" aria-pressed="false">📉 Solo rebajadas</button>
-      </div>
-      <div class="meta" id="f-n"></div>
+    <div class="barra">
+      <input type="search" id="f-q" placeholder="Buscar prenda…" aria-label="Buscar prenda">
+      <button id="f-abrir" class="b-filtros" aria-controls="f-panel">⚙︎ Filtros<span id="f-cuenta" class="cuenta" hidden></span></button>
+      <select id="f-orden" aria-label="Ordenar"><option value="ben">Más beneficio</option><option value="precio">Más baratas</option><option value="nuevo">Más nuevas</option><option value="likes">Más likes</option><option value="tendencia">Populares y nuevas (likes por día)</option><option value="rebaja">Más rebajadas</option></select>
     </div>
-    <div class="grid" id="ofertas"></div>
+    <div class="activos" id="f-activos"></div>
+    <div class="lay">
+      <aside id="f-panel" class="fpanel" aria-label="Filtros">
+        <div class="fp-cab"><b>Filtros</b><button type="button" id="f-borrar" class="ghost">Borrar todo</button><button type="button" id="f-cerrar" class="ghost cerrar" aria-label="Cerrar filtros">✕</button></div>
+        <div class="fp-sec"><h4>Marca</h4><div class="chips" id="f-marcas"></div></div>
+        <div class="fp-sec"><h4>Talla</h4><div class="chips" id="f-tallas"></div></div>
+        <div class="fp-sec"><h4>Para</h4><div class="chips" id="f-genero"></div></div>
+        <div class="fp-sec"><h4>Prenda</h4><select id="f-tipo" aria-label="Tipo de prenda"><option value="">Todas las prendas</option><option value="sudadera">Sudaderas</option><option value="chaqueta">Chaquetas y abrigos</option><option value="pantalon">Pantalones</option><option value="manga_larga">Manga larga</option><option value="camiseta">Camisetas</option><option value="accesorio">Accesorios</option></select></div>
+        <div class="fp-sec"><h4>Precio y beneficio</h4><div class="two">
+          <label>Precio máximo<input type="number" id="f-pmax" min="0" step="1" inputmode="decimal" placeholder="€"></label>
+          <label>Ganar al menos<input type="number" id="f-bmin" step="1" inputmode="decimal" placeholder="€"></label></div></div>
+        <div class="fp-sec"><h4>Mostrar</h4><div class="chips">
+          <button class="chip" id="f-chollo" aria-pressed="false">🔥 Solo chollos</button>
+          <button class="chip" id="f-rebaja" aria-pressed="false">📉 Solo rebajadas</button>
+          <button class="chip" id="f-sinres" aria-pressed="false">Ocultar reservadas</button></div></div>
+        <button type="button" class="pri fp-ver" id="f-ver">Ver ofertas</button>
+      </aside>
+      <div class="contenido">
+        <div class="meta" id="f-n" aria-live="polite"></div>
+        <div class="grid" id="ofertas"></div>
+        <div id="f-mas" class="mas" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="fondo" id="f-fondo" hidden></div>
+    <button type="button" class="nuevas" id="nuevas" hidden></button>
   </section>
   <section id="v-compras" hidden>
     <div class="kpis" id="kpis"></div>
-    <div class="row" style="margin-bottom:10px"><button class="pri" id="nueva">Añadir compra de ropa</button><button class="pri" id="nueva-z">👟 Añadir zapatillas</button><button class="pri" id="nuevo-pedido">📦 Pedido de zapatillas</button><button id="vender-r">💸 Vender ropa</button><button id="vender-z">💸 Vender zapatillas</button><span class="meta">Cada compra se reparte entre los cuatro a partes iguales. Pulsa un nombre para marcar si ya ha pagado su parte.</span></div>
+    <div class="row acciones">
+      <button class="pri" id="b-anadir">＋ Añadir compra</button><button id="b-vender">💸 Vender</button>
+      <span class="meta">Cada compra se reparte entre los cuatro a partes iguales.</span>
+    </div>
+    <div hidden><button class="pri" id="nueva">Añadir compra de ropa</button><button class="pri" id="nueva-z">👟 Añadir zapatillas</button><button class="pri" id="nuevo-pedido">📦 Pedido de zapatillas</button><button id="vender-r">💸 Vender ropa</button><button id="vender-z">💸 Vender zapatillas</button></div>
     <div class="row" style="margin-bottom:8px">
       <div class="chips" id="f-cat"><button class="chip" data-cat="" aria-pressed="true">Todo</button><button class="chip" data-cat="ropa" aria-pressed="false">Ropa</button><button class="chip" data-cat="zapatillas" aria-pressed="false">👟 Zapatillas</button></div>
       <input type="search" id="f-cq" placeholder="Buscar en las compras…" style="flex:1 1 200px">
     </div>
-    <div class="chips" id="f-estado" style="margin-bottom:14px"></div>
+    <div class="seg" id="f-estado" role="group" aria-label="Estado de las compras"></div>
     <details class="panel" id="stock-z" hidden><summary><b>👟 Stock de zapatillas sin vender</b></summary><div class="scroll" id="stock-z-tabla" style="margin-top:10px"></div></details>
     <div class="list" id="compras"></div>
   </section>
@@ -348,6 +469,7 @@ const VISTAS = ["ofertas", "compras", "cuentas", "resultados"];
 function vista() {
   const v = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "ofertas";
   for (const k of VISTAS) { $("v-" + k).hidden = k !== v; $("t-" + k).classList.toggle("on", k === v); }
+  scrollTo(0, 0);
 }
 addEventListener("hashchange", vista); vista();
 
@@ -355,25 +477,59 @@ function chips(el, lista, sel, color) {
   el.innerHTML = lista.map((x) => `<button class="chip" data-v="${esc(x)}" aria-pressed="${sel.includes(x)}" style="--c:${color ? COL[x] : "var(--vg)"}">${esc(x)}</button>`).join("");
   el.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const v = b.dataset.v; const i = sel.indexOf(v); i < 0 ? sel.push(v) : sel.splice(i, 1); b.setAttribute("aria-pressed", i < 0); guardarF(); };
 }
-chips($("f-marcas"), MARCAS.map((m) => m[0]), F.marcas, true);
-chips($("f-tallas"), TALLAS, F.tallas, false);
-if (!Array.isArray(F.genero)) F.genero = [];
-chips($("f-genero"), ["Hombre", "Mujer", "Unisex"], F.genero, false);
+for (const k of ["marcas", "tallas", "genero"]) if (!Array.isArray(F[k])) F[k] = [];
 // lo de hombre no sale en mujer ni al revés; lo unisex vale para los dos, así que sale en Hombre, en Mujer y en Unisex
 const gen = (p) => p.genero || "unisex";
 const pasaGenero = (p) => !F.genero.length || F.genero.some((g) => { g = g.toLowerCase(); return gen(p) === g || gen(p) === "unisex"; });
-$("f-tipo").value = F.tipo; $("f-orden").value = F.orden; $("f-q").value = F.q; $("f-chollo").setAttribute("aria-pressed", F.chollo);
+// pone en el panel lo que hay en F (al arrancar y al quitar filtros desde las etiquetas)
+function pintarPanel() {
+  chips($("f-marcas"), MARCAS.map((m) => m[0]), F.marcas, true);
+  chips($("f-tallas"), TALLAS, F.tallas, false);
+  chips($("f-genero"), ["Hombre", "Mujer", "Unisex"], F.genero, false);
+  $("f-tipo").value = F.tipo; $("f-orden").value = F.orden; $("f-q").value = F.q;
+  $("f-pmax").value = F.pmax; $("f-bmin").value = F.bmin;
+  for (const k of ["chollo", "rebaja", "sinres"]) $("f-" + k).setAttribute("aria-pressed", F[k]);
+}
+pintarPanel();
 $("f-tipo").onchange = (e) => { F.tipo = e.target.value; guardarF(); };
 $("f-orden").onchange = (e) => { F.orden = e.target.value; guardarF(); };
 $("f-q").oninput = (e) => { F.q = e.target.value; guardarF(); };
-$("f-chollo").onclick = (e) => { F.chollo = !F.chollo; e.target.setAttribute("aria-pressed", F.chollo); guardarF(); };
-$("f-pmax").value = F.pmax; $("f-bmin").value = F.bmin;
-$("f-sinres").setAttribute("aria-pressed", F.sinres); $("f-rebaja").setAttribute("aria-pressed", F.rebaja);
 $("f-pmax").oninput = (e) => { F.pmax = e.target.value; guardarF(); };
 $("f-bmin").oninput = (e) => { F.bmin = e.target.value; guardarF(); };
-$("f-sinres").onclick = (e) => { F.sinres = !F.sinres; e.target.setAttribute("aria-pressed", F.sinres); guardarF(); };
-$("f-rebaja").onclick = (e) => { F.rebaja = !F.rebaja; e.target.setAttribute("aria-pressed", F.rebaja); guardarF(); };
-function guardarF() { store.set("filtros", F); pintarOfertas(); }
+for (const k of ["chollo", "rebaja", "sinres"]) $("f-" + k).onclick = (e) => { F[k] = !F[k]; e.currentTarget.setAttribute("aria-pressed", F[k]); guardarF(); };
+// en el móvil, los filtros salen en un panel desde abajo
+const abrirFiltros = (si) => { $("f-panel").classList.toggle("abierto", si); $("f-fondo").hidden = !si; document.body.style.overflow = si ? "hidden" : ""; };
+$("f-abrir").onclick = () => abrirFiltros(true);
+$("f-cerrar").onclick = $("f-fondo").onclick = $("f-ver").onclick = () => abrirFiltros(false);
+$("f-borrar").onclick = () => {
+  F.marcas.length = 0; F.tallas.length = 0; F.genero.length = 0;
+  Object.assign(F, {tipo: "", pmax: "", bmin: "", chollo: false, rebaja: false, sinres: false});
+  pintarPanel(); guardarF();
+};
+// etiquetas de los filtros puestos: se quitan con un toque
+function filtrosActivos() {
+  const l = [...F.marcas.map((m) => ["marcas", m, m]), ...F.tallas.map((t) => ["tallas", t, "Talla " + t]), ...F.genero.map((g) => ["genero", g, g])];
+  if (F.tipo) l.push(["tipo", "", $("f-tipo").selectedOptions[0]?.textContent || F.tipo]);
+  if (F.pmax !== "") l.push(["pmax", "", `Hasta ${F.pmax} €`]);
+  if (F.bmin !== "") l.push(["bmin", "", `Ganar ≥ ${F.bmin} €`]);
+  if (F.chollo) l.push(["chollo", "", "🔥 Chollos"]);
+  if (F.rebaja) l.push(["rebaja", "", "📉 Rebajadas"]);
+  if (F.sinres) l.push(["sinres", "", "Sin reservadas"]);
+  return l;
+}
+function pintarActivos() {
+  const l = filtrosActivos();
+  $("f-cuenta").hidden = !l.length; $("f-cuenta").textContent = l.length;
+  $("f-activos").innerHTML = l.map(([k, v, t]) => `<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-label="Quitar ${esc(t)}">${esc(t)} ✕</button>`).join("");
+}
+$("f-activos").onclick = (e) => {
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  const {k, v} = b.dataset;
+  if (Array.isArray(F[k])) { const i = F[k].indexOf(v); if (i >= 0) F[k].splice(i, 1); }
+  else F[k] = typeof F[k] === "boolean" ? false : "";
+  pintarPanel(); guardarF();
+};
+function guardarF() { store.set("filtros", F); pintarOfertas(true); }
 
 /* ofertas que ya hemos comprado: por el id de la oferta (compras nuevas) o por el enlace (compras de antes) */
 function compradasPor() {
@@ -403,7 +559,22 @@ function historialDe(p) {
 }
 const haceDias = (ms) => { const d = Math.floor((Date.now() - ms) / 86400000); return d <= 0 ? "hoy" : d === 1 ? "ayer" : `hace ${d} días`; };
 const rebajaDe = (p) => { const r = historialDe(p); return r && r.baja > 0.004 ? r.pct : 0; };
-function pintarOfertas() {
+const TANDA = 60;           // ofertas que se pintan de cada vez (el resto, al bajar)
+let listaOf = [], mostradas = TANDA, cargandoOf = true, pendientes = 0;
+function tarjeta(p, ya) {
+  const b = p.beneficio, quien = quienCompro(p, ya), r = historialDe(p), baja = r && r.baja > 0.004;
+  return `<article class="card${quien ? " comprada" : ""}" style="--c:${COL[p.marca] || "var(--vg)"}" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.titulo)}, ${eur(p.precio)}">
+      <div class="ph">${foto(p.foto)}${p.chollo ? `<span class="badge">🔥 Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}${baja ? `<span class="badge b">📉 −${Math.round(r.pct)} %</span>` : ""}${quien ? `<span class="badge c">✓ ${esc(quien)}</span>` : ""}</div>
+      <div class="body"><div class="l1"><span class="brand">${esc(p.marca)}</span><span class="meta">${esc(p.talla)}${likesDe(p) >= 0 ? ` · ♥ ${likesDe(p)}` : ""}</span></div>
+      <span class="t">${esc(p.titulo)}</span>
+      <div class="precio"><span class="price">${eur(p.precio)}</span>${baja ? `<s>${eur(r.antes)}</s>` : ""}</div>
+      ${b ? `<span class="ben ${b[1] > 0 ? "pos" : "neg"}"><small>ganáis</small>${sg(b[0]).replace(",00", "")} a ${sg(b[1]).replace(",00", "")}</span>` : `<span class="ben"><small>sin datos de reventa</small></span>`}</div></article>`;
+}
+const esqueletos = (n) => Array.from({length: n}, () => `<article class="card esq" aria-hidden="true"><div class="ph"></div><div class="body"><div class="lin" style="width:40%"></div><div class="lin"></div><div class="lin" style="width:55%;height:20px"></div></div></article>`).join("");
+// reset = true cuando cambian los filtros (se vuelve a la primera tanda); si solo llegan datos nuevos, se respeta lo ya bajado
+function pintarOfertas(reset) {
+  pintarActivos();
+  if (reset) mostradas = TANDA;
   const q = F.q.trim().toLowerCase();
   const ya = compradasPor();
   const pmax = F.pmax === "" ? Infinity : +F.pmax, bmin = F.bmin === "" ? -Infinity : +F.bmin;
@@ -423,31 +594,61 @@ function pintarOfertas() {
     rebaja: (a, b) => rebajaDe(b) - rebajaDe(a) || (historialDe(b)?.cuando || 0) - (historialDe(a)?.cuando || 0),
   }[F.orden] || ((a, b) => ben(b) - ben(a));
   l.sort(orden);
+  listaOf = l;
   $("f-n").textContent = productos.length ? `${l.length} de ${productos.length} ofertas` : "";
-  if (!productos.length) { $("ofertas").innerHTML = `<div class="empty" style="grid-column:1/-1">Todavía no hay ofertas. El bot las sube solo en cuanto encuentra algo.</div>`; return; }
-  if (!l.length) { $("ofertas").innerHTML = `<div class="empty" style="grid-column:1/-1">Ninguna oferta con estos filtros.</div>`; return; }
-  $("ofertas").innerHTML = l.map((p) => {
-    const b = p.beneficio, u = enlace(p.url), quien = quienCompro(p, ya), r = historialDe(p);
-    const evol = r && r.lista.length > 2 ? `<span class="meta" title="Precios que ha tenido">${r.lista.map((x) => eur(x)).join(" → ")}</span>` : "";
-    const hist = !r ? "" : r.baja > 0.004
-      ? `<span class="baja">📉 Ha bajado ${eur(r.baja)} (−${Math.round(r.pct)} %) · ${haceDias(r.cuando)}</span>${evol}`
-      : r.baja < -0.004 ? `<span class="sube">📈 Ha subido ${eur(-r.baja)} · ${haceDias(r.cuando)}</span>${evol}` : evol;
-    return `<article class="card${quien ? " comprada" : ""}" style="--c:${COL[p.marca] || "var(--vg)"}">
-      <div class="ph">${foto(p.foto)}${p.chollo ? `<span class="badge">Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}${quien ? `<span class="badge c">✓ La compró ${esc(quien)}</span>` : ""}</div>
-      <div class="body"><span class="brand">${esc(p.marca)}</span><span class="t">${esc(p.titulo)}</span>
-      <span class="meta">Talla ${esc(p.talla)} · ${gen(p) === "mujer" ? "Mujer" : gen(p) === "hombre" ? "Hombre" : "Unisex"} · ${esc(p.estado)}${likesDe(p) >= 0 ? ` · ♥ ${likesDe(p)}` : ""}</span>
-      <span class="price">${eur(p.precio)}${r && r.baja > 0.004 ? `<span class="precio-old">${eur(r.antes)}</span>` : ""}</span>${hist}<span class="meta">${eur(p.total)} con protección</span>
-      <span class="gain ${b ? (b[1] > 0 ? "pos" : "neg") : ""}">${b ? `Beneficio posible ${sg(b[0])} a ${sg(b[1])}` : "Reventa: sin datos"}</span>
-      <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Ver en Vinted</a>` : ""}${quien ? `<button disabled title="Ya la compró ${esc(quien)}">Ya comprada</button>` : `<button data-buy="${esc(p.id)}">La compramos</button>`}</div></div></article>`;
-  }).join("");
+  $("f-ver").textContent = `Ver ${l.length} oferta${l.length === 1 ? "" : "s"}`;
+  if (!productos.length) {
+    $("ofertas").innerHTML = cargandoOf ? esqueletos(8) : `<div class="empty" style="grid-column:1/-1">Todavía no hay ofertas. El bot las sube solo en cuanto encuentra algo.</div>`;
+    return;
+  }
+  if (!l.length) { $("ofertas").innerHTML = `<div class="empty" style="grid-column:1/-1">Ninguna oferta con estos filtros.${filtrosActivos().length ? ` <button type="button" class="ghost" id="f-borrar2">Quitar filtros</button>` : ""}</div>`; const b2 = $("f-borrar2"); if (b2) b2.onclick = () => $("f-borrar").onclick(); return; }
+  $("ofertas").innerHTML = l.slice(0, mostradas).map((p) => tarjeta(p, ya)).join("");
 }
-$("ofertas").onclick = (e) => {
-  const b = e.target.closest("[data-buy]"); if (!b) return;
-  const p = productos.find((x) => x.id === b.dataset.buy); if (!p) return;
-  const quien = quienCompro(p, compradasPor());
-  if (quien) return aviso(`Esta ya la compró ${quien}.`);  // por si otro la apuntó hace un momento
-  dlgCompra(null, p);
+// al llegar al final de lo pintado, se pinta la siguiente tanda
+new IntersectionObserver((es) => {
+  if (!es[0].isIntersecting || mostradas >= listaOf.length || $("v-ofertas").hidden) return;
+  const ya = compradasPor();
+  $("ofertas").insertAdjacentHTML("beforeend", listaOf.slice(mostradas, mostradas + TANDA).map((p) => tarjeta(p, ya)).join(""));
+  mostradas += TANDA;
+}, {rootMargin: "900px 0px"}).observe($("f-mas"));
+// ficha de una oferta: se abre al tocar la tarjeta
+function fichaOferta(p) {
+  limpiarDlg();
+  const b = p.beneficio, u = enlace(p.url), quien = quienCompro(p, compradasPor()), r = historialDe(p);
+  const hist = !r ? "" : `<div>${r.baja > 0.004 ? `<b class="baja">📉 Ha bajado ${eur(r.baja)} (−${Math.round(r.pct)} %) · ${haceDias(r.cuando)}</b>` : r.baja < -0.004 ? `<b class="sube">📈 Ha subido ${eur(-r.baja)} · ${haceDias(r.cuando)}</b>` : "<b>Precio cambiado</b>"}<br><span class="meta">${r.lista.map((x) => eur(x)).join(" → ")}</span></div>`;
+  $("fm").innerHTML = `<div class="ficha" style="--c:${COL[p.marca] || "var(--vg)"}">
+    <div class="ph">${foto(p.foto)}${p.chollo ? `<span class="badge">🔥 Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}</div>
+    <div class="info"><div><span class="brand">${esc(p.marca)}</span><h3 style="margin:2px 0 0">${esc(p.titulo)}</h3>
+      <span class="meta">Talla ${esc(p.talla)} · ${gen(p) === "mujer" ? "Mujer" : gen(p) === "hombre" ? "Hombre" : "Unisex"} · ${esc(p.estado)}</span></div>
+    <div class="precio"><span class="price">${eur(p.precio)}</span>${r && r.baja > 0.004 ? `<s>${eur(r.antes)}</s>` : ""}<span class="meta">${eur(p.total)} con la protección de Vinted</span></div>
+    ${b ? `<span class="ben grande ${b[1] > 0 ? "pos" : "neg"}"><small>ganáis</small>${sg(b[0])} a ${sg(b[1])}</span>` : `<span class="ben"><small>Sin datos de reventa para esta prenda</small></span>`}
+    <div class="datos">
+      ${p.reventa ? `<div>Se suele revender por <b>${eur(p.reventa[0])} – ${eur(p.reventa[1])}</b></div>` : ""}
+      ${hist}
+      <div>${likesDe(p) >= 0 ? `♥ ${likesDe(p)} like${likesDe(p) === 1 ? "" : "s"} · ` : ""}el bot la vio ${p.visto ? haceDias(+p.visto) : "hace poco"}</div>
+      ${quien ? `<div><b>✓ Ya la compró ${esc(quien)}</b></div>` : ""}
+    </div>
+    <div class="acc">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Ver en Vinted ↗</a>` : "<span></span>"}${quien ? `<button type="button" disabled>Ya comprada</button>` : `<button type="button" class="pri" id="o-comprar">La compramos</button>`}</div>
+    <button type="button" class="ghost" id="o-cerrar">Cerrar</button></div></div>`;
+  $("dlg").showModal();
+  $("dlg").scrollTop = 0; $("o-cerrar").focus({preventScroll: true});
+  $("o-cerrar").onclick = () => $("dlg").close();
+  const c = $("o-comprar");
+  if (c) c.onclick = () => {
+    const ahora = quienCompro(p, compradasPor());
+    if (ahora) { $("dlg").close(); return aviso(`Esta ya la compró ${ahora}.`); }  // por si otro la apuntó hace un momento
+    dlgCompra(null, p);
+  };
+}
+const abrirOferta = (e) => {
+  const a = e.target.closest("[data-p]"); if (!a) return;
+  const p = productos.find((x) => x.id === a.dataset.p); if (p) fichaOferta(p);
 };
+$("ofertas").onclick = abrirOferta;
+$("ofertas").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirOferta(e); } };
+// ofertas nuevas mientras se mira la lista más abajo: no se cambia la lista de golpe, se avisa arriba
+$("nuevas").onclick = () => { pendientes = 0; $("nuevas").hidden = true; pintarOfertas(true); scrollTo({top: 0, behavior: "smooth"}); };
+addEventListener("scroll", () => { if (pendientes && scrollY < 200) { pendientes = 0; $("nuevas").hidden = true; pintarOfertas(true); } }, {passive: true});
 
 /* ---------- compras y rendimiento ---------- */
 const coste = (c) => (+c.precio || 0) + (+c.gastos || 0);
@@ -458,7 +659,7 @@ const fotoDe = (c) => c.foto || c.anuncio?.fotos?.[0] || "";
 const neto = (v) => (+v?.precio || 0) - (+v?.gastos || 0);
 const beneficioDe = (c) => c.venta ? neto(c.venta) - coste(c) : null;
 const estadoDe = (c) => c.venta ? "vendida" : +c.objetivo ? "en_venta" : "sin_poner";
-const ESTADOS = [["", "Todas"], ["sin_poner", "Sin poner a la venta"], ["en_venta", "En venta"], ["vendida", "Vendidas"]];
+const ESTADOS = [["", "Todas"], ["sin_poner", "Sin vender"], ["en_venta", "En venta"], ["vendida", "Vendidas"]];
 let filtroEstado = "", filtroCQ = "";
 // precio para no perder y para ganar algo, y lo que dice el mercado (lo que ve el bot) para esa marca y tipo
 function preciosSugeridos(c) {
@@ -474,6 +675,21 @@ function estimadoStock(stock) {
     return c.reventa ? [a[0] + c.reventa[0] - coste(c) - ENVIO, a[1] + c.reventa[1] - coste(c) - ENVIO] : a;
   }, [0, 0]);
 }
+// los pagos de cada compra o venta, resumidos en una línea («Terri y Fonsi deben 5 € cada uno»); al tocarla se ven uno a uno
+const abiertos = new Set();  // los que se han desplegado, para que no se cierren al volver a pintar
+const yJunto = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0] || "";
+function resumenPagos(c, tipo, botones) {
+  const v = c.venta, venta = tipo === "v";
+  const quien = venta ? v.cobrador : c.comprador, pagos = (venta ? v.pagos : c.pagos) || {};
+  const otros = M.filter((m) => m !== quien), pend = otros.filter((m) => !pagos[m]);
+  const parte = venta ? neto(v) / 4 : coste(c) / 4;
+  const txt = !pend.length ? (venta ? "✓ Reparto de la venta hecho" : "✓ Todos han pagado su parte")
+    : venta ? `⏳ ${esc(quien)} tiene que dar ${eur(parte)} a ${esc(yJunto(pend))}`
+    : `⏳ ${esc(yJunto(pend))} ${pend.length > 1 ? "deben" : "debe"} ${eur(parte)}${pend.length > 1 ? " cada uno" : ""}`;
+  const k = tipo + ":" + c.id;
+  return `<details class="pagos ${pend.length ? "pend" : "ok"}" data-k="${esc(k)}"${abiertos.has(k) ? " open" : ""}><summary><span>${txt}</span><span class="n">${otros.length - pend.length}/${otros.length} ▾</span></summary><div class="pays">${botones}</div></details>`;
+}
+$("compras").addEventListener("toggle", (e) => { const d = e.target; if (d.dataset?.k) d.open ? abiertos.add(d.dataset.k) : abiertos.delete(d.dataset.k); }, true);
 function pintarCompras() {
   const inv = compras.reduce((s, c) => s + coste(c), 0);
   const vend = compras.filter((c) => c.venta);
@@ -484,12 +700,12 @@ function pintarCompras() {
   $("kpis").innerHTML = [
     [eur(inv), `invertido en ${compras.length} artículos`], [eur(cobrado), `cobrado de ${vend.length} vendidas`],
     [sg(ben), `beneficio de lo vendido · ${sg(ben / 4)} cada uno`],
-    [stock.length ? `${sg(est[0])} a ${sg(est[1])}` : "—", `beneficio estimado de ${stock.length} sin vender (${stock.filter((c) => +c.objetivo).length} en venta; cuentan las que tienen precio puesto o de mercado)`],
+    [stock.length ? `${sg(est[0])} a ${sg(est[1])}` : "—", `estimado de ${stock.length} sin vender (${stock.filter((c) => +c.objetivo).length} en venta)`],
   ].map(([b, s]) => `<div class="kpi"><b class="num">${b}</b><span>${s}</span></div>`).join("");
   pintarStockZ();
   if (!compras.length) { $("compras").innerHTML = `<div class="empty">Aún no habéis apuntado compras. Pulsa «Añadir compra», o «La compramos» en una oferta.</div>`; return; }
   const enCat = compras.filter((c) => !filtroCat || (filtroCat === "zapatillas") === esZ(c));
-  $("f-estado").innerHTML = ESTADOS.map(([k, n]) => `<button class="chip" data-est="${k}" aria-pressed="${filtroEstado === k}">${n} (${k ? enCat.filter((c) => estadoDe(c) === k).length : enCat.length})</button>`).join("");
+  $("f-estado").innerHTML = ESTADOS.map(([k, n]) => `<button class="chip" data-est="${k}" aria-pressed="${filtroEstado === k}">${n} · ${k ? enCat.filter((c) => estadoDe(c) === k).length : enCat.length}</button>`).join("");
   const q = filtroCQ.trim().toLowerCase();
   const l = enCat.filter((c) => (!filtroEstado || estadoDe(c) === filtroEstado)
       && (!q || [c.prenda, c.marca, c.talla, c.comprador, c.pedido?.nombre].some((x) => String(x || "").toLowerCase().includes(q))))
@@ -509,8 +725,8 @@ function pintarCompras() {
       <div class="row" style="justify-content:space-between"><span class="brand" style="--c:${COL[c.marca] || "var(--vg)"}">${esZ(c) ? "👟 " : ""}${esc(c.marca)}${c.talla ? " · talla " + esc(c.talla) : ""}</span><span class="meta">${esc(fechaES(c.fecha))} ${tiempo}</span></div>
       <div class="t">${esc(c.prenda)}${c.pedido?.nombre ? ` <span class="tag">📦 ${esc(c.pedido.nombre)}</span>` : ""}</div>
       <div><b>${esc(c.comprador)}</b> pagó <b>${eur(coste(c))}</b>${+c.gastos ? ` (${eur(c.precio)} + ${eur(c.gastos)} de gastos)` : ""} · ${eur(cu)} cada uno</div>
-      <div class="pays">${pagos}</div>
-      ${v ? `<div style="margin-top:8px"><b>Vendida por ${eur(v.precio)}</b>${+v.gastos ? ` <span class="meta">− ${eur(v.gastos)} de gastos de la venta</span>` : ""}${v.precio_subido && v.precio_subido !== v.precio ? ` <span class="meta">(subida por ${eur(v.precio_subido)})</span>` : ""} · cobró ${esc(v.cobrador)} · <span class="gain ${bn >= 0 ? "pos" : "neg"}">beneficio ${sg(bn)} (${sg(bn / 4)} cada uno)</span></div><div class="pays">${pv}</div>`
+      ${resumenPagos(c, "c", pagos)}
+      ${v ? `<div style="margin-top:8px"><b>Vendida por ${eur(v.precio)}</b>${+v.gastos ? ` <span class="meta">− ${eur(v.gastos)} de gastos de la venta</span>` : ""}${v.precio_subido && v.precio_subido !== v.precio ? ` <span class="meta">(subida por ${eur(v.precio_subido)})</span>` : ""} · cobró ${esc(v.cobrador)} · <span class="gain ${bn >= 0 ? "pos" : "neg"}">beneficio ${sg(bn)} (${sg(bn / 4)} cada uno)</span></div>${resumenPagos(c, "v", pv)}`
          : `${consejo}<div class="meta" style="margin-top:6px">${+c.objetivo ? (() => { const e = estimado(c, c.objetivo); return `<b>En venta por ${eur(c.objetivo)}</b> · beneficio estimado <span class="gain ${e[0] + MARGEN >= 0 ? "pos" : "neg"}">${sg(e[0])} a ${sg(e[1])}</span>`; })() : "Comprada, sin poner a la venta"}${c.reventa ? ` · reventa estimada ${eur(c.reventa[0])} – ${eur(c.reventa[1])}${+c.objetivo ? "" : ` · beneficio estimado <span class="gain">${sg(c.reventa[0] - coste(c) - ENVIO)} a ${sg(c.reventa[1] - coste(c) - ENVIO)}</span>`}` : ""}</div>`}
       <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esZ(c) ? "Dónde la compramos" : "Anuncio"}</a>` : ""}${enlace(c.url_venta) ? `<a href="${esc(enlace(c.url_venta))}" target="_blank" rel="noopener">Nuestro anuncio</a>` : ""}<button data-ed="${esc(c.id)}">Editar</button>${v ? "" : `<button data-conf="${esc(c.id)}">${+c.objetivo ? "Cambiar venta" : "Poner a la venta"}</button><button data-sell="${esc(c.id)}">Marcar vendida</button>`}</div>
     </div></article>`;
@@ -544,6 +760,24 @@ function pintarStockZ() {
     ${Object.entries(modelos).sort().map(([k, porTalla]) => `<tr><td>${esc(k)}</td>${ts.map((t) => `<td class="n">${porTalla[t] || ""}</td>`).join("")}<td class="n"><b>${Object.values(porTalla).reduce((a, b) => a + b, 0)}</b></td></tr>`).join("")}
     </tbody></table><p class="meta" style="margin:8px 0 0">${z.length} pares sin vender · ${eur(z.reduce((s, c) => s + coste(c), 0))} invertidos</p>`;
 }
+// «＋ Añadir compra» y «💸 Vender» preguntan primero qué (en vez de cinco botones)
+// cada ventana pone sus propios avisos en el formulario; al abrir otra se quitan los de la anterior
+function limpiarDlg() { const f = $("fm"); f.oninput = f.onchange = f.onsubmit = null; }
+function elegirAccion(titulo, ops) {
+  limpiarDlg();
+  $("fm").innerHTML = `<h3>${titulo}</h3><div class="elegir">${ops.map(([ico, t, sub], i) => `<button type="button" data-i="${i}"><span style="font-size:24px">${ico}</span><span><b>${t}</b><small>${sub}</small></span></button>`).join("")}</div>
+    <button type="button" class="ghost" id="e-no">Cancelar</button>`;
+  $("dlg").showModal();
+  $("e-no").onclick = () => $("dlg").close();
+  $("fm").querySelector(".elegir").onclick = (e) => { const b = e.target.closest("[data-i]"); if (!b) return; $("dlg").close(); ops[+b.dataset.i][3](); };
+}
+$("b-anadir").onclick = () => elegirAccion("¿Qué habéis comprado?", [
+  ["👕", "Ropa", "Una prenda (también desde «La compramos» en una oferta)", () => $("nueva").click()],
+  ["👟", "Un par de zapatillas", "Una compra suelta", () => $("nueva-z").click()],
+  ["📦", "Pedido de zapatillas", "Varios pares de una vez, con los gastos repartidos", () => $("nuevo-pedido").click()]]);
+$("b-vender").onclick = () => elegirAccion("¿Qué vais a vender?", [
+  ["👕", "Ropa", "Elige una prenda comprada y prepara el anuncio", () => $("vender-r").click()],
+  ["👟", "Zapatillas", "Elige un par comprado y prepara el anuncio", () => $("vender-z").click()]]);
 $("nueva").onclick = () => dlgCompra(null);
 $("nueva-z").onclick = () => dlgCompra(null, null, "zapatillas");
 $("nuevo-pedido").onclick = () => dlgPedido();
@@ -570,6 +804,7 @@ function textoError(e, normal) {
 }
 
 function dlgCompra(c, p, cat) {
+  limpiarDlg();
   const z = c ? esZ(c) : cat === "zapatillas";
   const x = c || (z ? {prenda: "", marca: "Adidas", talla: "42", url: "", precio: "", gastos: 0, comprador: yo, fecha: hoy()}
     : {prenda: p?.titulo || "", marca: p?.marca || MARCAS[0][0], talla: p?.talla || "M", url: p?.url || "", precio: p?.total ?? "", gastos: 0, comprador: yo, fecha: hoy()});
@@ -643,6 +878,7 @@ function dlgCompra(c, p, cat) {
 /* ---------- pedido de zapatillas al proveedor: varios pares de una vez ---------- */
 // Los gastos del pedido (envío, aduanas…) se reparten a partes iguales entre los pares, para saber lo que cuesta de verdad cada uno.
 function dlgPedido() {
+  limpiarDlg();
   const linea = (i) => `<div class="linea" data-l="${i}">
       <label>Modelo<input class="p-mod" list="l-modelos" required placeholder="Samba OG blancas"></label>
       <label>Marca<select class="p-marca">${MARCAS_Z.map((m) => `<option>${esc(m[0])}</option>`).join("")}</select></label>
@@ -714,6 +950,7 @@ $("b-avisos").onclick = () => {
 
 /* ---------- vender: 1) elegir lo comprado  2) configurar la venta ---------- */
 function dlgElegir(cat) {
+  limpiarDlg();
   const z = cat === "zapatillas";
   const l = compras.filter((c) => !c.venta && esZ(c) === z).sort((a, b) => (b.creado || 0) - (a.creado || 0));
   $("fm").innerHTML = `<h3>💸 Vender ${z ? "zapatillas" : "ropa"}</h3>
@@ -732,6 +969,7 @@ function dlgElegir(cat) {
 }
 
 function dlgAnuncio(c) {
+  limpiarDlg();
   const an = c.anuncio || {};
   let fotos = [...(an.fotos || (c.foto ? [c.foto] : []))];
   const pintarFotos = () => { $("a-fotos").innerHTML = fotos.filter((f) => /^https:\/\//.test(f)).map((f) => `<img src="${esc(f)}" alt="" referrerpolicy="no-referrer">`).join("") || `<span class="meta">Sin fotos todavía</span>`; };
@@ -783,6 +1021,7 @@ function dlgAnuncio(c) {
 
 /* ---------- marcar vendida: pregunta si el precio cambió ---------- */
 function dlgVenta(c) {
+  limpiarDlg();
   const subido = +c.objetivo || 0;
   $("fm").innerHTML = `<h3>Vendida: ${esc(c.prenda)}</h3>
     ${subido ? `<p style="margin:0">La subisteis por <b>${eur(subido)}</b>. ¿Ha cambiado el precio al venderla?</p>
@@ -982,21 +1221,47 @@ $("deudas").onclick = async (e) => {
   aviso(`Saldado entre ${p[0]} y ${p[1]}`);
 };
 
-function pintar() { pintarOfertas(); pintarCompras(); pintarCuentas(); pintarResultados(); }
+function pintar() { if (!pendientes) pintarOfertas(); pintarCompras(); pintarCuentas(); pintarResultados(); }
+let syncExtra = "";
 function pintarSync(extra) {
-  const t = syncInfo?.actualizado ? new Date(syncInfo.actualizado).toLocaleString("es-ES", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : null;
-  $("sync").textContent = (t ? `Ofertas actualizadas el ${t} · ${syncInfo.n} productos` : "Las ofertas aún no se han cargado") + (extra ? " · " + extra : "");
+  if (extra !== undefined) syncExtra = extra;
+  const t = syncInfo?.actualizado, el = $("vivo");
+  let texto, estado = "";
+  if (!t) texto = syncExtra || "Cargando ofertas…";
+  else {
+    const min = Math.max(0, Math.round((Date.now() - t) / 60000));
+    const hace = min < 1 ? "ahora mismo" : min < 60 ? `hace ${min} min` : new Date(t).toLocaleString("es-ES", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+    // el bot sube las ofertas cada 5 minutos: si tarda mucho más, seguramente el Mac está apagado o dormido
+    estado = min <= 12 ? "vivo-ok" : min <= 45 ? "tarde" : "parado";
+    texto = (estado === "vivo-ok" ? `Al día · ${hace}` : estado === "tarde" ? `Actualizado ${hace}` : `Sin actualizar desde ${hace} · ¿está encendido el Mac?`)
+      + ` · ${syncInfo.n} ofertas` + (syncExtra ? " · " + syncExtra : "");
+  }
+  el.className = "vivo " + estado;
+  $("sync").textContent = texto;
+  el.title = t ? `Última subida del bot: ${new Date(t).toLocaleString("es-ES")}` : "";
 }
+setInterval(() => pintarSync(), 30000);
 
 async function cargarProductos() {
   const filas = [];
   for (let desde = 0; ; desde += 1000) {
     const {data, error} = await sb.from("productos").select("*").range(desde, desde + 999);
-    if (error) { pintarSync("no se pudieron cargar las ofertas"); return; }
+    if (error) { cargandoOf = false; pintarSync("no se pudieron cargar las ofertas"); pintarOfertas(); return; }
     filas.push(...data);
     if (data.length < 1000) break;
   }
+  const antes = new Set(productos.map((p) => p.id)), habia = productos.length > 0;
   productos = filas.map((p) => ({...p, precio: +p.precio, total: +p.total}));
+  cargandoOf = false;
+  const nuevas = habia ? productos.filter((p) => !antes.has(p.id)).length : 0;
+  // si llegan ofertas nuevas mientras se está mirando la lista más abajo, no se mueve la lista: se avisa arriba
+  if (nuevas && !$("v-ofertas").hidden && scrollY > 400) {
+    pendientes += nuevas;
+    $("nuevas").textContent = `↑ ${pendientes} oferta${pendientes === 1 ? " nueva" : "s nuevas"}`;
+    $("nuevas").hidden = false;
+    pintarCompras(); pintarCuentas(); pintarResultados();
+    return;
+  }
   pintar();
 }
 async function cargarCompras() {
@@ -1027,11 +1292,17 @@ const INSTALAR = `<h3 style="margin-top:8px">📲 Tener la web como app</h3>
       <li><b>Windows:</b> en <b>Edge</b> o <b>Chrome</b> → icono «Instalar» a la derecha de la barra de direcciones (o menú ⋯ → Aplicaciones → Instalar).</li>
     </ul>`;
 
+// claro, oscuro o automático (por defecto sigue al móvil)
+function ponerTema() { const t = store.get("tema", ""); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+ponerTema();
 let arrancada = false, usuario = null;
 $("ajustes").onclick = () => {
+  limpiarDlg();
   $("fm").innerHTML = `<h3>⚙️ Ajustes</h3>
     <p class="meta" style="margin:0">Has entrado como <b>${esc(usuario?.email || "")}</b></p>
     <p class="meta" style="margin:0">Eres <b>${esc(yo)}</b>. Va unido a tu cuenta y no se puede cambiar.</p>
+    <div class="row" style="gap:8px">${avisos?.tema ? `<button type="button" id="a-avisos">📲 Avisos en el móvil</button>` : ""}<button type="button" id="a-salir">Cerrar sesión</button></div>
+    <label>Aspecto<select id="a-tema"><option value="">Automático (como el móvil)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
     ${instalada() ? `<p class="meta" style="margin:0">✅ Estás usando la web como app.</p>` : INSTALAR}
     <h3 style="margin-top:8px">Cambiar contraseña</h3>
     <label>Contraseña nueva<input id="a-p1" type="password" autocomplete="new-password" minlength="8"></label>
@@ -1040,6 +1311,10 @@ $("ajustes").onclick = () => {
     <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="a-no">Cerrar</button><button class="pri">Cambiar contraseña</button></div>`;
   $("dlg").showModal();
   $("a-no").onclick = () => $("dlg").close();
+  $("a-salir").onclick = () => $("salir").click();
+  if ($("a-avisos")) $("a-avisos").onclick = () => { $("dlg").close(); $("b-avisos").click(); };
+  $("a-tema").value = store.get("tema", "");
+  $("a-tema").onchange = (e) => { store.set("tema", e.target.value); ponerTema(); };
   $("fm").onsubmit = async (e) => {
     e.preventDefault();
     const err = (t) => { $("a-err").textContent = t; $("a-err").hidden = false; };
@@ -1060,7 +1335,7 @@ async function arrancar() {
   const quien = usuario?.app_metadata?.nombre;
   if (!quien) { await sb.auth.signOut(); location.reload(); return; }
   ponerYo(quien);
-  pintar(); pintarSync("cargando…");
+  pintar(); pintarSync("");
   // en el iPhone, la primera vez se recuerda que se puede poner en la pantalla de inicio (las instrucciones están en Ajustes)
   if (esIOS && !instalada() && !store.get("consejo-app", false)) { store.set("consejo-app", true); setTimeout(() => aviso("Consejo: ponla en la pantalla de inicio como una app. Mira cómo en ⚙️ Ajustes."), 1500); }
   await Promise.all([cargarMeta(), cargarCompras(), cargarProductos()]);
