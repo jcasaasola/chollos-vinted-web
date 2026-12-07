@@ -142,6 +142,7 @@ input.mini{width:110px;flex:0 0 auto}
   background:color-mix(in srgb,var(--coral) 12%,var(--card));border:1px solid color-mix(in srgb,var(--coral) 35%,var(--line))}
 .pregunta img,.pregunta .sinf{width:52px;height:66px;object-fit:cover;border-radius:8px;background:var(--line)}
 .pregunta .row{grid-column:1/-1;gap:8px}.pregunta .row button{flex:1}
+a.boton{display:inline-grid;place-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600;background:var(--card)}
 /* ---------- control de Hacienda (DAC7) ---------- */
 .dac{display:grid;gap:12px}
 .dac-p{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--tint)}
@@ -475,7 +476,7 @@ const assets = {
     return {id: sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl};
   },
 };
-let productos = [], compras = [], syncInfo = null, mercado = {}, avisos = null, perfiles = {}, misAvisos = "", armario = [];
+let productos = [], compras = [], syncInfo = null, mercado = {}, avisos = null, calendario = null, perfiles = {}, misAvisos = "", armario = [];
 const TIPOS_R = [["sudadera","Sudadera / jersey"],["chaqueta","Chaqueta / abrigo"],["pantalon","Pantalón"],["manga_larga","Camiseta manga larga"],["camiseta","Camiseta"],["accesorio","Accesorio"]];
 const PATRONES = [  // los mismos que usa el bot para saber qué tipo de prenda es
   ["accesorio", /\bgorra|\bcap\b|beanie|\bgorro|bucket hat|bolso|\bbag\b|tote|mochila|backpack|ri[nñ]onera|calcetines|\bsocks\b|cintur[oó]n|\bbelt\b|bufanda|guantes|llavero/],
@@ -851,6 +852,23 @@ $("compras").addEventListener("click", (e) => {
   else if (b.dataset.vendv) { const x = anuncioDe(c); if (x) dlgVenta(c, {precio: x.precio, cobrador: x.nombre}); }
   else { const x = anuncioDe(c); if (x) { guardar(c.id, {objetivo: x.precio}); aviso(`Precio actualizado: ${eur(x.precio)}`); } }
 });
+// envío y llegada (también para el calendario del grupo): «📦 Enviada» al vender y «📬 Ha llegado» al comprar
+function lineaEnvio(c) {
+  const v = c.venta;
+  // las ventas de hace más de 3 semanas se dan por enviadas (son de antes de existir este botón)
+  if (v) return v.enviada ? `<div class="meta" style="margin-top:6px">📦 Enviada el ${esc(fechaES(v.enviada))}</div>`
+    : (dias(v.fecha) ?? 99) > 21 ? ""
+    : `<div class="vint">📦 <b>Falta enviarla</b> <span class="meta">(la envía ${esc(v.cobrador)}; Vinted da 5 días laborables)</span><button data-env="${esc(c.id)}">Marcar enviada</button></div>`;
+  if (c.recibida) return `<div class="meta" style="margin-top:6px">📬 Recibida el ${esc(fechaES(c.recibida))}</div>`;
+  const d = dias(c.fecha);
+  return d !== null && d <= 45 ? `<div class="vint">📬 <span>¿Ha llegado ya?</span><button data-recib="${esc(c.id)}">Ha llegado</button></div>` : "";
+}
+$("compras").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-env],[data-recib]"); if (!b) return;
+  const c = compras.find((k) => k.id === (b.dataset.env || b.dataset.recib)); if (!c) return;
+  if (b.dataset.env) { guardar(c.id, {venta: {...c.venta, enviada: hoy()}}); aviso("Marcada como enviada"); }
+  else { guardar(c.id, {recibida: hoy()}); aviso("Marcada como recibida"); }
+});
 function pintarCompras() {
   pintarArmarios();
   const inv = compras.reduce((s, c) => s + coste(c), 0);
@@ -890,7 +908,7 @@ function pintarCompras() {
       ${resumenPagos(c, "c", pagos)}
       ${v ? `<div style="margin-top:8px"><b>Vendida por ${eur(v.precio)}</b>${+v.gastos ? ` <span class="meta">− ${eur(v.gastos)} de gastos de la venta</span>` : ""}${v.precio_subido && v.precio_subido !== v.precio ? ` <span class="meta">(subida por ${eur(v.precio_subido)})</span>` : ""} · cobró ${esc(v.cobrador)} · <span class="gain ${bn >= 0 ? "pos" : "neg"}">beneficio ${sg(bn)} (${sg(bn / 4)} cada uno)</span></div>${resumenPagos(c, "v", pv)}`
          : `${consejo}<div class="meta" style="margin-top:6px">${+c.objetivo ? (() => { const e = estimado(c, c.objetivo); return `<b>En venta por ${eur(c.objetivo)}</b> · beneficio estimado <span class="gain ${e[0] + MARGEN >= 0 ? "pos" : "neg"}">${sg(e[0])} a ${sg(e[1])}</span>`; })() : "Comprada, sin poner a la venta"}${c.reventa ? ` · reventa estimada ${eur(c.reventa[0])} – ${eur(c.reventa[1])}${+c.objetivo ? "" : ` · beneficio estimado <span class="gain">${sg(c.reventa[0] - coste(c) - ENVIO)} a ${sg(c.reventa[1] - coste(c) - ENVIO)}</span>`}` : ""}</div>`}
-      ${lineaVinted(c)}
+      ${lineaVinted(c)}${lineaEnvio(c)}
       <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esZ(c) ? "Dónde la compramos" : "Anuncio"}</a>` : ""}${enlace(c.url_venta) ? `<a href="${esc(enlace(c.url_venta))}" target="_blank" rel="noopener">Nuestro anuncio</a>` : ""}<button data-ed="${esc(c.id)}">Editar</button>${v ? "" : `<button data-conf="${esc(c.id)}">${+c.objetivo ? "Cambiar venta" : "Poner a la venta"}</button><button data-sell="${esc(c.id)}">Marcar vendida</button>`}</div>
     </div></article>`;
   }).join("");
@@ -1484,7 +1502,7 @@ async function cargarMeta() {
   const {data, error} = await sb.from("meta").select("clave,valor");
   if (error) return;
   const m = Object.fromEntries(data.map((r) => [r.clave, r.valor]));
-  syncInfo = m.sync || null; mercado = m.mercado?.precios || {}; avisos = m.avisos || null;
+  syncInfo = m.sync || null; mercado = m.mercado?.precios || {}; avisos = m.avisos || null; calendario = m.calendario || null;
   $("b-avisos").hidden = !avisos?.tema;
   pintarSync();
 }
@@ -1524,6 +1542,10 @@ $("ajustes").onclick = () => {
     <p class="meta" style="margin:0">Eres <b>${esc(yo)}</b>. Va unido a tu cuenta y no se puede cambiar.</p>
     <label>Tu perfil de Vinted<span class="row" style="gap:6px;flex-wrap:nowrap"><input id="a-vinted" type="url" inputmode="url" placeholder="https://www.vinted.es/member/…" value="${esc(perfiles[yo] || "")}" style="flex:1"><button type="button" id="a-vguardar">Guardar</button></span></label>
     <p class="meta" id="a-vmsg" style="margin:-6px 0 0">En Vinted: tu perfil → Compartir → Copiar enlace. Solo se lee lo que cualquiera ve en tu perfil; sin contraseñas.</p>
+    ${calendario?.url ? `<label>📅 Calendario del grupo</label>
+    <p class="meta" style="margin:-6px 0 0">Ventas por enviar (con el último día que da Vinted) y compras que deberían llegar, en el calendario de tu móvil. Se actualiza solo.</p>
+    <div class="row" style="gap:8px"><a class="boton" href="${esc(calendario.url.replace(/^https:/, "webcal:"))}">📅 Añadir a mi calendario</a><button type="button" id="a-ccop">Copiar enlace</button></div>
+    <p class="meta" style="margin:0">iPhone: pulsa «Añadir» y luego «Suscribirse». Google Calendar (Android): en el ordenador, «Otros calendarios → Desde URL» y pega el enlace.</p>` : ""}
     <label>Tus avisos personales</label>
     <p class="meta" style="margin:-6px 0 0" id="a-pmsg">${misAvisos
       ? `Activados. En la app <b>ntfy</b>, suscríbete también a este tema (es solo tuyo): <code style="user-select:all">${esc(misAvisos)}</code>. Los domingos te llega lo que debes y lo que te deben.`
@@ -1560,6 +1582,7 @@ $("ajustes").onclick = () => {
     misAvisos = tema || ""; $("dlg").close(); $("ajustes").click();
     if (tema) aviso("Avisos activados: suscríbete al tema en la app ntfy");
   };
+  if ($("a-ccop")) $("a-ccop").onclick = () => navigator.clipboard?.writeText(calendario.url).then(() => aviso("Enlace copiado"), () => {});
   if ($("a-pcop")) $("a-pcop").onclick = () => navigator.clipboard?.writeText(misAvisos).then(() => aviso("Tema copiado"), () => {});
   $("a-tema").value = store.get("tema", "");
   $("a-tema").onchange = (e) => { store.set("tema", e.target.value); ponerTema(); };
