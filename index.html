@@ -137,6 +137,11 @@ input.mini{width:110px;flex:0 0 auto}
 .hist{display:grid;gap:6px}
 .hist div{display:flex;flex-wrap:wrap;gap:4px 10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
 .consejo{background:var(--tint);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* ---------- ¿la has comprado tú? ---------- */
+.pregunta{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;margin:0 0 14px;padding:10px 12px;border-radius:14px;
+  background:color-mix(in srgb,var(--coral) 12%,var(--card));border:1px solid color-mix(in srgb,var(--coral) 35%,var(--line))}
+.pregunta img,.pregunta .sinf{width:52px;height:66px;object-fit:cover;border-radius:8px;background:var(--line)}
+.pregunta .row{grid-column:1/-1;gap:8px}.pregunta .row button{flex:1}
 /* ---------- armarios de Vinted ---------- */
 details.armarios{border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:0 0 14px;background:var(--card)}
 details.armarios>summary{cursor:pointer;font-weight:600;padding:8px 0;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -293,6 +298,7 @@ details.pagos.ok summary{background:color-mix(in srgb,var(--ok) 12%,var(--card))
   </nav>
 </header>
 <main hidden>
+  <div class="pregunta" id="pregunta" hidden></div>
   <section id="v-ofertas">
     <div class="barra">
       <input type="search" id="f-q" placeholder="Buscar prenda…" aria-label="Buscar prenda">
@@ -646,17 +652,47 @@ function fichaOferta(p) {
       <div>${likesDe(p) >= 0 ? `♥ ${likesDe(p)} like${likesDe(p) === 1 ? "" : "s"} · ` : ""}el bot la vio ${p.visto ? haceDias(+p.visto) : "hace poco"}</div>
       ${quien ? `<div><b>✓ Ya la compró ${esc(quien)}</b></div>` : ""}
     </div>
-    <div class="acc">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Ver en Vinted ↗</a>` : "<span></span>"}${quien ? `<button type="button" disabled>Ya comprada</button>` : `<button type="button" class="pri" id="o-comprar">La compramos</button>`}</div>
+    <div class="acc">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener" id="o-vinted">Ver en Vinted ↗</a>` : "<span></span>"}${quien ? `<button type="button" disabled>Ya comprada</button>` : `<button type="button" class="pri" id="o-comprar">La compramos</button>`}</div>
     <button type="button" class="ghost" id="o-cerrar">Cerrar</button></div></div>`;
   $("dlg").showModal();
   $("dlg").scrollTop = 0; $("o-cerrar").focus({preventScroll: true});
   $("o-cerrar").onclick = () => $("dlg").close();
+  if ($("o-vinted")) $("o-vinted").onclick = () => apuntarVisto(p);
   const c = $("o-comprar");
   if (c) c.onclick = () => {
     const ahora = quienCompro(p, compradasPor());
     if (ahora) { $("dlg").close(); return aviso(`Esta ya la compró ${ahora}.`); }  // por si otro la apuntó hace un momento
     dlgCompra(null, p);
   };
+}
+// ¿la has comprado tú? Al abrir una oferta en Vinted se recuerda (en este móvil, 48 h). Si después se reserva o
+// desaparece de la web (vendida o retirada) y nadie la ha apuntado, se pregunta si la compraste tú.
+const VISTA_H = 48;
+function apuntarVisto(p) {
+  const v = store.get("vistas-vinted", {});
+  v[p.id] = {t: Date.now(), p: {id: p.id, titulo: p.titulo, marca: p.marca, talla: p.talla, tipo: p.tipo, precio: p.precio, total: p.total,
+    url: p.url, foto: p.foto, reventa: p.reventa, beneficio: p.beneficio}};
+  store.set("vistas-vinted", v);
+}
+function preguntarCompra() {
+  const el = $("pregunta");
+  if (cargandoOf || !productos.length) { el.hidden = true; return; }
+  const v = store.get("vistas-vinted", {}), no = store.get("vistas-no", []), ya = compradasPor(), ahora = Date.now();
+  let cambio = false, toca = null;
+  for (const [id, {t, p}] of Object.entries(v)) {
+    if (ahora - t > VISTA_H * 3600000 || no.includes(id) || quienCompro(p, ya)) { delete v[id]; cambio = true; continue; }
+    const hoyEn = productos.find((x) => x.id === id);
+    if (!toca && (!hoyEn || hoyEn.reservado)) toca = {p, reservada: !!hoyEn};
+  }
+  if (cambio) store.set("vistas-vinted", v);
+  if (!toca) { el.hidden = true; return; }
+  const {p, reservada} = toca;
+  el.innerHTML = `${fotoMini(p.foto)}<div><b>🛍️ ¿La has comprado tú?</b><br>
+    <span class="meta">«${esc(p.titulo)}» · ${eur(p.precio)} · ${reservada ? "ahora está reservada" : "ya no está a la venta"} en Vinted y la abriste hace poco.</span></div>
+    <div class="row"><button type="button" class="pri" id="pq-si">Sí, apuntarla</button><button type="button" id="pq-no">No</button></div>`;
+  el.hidden = false;
+  $("pq-si").onclick = () => dlgCompra(null, p);
+  $("pq-no").onclick = () => { store.set("vistas-no", [...store.get("vistas-no", []).slice(-50), p.id]); preguntarCompra(); };
 }
 const abrirOferta = (e) => {
   const a = e.target.closest("[data-p]"); if (!a) return;
@@ -1340,7 +1376,7 @@ $("deudas").onclick = async (e) => {
   aviso(`Saldado entre ${p[0]} y ${p[1]}`);
 };
 
-function pintar() { if (!pendientes) pintarOfertas(); pintarCompras(); pintarCuentas(); pintarResultados(); }
+function pintar() { if (!pendientes) pintarOfertas(); pintarCompras(); pintarCuentas(); pintarResultados(); preguntarCompra(); }
 let syncExtra = "";
 function pintarSync(extra) {
   if (extra !== undefined) syncExtra = extra;
@@ -1378,7 +1414,7 @@ async function cargarProductos() {
     pendientes += nuevas;
     $("nuevas").textContent = `↑ ${pendientes} oferta${pendientes === 1 ? " nueva" : "s nuevas"}`;
     $("nuevas").hidden = false;
-    pintarCompras(); pintarCuentas(); pintarResultados();
+    pintarCompras(); pintarCuentas(); pintarResultados(); preguntarCompra();
     return;
   }
   pintar();
