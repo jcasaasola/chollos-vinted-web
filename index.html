@@ -137,6 +137,23 @@ input.mini{width:110px;flex:0 0 auto}
 .hist{display:grid;gap:6px}
 .hist div{display:flex;flex-wrap:wrap;gap:4px 10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
 .consejo{background:var(--tint);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* ---------- armarios de Vinted ---------- */
+details.armarios{border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:0 0 14px;background:var(--card)}
+details.armarios>summary{cursor:pointer;font-weight:600;padding:8px 0;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+details.armarios>summary::-webkit-details-marker{display:none}
+details.armarios>summary .meta{font-weight:500}
+.arm-lista{display:grid;gap:8px;padding:4px 0 12px}
+.arm{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px;border-radius:12px;background:var(--tint)}
+.arm img,.arm .sinf{width:56px;height:70px;object-fit:cover;border-radius:8px;background:var(--line)}
+.arm .t{font-size:14px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.arm .act{display:flex;flex-direction:column;gap:6px}.arm .act a,.arm .act button{min-height:34px;padding:4px 10px;font-size:13px;text-align:center}
+.vint{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;padding:7px 10px;border-radius:10px;font-size:14px;background:var(--tint)}
+.vint.vendido{background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.vint .pri{min-height:34px;padding:4px 12px}
+.sugs{margin-top:6px;display:grid;gap:6px}
+.sug-a{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px;border:1px dashed var(--line);border-radius:10px;font-size:14px}
+.sug-a img,.sug-a .sinf{width:40px;height:50px;object-fit:cover;border-radius:6px;background:var(--line)}
+.sug-a button{min-height:34px;padding:4px 10px}
 /* ---------- interfaz nueva ---------- */
 .solo-estrecho{display:none}
 .top .cab{flex-wrap:nowrap}
@@ -310,6 +327,7 @@ details.pagos.ok summary{background:color-mix(in srgb,var(--ok) 12%,var(--card))
   </section>
   <section id="v-compras" hidden>
     <div class="kpis" id="kpis"></div>
+    <details class="armarios" id="armarios"></details>
     <div class="row acciones">
       <button class="pri" id="b-anadir">＋ Añadir compra</button><button id="b-vender">💸 Vender</button>
       <span class="meta">Cada compra se reparte entre los cuatro a partes iguales.</span>
@@ -441,7 +459,7 @@ const assets = {
     return {id: sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl};
   },
 };
-let productos = [], compras = [], syncInfo = null, mercado = {}, avisos = null;
+let productos = [], compras = [], syncInfo = null, mercado = {}, avisos = null, perfiles = {}, armario = [];
 const TIPOS_R = [["sudadera","Sudadera / jersey"],["chaqueta","Chaqueta / abrigo"],["pantalon","Pantalón"],["manga_larga","Camiseta manga larga"],["camiseta","Camiseta"],["accesorio","Accesorio"]];
 const PATRONES = [  // los mismos que usa el bot para saber qué tipo de prenda es
   ["accesorio", /\bgorra|\bcap\b|beanie|\bgorro|bucket hat|bolso|\bbag\b|tote|mochila|backpack|ri[nñ]onera|calcetines|\bsocks\b|cintur[oó]n|\bbelt\b|bufanda|guantes|llavero/],
@@ -654,7 +672,7 @@ addEventListener("scroll", () => { if (pendientes && scrollY < 200) { pendientes
 const coste = (c) => (+c.precio || 0) + (+c.gastos || 0);
 const MARGEN = 5; // beneficio estimado = precio de venta − lo que costó, ± 5 €
 const estimado = (c, precio) => { const b = (+precio || 0) - coste(c); return [b - MARGEN, b + MARGEN]; };
-const fotoDe = (c) => c.foto || c.anuncio?.fotos?.[0] || "";
+const fotoDe = (c) => c.foto || c.anuncio?.fotos?.[0] || (typeof anuncioDe === "function" && anuncioDe(c)?.foto) || "";
 // lo que queda de una venta después de pagar sus gastos (envío, embalaje…): es lo que se reparte
 const neto = (v) => (+v?.precio || 0) - (+v?.gastos || 0);
 const beneficioDe = (c) => c.venta ? neto(c.venta) - coste(c) : null;
@@ -690,7 +708,105 @@ function resumenPagos(c, tipo, botones) {
   return `<details class="pagos ${pend.length ? "pend" : "ok"}" data-k="${esc(k)}"${abiertos.has(k) ? " open" : ""}><summary><span>${txt}</span><span class="n">${otros.length - pend.length}/${otros.length} ▾</span></summary><div class="pays">${botones}</div></details>`;
 }
 $("compras").addEventListener("toggle", (e) => { const d = e.target; if (d.dataset?.k) d.open ? abiertos.add(d.dataset.k) : abiertos.delete(d.dataset.k); }, true);
+// enlaza cada compra con su anuncio en Vinted (por el enlace «nuestro anuncio»)
+const idAnuncio = (u) => (String(u || "").match(/\/items\/(\d+)/) || [])[1] || "";
+const anuncioDe = (c) => { const i = idAnuncio(c.url_venta); return i ? armario.find((x) => String(x.id) === i) : null; };
+const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+function sinEnlazar() {
+  const usados = new Set(compras.map((c) => idAnuncio(c.url_venta)).filter(Boolean));
+  return armario.filter((x) => !usados.has(String(x.id)));
+}
+// anuncios sin enlazar que podrían ser de esta compra: misma marca y, si se sabe, misma talla
+function candidatos(c) {
+  const m = norm(c.marca), t = norm(c.talla);
+  return sinEnlazar().filter((x) => x.estado !== "vendido" && m && (norm(x.marca).includes(m) || m.includes(norm(x.marca)) || norm(x.titulo).includes(m))
+    && (!t || !x.talla || norm(x.talla) === t)).slice(0, 3);
+}
+const diasMs = (ms) => ms ? Math.floor((Date.now() - ms) / 86400000) : 0;
+function consejoAnuncio(x) {
+  const d = diasMs(x.desde);
+  if (x.estado !== "en_venta") return "";
+  if (d >= 14 && x.likes < 3) return `💤 ${d} días y ${x.likes} like${x.likes === 1 ? "" : "s"}: prueba a bajarlo`;
+  if (x.likes >= 10) return `🔥 ${x.likes} likes: hay interés, espera alguna oferta`;
+  return "";
+}
+const fotoMini = (u) => /^https:\/\//.test(u || "") ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="sinf"></span>`;
+const estadoAnuncio = (x) => x.estado === "vendido" ? "🎉 Vendido" : x.estado === "reservado" ? "🟡 Reservado" : "🟢 En venta";
+function pintarArmarios() {
+  const el = $("armarios"), conPerfil = M.filter((m) => perfiles[m]);
+  const abierto = el.open;
+  if (!conPerfil.length) {
+    el.innerHTML = `<summary>👕 Vuestros armarios de Vinted <span class="meta">· enlaza tu perfil en ⚙️ Ajustes</span></summary>
+      <p class="meta" style="margin:0 0 10px">Si cada uno pone el enlace de su perfil de Vinted en ⚙️ Ajustes, aquí veréis lo que tenéis subido, con sus likes,
+      y la web sabrá sola qué compras están en venta, reservadas o vendidas. Solo se lee lo que cualquiera ve en vuestro perfil: sin contraseñas.</p>`;
+    return;
+  }
+  const activos = armario.filter((x) => x.estado !== "vendido"), sueltos = sinEnlazar();
+  const porPersona = conPerfil.map((m) => `${m} ${activos.filter((x) => x.nombre === m).length}`).join(" · ");
+  const orden = {vendido: 0, reservado: 1, en_venta: 2};
+  const l = [...armario].sort((a, b) => (orden[a.estado] - orden[b.estado]) || b.desde - a.desde);
+  const enlazado = (x) => compras.find((c) => idAnuncio(c.url_venta) === String(x.id));
+  el.innerHTML = `<summary>👕 En Vinted ahora: ${activos.length} anuncio${activos.length === 1 ? "" : "s"} <span class="meta">(${esc(porPersona)})${sueltos.length ? ` · ${sueltos.length} sin enlazar a una compra` : ""}</span></summary>
+    <div class="arm-lista">${l.map((x) => {
+      const c = enlazado(x), tip = consejoAnuncio(x), u = enlace(x.url);
+      return `<div class="arm">${fotoMini(x.foto)}<div><span class="meta">${estadoAnuncio(x)} · de ${esc(x.nombre)}${x.desde ? ` · desde hace ${diasMs(x.desde)} días` : ""}</span>
+        <span class="t">${esc(x.titulo)}</span><b>${eur(x.precio)}</b> <span class="meta">· ♥ ${x.likes}${c ? ` · ✓ ${esc(c.prenda)}` : ""}</span>${tip ? `<div class="meta">${tip}</div>` : ""}</div>
+        <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Ver</a>` : ""}${c ? "" : `<button data-enl="${esc(x.id)}">Enlazar</button>`}</div></div>`;
+    }).join("") || `<p class="meta">No tenéis nada subido ahora mismo.</p>`}
+    ${M.filter((m) => !perfiles[m]).length ? `<p class="meta" style="margin:4px 0 0">Sin perfil enlazado: ${M.filter((m) => !perfiles[m]).join(", ")} (en ⚙️ Ajustes).</p>` : ""}</div>`;
+  el.open = abierto;
+}
+$("armarios").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-enl]"); if (!b) return;
+  const x = armario.find((a) => String(a.id) === b.dataset.enl); if (x) dlgEnlazar(x);
+});
+// elegir a qué compra corresponde un anuncio de Vinted
+function dlgEnlazar(x) {
+  limpiarDlg();
+  const libres = compras.filter((c) => !c.venta && !anuncioDe(c));
+  const parecidas = new Set(libres.filter((c) => candidatos(c).some((a) => a.id === x.id)).map((c) => c.id));
+  const l = [...libres].sort((a, b) => parecidas.has(b.id) - parecidas.has(a.id));
+  $("fm").innerHTML = `<h3>¿A qué compra corresponde?</h3>
+    <div class="sug-a" style="border-style:solid">${fotoMini(x.foto)}<span><b>${esc(x.titulo)}</b><br><span class="meta">${eur(x.precio)} · de ${esc(x.nombre)}</span></span><span></span></div>
+    <div class="elegir">${l.map((c) => `<button type="button" data-c="${esc(c.id)}"><span>${parecidas.has(c.id) ? "⭐" : "👕"}</span><span><b>${esc(c.prenda)}</b><small>${esc(c.marca)}${c.talla ? " · " + esc(c.talla) : ""} · costó ${eur(coste(c))}</small></span></button>`).join("") || `<p class="meta">No hay compras sin vender y sin anuncio.</p>`}</div>
+    <button type="button" class="ghost" id="e-no">Cancelar</button>`;
+  $("dlg").showModal();
+  $("e-no").onclick = () => $("dlg").close();
+  $("fm").querySelector(".elegir").onclick = (e) => {
+    const b = e.target.closest("[data-c]"); if (!b) return;
+    const c = compras.find((k) => k.id === b.dataset.c); if (!c) return;
+    $("dlg").close(); enlazar(c, x);
+  };
+}
+// al enlazar: la compra pasa a «en venta» con el precio de Vinted (si no tenía otro puesto)
+function enlazar(c, x) {
+  guardar(c.id, {url_venta: enlace(x.url), objetivo: +c.objetivo || x.precio});
+  aviso(`«${c.prenda}» enlazada con su anuncio de Vinted`);
+}
+// línea de cada compra con lo que pasa en Vinted
+function lineaVinted(c) {
+  if (c.venta) return "";
+  const x = anuncioDe(c);
+  if (x) {
+    const distinto = x.estado !== "vendido" && Math.abs(x.precio - (+c.objetivo || 0)) > 0.004;
+    if (x.estado === "vendido")
+      return `<div class="vint vendido">🎉 <b>¡Vendida en Vinted por ${eur(x.precio)}!</b> <span class="meta">(cobra ${esc(x.nombre)})</span><button class="pri" data-vendv="${esc(c.id)}">Apuntar la venta</button></div>`;
+    return `<div class="vint">${x.estado === "reservado" ? "🟡 <b>Reservada en Vinted</b>" : "🟢 En Vinted"} por <b>${eur(x.precio)}</b> <span class="meta">· de ${esc(x.nombre)} · ♥ ${x.likes} · ${diasMs(x.desde)} días</span>
+      ${distinto ? `<button data-precv="${esc(c.id)}">Poner ${eur(x.precio)} aquí</button>` : ""}${consejoAnuncio(x) ? `<span class="meta">${consejoAnuncio(x)}</span>` : ""}</div>`;
+  }
+  const cs = candidatos(c);
+  if (!cs.length) return "";
+  return `<div class="sugs"><span class="meta">¿Es alguno de estos vuestro anuncio en Vinted?</span>${cs.map((a) => `<div class="sug-a">${fotoMini(a.foto)}<span><b>${esc(a.titulo)}</b><br><span class="meta">${eur(a.precio)} · de ${esc(a.nombre)}${a.talla ? " · " + esc(a.talla) : ""}</span></span><button data-enlc="${esc(c.id)}" data-a="${esc(a.id)}">Enlazar</button></div>`).join("")}</div>`;
+}
+$("compras").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-enlc],[data-vendv],[data-precv]"); if (!b) return;
+  const c = compras.find((k) => k.id === (b.dataset.enlc || b.dataset.vendv || b.dataset.precv)); if (!c) return;
+  if (b.dataset.enlc) { const x = armario.find((a) => String(a.id) === b.dataset.a); if (x) enlazar(c, x); }
+  else if (b.dataset.vendv) { const x = anuncioDe(c); if (x) dlgVenta(c, {precio: x.precio, cobrador: x.nombre}); }
+  else { const x = anuncioDe(c); if (x) { guardar(c.id, {objetivo: x.precio}); aviso(`Precio actualizado: ${eur(x.precio)}`); } }
+});
 function pintarCompras() {
+  pintarArmarios();
   const inv = compras.reduce((s, c) => s + coste(c), 0);
   const vend = compras.filter((c) => c.venta);
   const cobrado = vend.reduce((s, c) => s + neto(c.venta), 0);
@@ -728,6 +844,7 @@ function pintarCompras() {
       ${resumenPagos(c, "c", pagos)}
       ${v ? `<div style="margin-top:8px"><b>Vendida por ${eur(v.precio)}</b>${+v.gastos ? ` <span class="meta">− ${eur(v.gastos)} de gastos de la venta</span>` : ""}${v.precio_subido && v.precio_subido !== v.precio ? ` <span class="meta">(subida por ${eur(v.precio_subido)})</span>` : ""} · cobró ${esc(v.cobrador)} · <span class="gain ${bn >= 0 ? "pos" : "neg"}">beneficio ${sg(bn)} (${sg(bn / 4)} cada uno)</span></div>${resumenPagos(c, "v", pv)}`
          : `${consejo}<div class="meta" style="margin-top:6px">${+c.objetivo ? (() => { const e = estimado(c, c.objetivo); return `<b>En venta por ${eur(c.objetivo)}</b> · beneficio estimado <span class="gain ${e[0] + MARGEN >= 0 ? "pos" : "neg"}">${sg(e[0])} a ${sg(e[1])}</span>`; })() : "Comprada, sin poner a la venta"}${c.reventa ? ` · reventa estimada ${eur(c.reventa[0])} – ${eur(c.reventa[1])}${+c.objetivo ? "" : ` · beneficio estimado <span class="gain">${sg(c.reventa[0] - coste(c) - ENVIO)} a ${sg(c.reventa[1] - coste(c) - ENVIO)}</span>`}` : ""}</div>`}
+      ${lineaVinted(c)}
       <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esZ(c) ? "Dónde la compramos" : "Anuncio"}</a>` : ""}${enlace(c.url_venta) ? `<a href="${esc(enlace(c.url_venta))}" target="_blank" rel="noopener">Nuestro anuncio</a>` : ""}<button data-ed="${esc(c.id)}">Editar</button>${v ? "" : `<button data-conf="${esc(c.id)}">${+c.objetivo ? "Cambiar venta" : "Poner a la venta"}</button><button data-sell="${esc(c.id)}">Marcar vendida</button>`}</div>
     </div></article>`;
   }).join("");
@@ -1020,15 +1137,17 @@ function dlgAnuncio(c) {
 }
 
 /* ---------- marcar vendida: pregunta si el precio cambió ---------- */
-function dlgVenta(c) {
+function dlgVenta(c, pre = {}) {
   limpiarDlg();
   const subido = +c.objetivo || 0;
+  const cambio = pre.precio && subido && Math.abs(pre.precio - subido) > 0.004;  // en Vinted se vendió por otro precio
   $("fm").innerHTML = `<h3>Vendida: ${esc(c.prenda)}</h3>
     ${subido ? `<p style="margin:0">La subisteis por <b>${eur(subido)}</b>. ¿Ha cambiado el precio al venderla?</p>
-      <div class="row"><label class="row" style="gap:6px"><input type="radio" name="cambio" value="no" checked> No, se vendió por ${eur(subido)}</label>
-      <label class="row" style="gap:6px"><input type="radio" name="cambio" value="si"> Sí, cambió</label></div>` : ""}
-    <label id="v-plab" ${subido ? "hidden" : ""}>Precio real de venta (€)<input id="v-precio" type="number" step="0.01" min="0" ${subido ? "" : "required"}></label>
-    <div class="two"><label>Lo cobró<select id="v-cob">${M.map((m) => `<option ${m === yo ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+      <div class="row"><label class="row" style="gap:6px"><input type="radio" name="cambio" value="no" ${cambio ? "" : "checked"}> No, se vendió por ${eur(subido)}</label>
+      <label class="row" style="gap:6px"><input type="radio" name="cambio" value="si" ${cambio ? "checked" : ""}> Sí, cambió</label></div>` : ""}
+    ${pre.precio ? `<p class="meta" style="margin:0">En Vinted se vendió por <b>${eur(pre.precio)}</b>. Si aceptasteis una oferta, pon el precio final.</p>` : ""}
+    <label id="v-plab" ${subido && !cambio ? "hidden" : ""}>Precio real de venta (€)<input id="v-precio" type="number" step="0.01" min="0" ${subido && !cambio ? "" : "required"} value="${pre.precio && (cambio || !subido) ? pre.precio : ""}"></label>
+    <div class="two"><label>Lo cobró<select id="v-cob">${M.map((m) => `<option ${m === (pre.cobrador || yo) ? "selected" : ""}>${m}</option>`).join("")}</select></label>
     <label>Fecha<input id="v-fecha" type="date" value="${hoy()}"></label></div>
     <label>Gastos de la venta (€)<input id="v-gastos" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
     <p class="meta" style="margin:0">Envío que pagáis vosotros, embalaje, comisión… Se restan antes de repartir.</p>
@@ -1278,7 +1397,17 @@ async function cargarMeta() {
   $("b-avisos").hidden = !avisos?.tema;
   pintarSync();
 }
-let recarga = null;
+// perfiles de Vinted ({nombre: enlace}) y lo que cada uno tiene subido (lo lee el bot del perfil público)
+async function cargarArmarios() {
+  let p, a;
+  try { [p, a] = await Promise.all([sb.from("perfiles").select("nombre,vinted"), sb.from("armarios").select("*")]); }
+  catch (e) { return; }  // sin conexión: lo demás sigue funcionando
+  if (p.error || a.error) return;  // aún no se ha ejecutado web/sql/6_armarios.sql
+  perfiles = Object.fromEntries(p.data.filter((r) => r.vinted).map((r) => [r.nombre, r.vinted]));
+  armario = a.data.map((r) => ({...r, precio: +r.precio, likes: +r.likes || 0, desde: +r.desde || 0, vendido: +r.vendido || 0}));
+  pintarCompras();
+}
+let recarga = null, recargaArm = null;
 const recargarProductos = () => { clearTimeout(recarga); recarga = setTimeout(cargarProductos, 2000); };
 
 // ¿se está usando ya como app instalada (desde el icono de la pantalla de inicio o del Dock)?
@@ -1301,6 +1430,8 @@ $("ajustes").onclick = () => {
   $("fm").innerHTML = `<h3>⚙️ Ajustes</h3>
     <p class="meta" style="margin:0">Has entrado como <b>${esc(usuario?.email || "")}</b></p>
     <p class="meta" style="margin:0">Eres <b>${esc(yo)}</b>. Va unido a tu cuenta y no se puede cambiar.</p>
+    <label>Tu perfil de Vinted<span class="row" style="gap:6px;flex-wrap:nowrap"><input id="a-vinted" type="url" inputmode="url" placeholder="https://www.vinted.es/member/…" value="${esc(perfiles[yo] || "")}" style="flex:1"><button type="button" id="a-vguardar">Guardar</button></span></label>
+    <p class="meta" id="a-vmsg" style="margin:-6px 0 0">En Vinted: tu perfil → Compartir → Copiar enlace. Solo se lee lo que cualquiera ve en tu perfil; sin contraseñas.</p>
     <div class="row" style="gap:8px">${avisos?.tema ? `<button type="button" id="a-avisos">📲 Avisos en el móvil</button>` : ""}<button type="button" id="a-salir">Cerrar sesión</button></div>
     <label>Aspecto<select id="a-tema"><option value="">Automático (como el móvil)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
     ${instalada() ? `<p class="meta" style="margin:0">✅ Estás usando la web como app.</p>` : INSTALAR}
@@ -1313,6 +1444,16 @@ $("ajustes").onclick = () => {
   $("a-no").onclick = () => $("dlg").close();
   $("a-salir").onclick = () => $("salir").click();
   if ($("a-avisos")) $("a-avisos").onclick = () => { $("dlg").close(); $("b-avisos").click(); };
+  $("a-vguardar").onclick = async () => {
+    const t = $("a-vinted").value.trim(), m = t.match(/\/member\/(\d+)/) || t.match(/^(\d+)$/);
+    if (t && !m) { $("a-vmsg").textContent = "Ese enlace no es de un perfil. Debe ser algo como https://www.vinted.es/member/12345-tunombre"; return; }
+    const vinted = m ? (t.startsWith("http") ? t.split("?")[0] : `https://www.vinted.es/member/${m[1]}`) : null;
+    const {error} = await sb.from("perfiles").upsert({nombre: yo, vinted, actualizado: new Date().toISOString()});
+    if (error) { $("a-vmsg").textContent = "No se pudo guardar: " + error.message; return; }
+    perfiles = {...perfiles}; if (vinted) perfiles[yo] = vinted; else delete perfiles[yo];
+    $("a-vmsg").textContent = vinted ? "✅ Guardado. En unos minutos verás tus anuncios en Compras." : "Perfil quitado.";
+    pintarCompras();
+  };
   $("a-tema").value = store.get("tema", "");
   $("a-tema").onchange = (e) => { store.set("tema", e.target.value); ponerTema(); };
   $("fm").onsubmit = async (e) => {
@@ -1338,11 +1479,13 @@ async function arrancar() {
   pintar(); pintarSync("");
   // en el iPhone, la primera vez se recuerda que se puede poner en la pantalla de inicio (las instrucciones están en Ajustes)
   if (esIOS && !instalada() && !store.get("consejo-app", false)) { store.set("consejo-app", true); setTimeout(() => aviso("Consejo: ponla en la pantalla de inicio como una app. Mira cómo en ⚙️ Ajustes."), 1500); }
-  await Promise.all([cargarMeta(), cargarCompras(), cargarProductos()]);
+  await Promise.all([cargarMeta(), cargarCompras(), cargarProductos(), cargarArmarios()]);
   sb.channel("cambios")
     .on("postgres_changes", {event: "*", schema: "public", table: "compras"}, () => cargarCompras())
     .on("postgres_changes", {event: "*", schema: "public", table: "meta"}, () => cargarMeta())
     .on("postgres_changes", {event: "*", schema: "public", table: "productos"}, recargarProductos)
+    .on("postgres_changes", {event: "*", schema: "public", table: "armarios"}, () => { clearTimeout(recargaArm); recargaArm = setTimeout(cargarArmarios, 1500); })
+    .on("postgres_changes", {event: "*", schema: "public", table: "perfiles"}, () => cargarArmarios())
     .subscribe();
   // por si el móvil corta la conexión en segundo plano: al volver a la web se recarga todo
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { cargarMeta(); cargarCompras(); cargarProductos(); } });
