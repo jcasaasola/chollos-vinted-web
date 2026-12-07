@@ -142,6 +142,15 @@ input.mini{width:110px;flex:0 0 auto}
   background:color-mix(in srgb,var(--coral) 12%,var(--card));border:1px solid color-mix(in srgb,var(--coral) 35%,var(--line))}
 .pregunta img,.pregunta .sinf{width:52px;height:66px;object-fit:cover;border-radius:8px;background:var(--line)}
 .pregunta .row{grid-column:1/-1;gap:8px}.pregunta .row button{flex:1}
+/* ---------- control de Hacienda (DAC7) ---------- */
+.dac{display:grid;gap:12px}
+.dac-p{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--tint)}
+.dac-p .cab{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.dac-b{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+.dac-b .barra-f{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.dac-b .barra-f i{display:block;height:100%;border-radius:inherit;background:var(--ok)}
+.dac-p.cerca .barra-f i{background:#e0a100}.dac-p.pasa .barra-f i{background:var(--bad)}
+.dac-p .estado{font-weight:700;font-size:14px}.dac-p.cerca .estado{color:#b07d00}.dac-p.pasa .estado{color:var(--bad)}.dac-p.lejos .estado{color:var(--ok)}
 /* ---------- armarios de Vinted ---------- */
 details.armarios{border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:0 0 14px;background:var(--card)}
 details.armarios>summary{cursor:pointer;font-weight:600;padding:8px 0;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -359,6 +368,7 @@ details.pagos.ok summary{background:color-mix(in srgb,var(--ok) 12%,var(--card))
     <div class="panel" id="r-ganancias"></div>
     <div class="panel"><h2>El dinero de cada uno</h2><p class="meta" id="r-personas-nota"></p><div class="scroll" id="r-personas"></div></div>
     <div class="kpis" id="r-kpis"></div>
+    <div class="panel" id="r-hacienda"></div>
     <div class="row" style="margin-bottom:16px">
       <button id="exp-compras">⬇️ Excel de compras y ventas</button>
       <button id="exp-meses">⬇️ Excel de resultados por mes</button>
@@ -1189,6 +1199,7 @@ function dlgVenta(c, pre = {}) {
     <p class="meta" style="margin:0">Envío que pagáis vosotros, embalaje, comisión… Se restan antes de repartir.</p>
     <div class="est" id="v-est"></div>
     <p class="meta" style="margin:0">Quien cobra debe un cuarto de lo que queda (venta − gastos) a cada uno de los otros tres.</p>
+    <p class="meta" id="v-dac7" style="margin:0"></p>
     <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="v-no">Cancelar</button><button class="pri">Guardar</button></div>`;
   $("dlg").showModal(); $("v-no").onclick = () => $("dlg").close();
   const precioFinal = () => {
@@ -1204,7 +1215,17 @@ function dlgVenta(c, pre = {}) {
     const si = r.value === "si" && r.checked;
     $("v-plab").hidden = !si; $("v-precio").required = si; calc();
   });
-  $("v-precio").oninput = calc; calc();
+  // cuántas ventas lleva este año quien cobra (Hacienda: 30 ventas o 2.000 €)
+  const dac7 = () => {
+    const v = ventasDelAnio($("v-cob").value), p = precioFinal(), tras = {n: v.n + 1, euros: v.euros + p};
+    const e = estadoDac7(tras), ya = estadoDac7(v) === "pasa";
+    $("v-dac7").innerHTML = e === "lejos" ? "" : `🧾 Con esta, ${esc($("v-cob").value)} llevará ${tras.n} venta${tras.n === 1 ? "" : "s"} y ${eur(tras.euros)} este año en Vinted`
+      + (e === "pasa" ? (ya ? " (Vinted ya informará a Hacienda)." : ` · <b>pasa el límite de Hacienda (${DAC7_VENTAS} ventas o ${DAC7_TXT})</b>.`) : ` · cerca del límite de Hacienda (${DAC7_VENTAS} ventas o ${DAC7_TXT}).`);
+  };
+  $("v-cob").onchange = dac7;
+  const calcViejo = calc;
+  $("v-precio").oninput = () => { calcViejo(); dac7(); }; calc(); dac7();
+  $("fm").querySelectorAll("input[name=cambio]").forEach((r) => r.addEventListener("change", dac7));
   $("fm").onsubmit = (e) => {
     e.preventDefault();
     const precio = precioFinal(); if (!precio) return;
@@ -1287,7 +1308,41 @@ function resumenMeses() {
   }
   return [...g.values()].sort((a, b) => a.mes.localeCompare(b.mes));
 }
+// Hacienda (DAC7): Vinted informa de quien, en un año natural, llega a 30 ventas o cobra más de 2.000 €.
+// Cada venta cuenta para la cuenta de Vinted desde la que se vendió: la de quien cobra.
+const DAC7_VENTAS = 30, DAC7_EUROS = 2000, DAC7_AVISO = 0.8, DAC7_TXT = "2.000 €";  // a partir del 80 % se avisa
+function ventasDelAnio(m, anio = new Date().getFullYear()) {
+  const grupo = compras.filter((c) => c.venta?.cobrador === m && String(c.venta.fecha || "").startsWith(String(anio)))
+    .map((c) => +c.venta.precio || 0);
+  // lo que vende de lo suyo (sin enlazar a una compra), si el bot lo ha visto en su armario este año
+  const usados = new Set(compras.map((c) => idAnuncio(c.url_venta)).filter(Boolean));
+  const suyo = armario.filter((x) => x.nombre === m && x.estado === "vendido" && x.vendido && new Date(x.vendido).getFullYear() === anio && !usados.has(String(x.id)))
+    .map((x) => +x.precio || 0);
+  const l = [...grupo, ...suyo];
+  return {n: l.length, euros: l.reduce((s, x) => s + x, 0), grupo: grupo.length, suyo: suyo.length};
+}
+function estadoDac7(v) {
+  if (v.n >= DAC7_VENTAS || v.euros > DAC7_EUROS) return "pasa";
+  if (v.n >= DAC7_VENTAS * DAC7_AVISO || v.euros >= DAC7_EUROS * DAC7_AVISO) return "cerca";
+  return "lejos";
+}
+function pintarHacienda() {
+  const anio = new Date().getFullYear();
+  const barra = (lab, x, max, txt) => `<div class="dac-b"><span>${lab}</span><span class="barra-f"><i style="width:${Math.min(100, x / max * 100).toFixed(1)}%"></i></span><span>${txt}</span></div>`;
+  $("r-hacienda").innerHTML = `<h2>🧾 Hacienda: ventas de ${anio} por cuenta de Vinted</h2>
+    <p class="meta" style="margin-top:0">Vinted informa a Hacienda de quien en un año llega a <b>${DAC7_VENTAS} ventas</b> o cobra <b>más de ${DAC7_TXT}</b> (basta una de las dos).
+    Cuenta cada venta para quien la cobró, más lo que vende de lo suyo si tiene el perfil de Vinted enlazado.</p>
+    <div class="dac">${M.map((m) => {
+      const v = ventasDelAnio(m, anio), e = estadoDac7(v);
+      const txt = {lejos: "✓ Lejos del límite", cerca: "⚠️ Cerca del límite", pasa: "📋 Vinted informará a Hacienda"}[e];
+      return `<div class="dac-p ${e}"><div class="cab"><b>${esc(m)}${m === yo ? " (tú)" : ""}</b><span class="estado">${txt}</span></div>
+        ${barra("Ventas", v.n, DAC7_VENTAS, `${v.n} de ${DAC7_VENTAS}`)}${barra("Cobrado", v.euros, DAC7_EUROS, `${eur(v.euros)} de ${DAC7_TXT}`)}
+        ${v.suyo ? `<span class="meta">${v.grupo} del grupo y ${v.suyo} suya${v.suyo === 1 ? "" : "s"}</span>` : ""}</div>`;
+    }).join("")}</div>
+    <p class="meta" style="margin-bottom:0">Que Vinted informe no significa por sí solo pagar más: lo que se declara es el beneficio. Comprar para revender puede considerarse una actividad con beneficio, así que si alguno se acerca, conviene preguntar a un asesor. Lo vendido fuera de la web o antes de enlazar el perfil no se cuenta aquí.</p>`;
+}
 function pintarResultados() {
+  pintarHacienda();
   const vend = compras.filter((c) => c.venta);
   const ben = vend.reduce((s, c) => s + beneficioDe(c), 0), invV = vend.reduce((s, c) => s + coste(c), 0);
   const ds = vend.map((c) => dias(c.fecha, c.venta.fecha)).filter((d) => d !== null);
