@@ -476,7 +476,7 @@ const assets = {
     return {id: sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl};
   },
 };
-let productos = [], compras = [], syncInfo = null, mercado = {}, avisos = null, calendario = null, perfiles = {}, misAvisos = "", armario = [];
+let productos = [], compras = [], syncInfo = null, mercado = {}, avisos = null, calendario = null, estadoArm = {}, perfiles = {}, misAvisos = "", armario = [];
 const TIPOS_R = [["sudadera","Sudadera / jersey"],["chaqueta","Chaqueta / abrigo"],["pantalon","Pantalón"],["manga_larga","Camiseta manga larga"],["camiseta","Camiseta"],["accesorio","Accesorio"]];
 const PATRONES = [  // los mismos que usa el bot para saber qué tipo de prenda es
   ["accesorio", /\bgorra|\bcap\b|beanie|\bgorro|bucket hat|bolso|\bbag\b|tote|mochila|backpack|ri[nñ]onera|calcetines|\bsocks\b|cintur[oó]n|\bbelt\b|bufanda|guantes|llavero/],
@@ -769,6 +769,7 @@ function candidatos(c) {
   return sinEnlazar().filter((x) => x.estado !== "vendido" && m && (norm(x.marca).includes(m) || m.includes(norm(x.marca)) || norm(x.titulo).includes(m))
     && (!t || !x.talla || norm(x.talla) === t)).slice(0, 3);
 }
+const haceMin = (ms) => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
 const diasMs = (ms) => ms ? Math.floor((Date.now() - ms) / 86400000) : 0;
 function consejoAnuncio(x) {
   const d = diasMs(x.desde);
@@ -793,13 +794,16 @@ function pintarArmarios() {
   const orden = {vendido: 0, reservado: 1, en_venta: 2};
   const l = [...armario].sort((a, b) => (orden[a.estado] - orden[b.estado]) || b.desde - a.desde);
   const enlazado = (x) => compras.find((c) => idAnuncio(c.url_venta) === String(x.id));
-  el.innerHTML = `<summary>👕 En Vinted ahora: ${activos.length} anuncio${activos.length === 1 ? "" : "s"} <span class="meta">(${esc(porPersona)})${sueltos.length ? ` · ${sueltos.length} sin enlazar a una compra` : ""}</span></summary>
+  const problemas = conPerfil.filter((m) => estadoArm[m] && !estadoArm[m].ok);
+  el.innerHTML = `<summary>👕 En Vinted ahora: ${activos.length} anuncio${activos.length === 1 ? "" : "s"} <span class="meta">(${esc(porPersona)})${problemas.length ? ` · ⚠️ no se pudo leer: ${esc(problemas.join(", "))}` : ""}${sueltos.length ? ` · ${sueltos.length} sin enlazar a una compra` : ""}</span></summary>
     <div class="arm-lista">${l.map((x) => {
       const c = enlazado(x), tip = consejoAnuncio(x), u = enlace(x.url);
       return `<div class="arm">${fotoMini(x.foto)}<div><span class="meta">${estadoAnuncio(x)} · de ${esc(x.nombre)}${x.desde ? ` · desde hace ${diasMs(x.desde)} días` : ""}</span>
         <span class="t">${esc(x.titulo)}</span><b>${eur(x.precio)}</b> <span class="meta">· ♥ ${x.likes}${c ? ` · ✓ ${esc(c.prenda)}` : ""}</span>${tip ? `<div class="meta">${tip}</div>` : ""}</div>
         <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Ver</a>` : ""}${c ? "" : `<button data-enl="${esc(x.id)}">Enlazar</button>`}</div></div>`;
     }).join("") || `<p class="meta">No tenéis nada subido ahora mismo.</p>`}
+    ${conPerfil.map((m) => { const e = estadoArm[m];
+      return `<p class="meta" style="margin:2px 0 0">${esc(m)}: ${!e ? "⏳ el bot lo leerá en unos minutos" : e.ok ? `✓ ${e.n} anuncio${e.n === 1 ? "" : "s"} · leído ${haceMin(e.t)}` : `⚠️ ${esc(e.motivo)} (${haceMin(e.t)})`}</p>`; }).join("")}
     ${M.filter((m) => !perfiles[m]).length ? `<p class="meta" style="margin:4px 0 0">Sin perfil enlazado: ${M.filter((m) => !perfiles[m]).join(", ")} (en ⚙️ Ajustes).</p>` : ""}</div>`;
   el.open = abierto;
 }
@@ -1502,9 +1506,10 @@ async function cargarMeta() {
   const {data, error} = await sb.from("meta").select("clave,valor");
   if (error) return;
   const m = Object.fromEntries(data.map((r) => [r.clave, r.valor]));
-  syncInfo = m.sync || null; mercado = m.mercado?.precios || {}; avisos = m.avisos || null; calendario = m.calendario || null;
+  syncInfo = m.sync || null; mercado = m.mercado?.precios || {}; avisos = m.avisos || null; calendario = m.calendario || null; estadoArm = m.armarios || {};
   $("b-avisos").hidden = !avisos?.tema;
   pintarSync();
+  pintarArmarios();  // estado de lectura de cada perfil de Vinted
 }
 // perfiles de Vinted ({nombre: enlace}) y lo que cada uno tiene subido (lo lee el bot del perfil público)
 async function cargarArmarios() {
