@@ -75,6 +75,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .act a,.act button{flex:1 1 auto;text-align:center;min-height:40px;font-size:14px;padding:8px 10px;border-radius:10px}
 .act a{border:1px solid var(--line);text-decoration:none;font-weight:600}
+.act .mas{position:relative;flex:0 0 auto;margin-left:auto}
+.act .mas summary{list-style:none;cursor:pointer;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:14px;display:flex;align-items:center;white-space:nowrap}
+.act .mas summary::-webkit-details-marker{display:none}
+.act .mas[open] summary{background:var(--tint)}
+.act .mas .menu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:6;display:flex;flex-direction:column;gap:4px;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 10px 30px #0003;animation:fundido .15s ease-out}
+.act .mas .menu a,.act .mas .menu button{flex:0 0 auto;text-align:left}
+@media(min-width:701px){.act > button.pri{flex:0 1 240px}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
 .kpi{background:var(--tint);border-radius:14px;padding:12px 14px}
 .kpi b{display:block;font-family:Outfit,sans-serif;font-size:clamp(22px,3vw,30px);white-space:nowrap}
@@ -109,7 +116,9 @@ dialog form{display:grid;gap:10px;padding:18px}
 dialog h3{margin:0 0 4px;font-size:22px}
 label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9;max-width:92vw}
+.msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;align-items:center;gap:14px;box-shadow:0 6px 20px #0003;animation:aviso-entra .22s ease-out}
+.msg-b{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;padding:6px 2px;margin:-6px 0;cursor:pointer;white-space:nowrap}
+@keyframes aviso-entra{from{opacity:0;transform:translate(-50%,10px)}}
 .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--tint);color:var(--soft)}
 .tag.warn{background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}
 .badge.c{top:auto;bottom:8px;background:#14191a}
@@ -277,6 +286,8 @@ details.pagos.ok summary{background:color-mix(in srgb,var(--ok) 12%,var(--card))
   .ficha .ph{height:38vh}
   .seg .chip{font-size:13px;padding:4px 8px;flex:1 1 auto}
   .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px 12px}.kpi b{font-size:20px}
+  /* con un número impar de cifras, la primera ocupa toda la fila (para que no quede una sola descolgada abajo) */
+  .kpis .kpi:first-child:nth-last-child(odd){grid-column:1/-1}
   dialog{max-width:100vw;width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:92vh}
   dialog form{padding-bottom:max(18px,env(safe-area-inset-bottom))}
 }
@@ -284,6 +295,28 @@ details.pagos.ok summary{background:color-mix(in srgb,var(--ok) 12%,var(--card))
   .linea{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.linea .quitar{grid-column:span 2}
   .bar{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.bar .pista{grid-column:1/-1;grid-row:2}
   .tabs a{padding:10px 8px}.tabs .largo{display:none}}
+/* transiciones: las ventanas aparecen (en el móvil suben desde abajo), las pestañas entran con un fundido,
+   las ofertas recién llegadas y las compras que acaban de cambiar se iluminan un momento */
+dialog{--dlg-desde:translateY(10px) scale(.97)}
+@media(max-width:700px){dialog{--dlg-desde:translateY(100%)}}
+dialog[open]{animation:dlg-entra .24s cubic-bezier(.2,.8,.3,1)}
+dialog[open]::backdrop{animation:fundido .24s ease-out}
+/* al cerrarse también se van con suavidad, solo donde el navegador lo sabe hacer bien (si no, se cierran de golpe como antes) */
+@supports (overlay:auto) and (transition-behavior:allow-discrete){
+  dialog,dialog::backdrop{transition:opacity .18s ease-in,transform .18s ease-in,overlay .18s allow-discrete,display .18s allow-discrete}
+  dialog:not([open]){opacity:0;transform:var(--dlg-desde)}
+  dialog:not([open])::backdrop{opacity:0}
+}
+.vista-entra{animation:fundido .2s ease-out}
+.card.recien{animation:ilumina 1.8s ease-out}
+.buy.cambio{animation:ilumina 1.6s ease-out}
+.buy.alta{animation:fundido .3s ease-out,ilumina 1.8s ease-out}
+.kpi b{font-variant-numeric:tabular-nums}
+@keyframes dlg-entra{from{opacity:0;transform:var(--dlg-desde)}}
+@keyframes fundido{from{opacity:0}}
+@keyframes ilumina{0%,35%{box-shadow:0 0 0 3px var(--vg),0 6px 18px color-mix(in srgb,var(--vg) 35%,transparent)}}
+/* si el móvil tiene activado «reducir movimiento», nada se mueve */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -501,16 +534,52 @@ delete F.sincomp;  // filtro antiguo «ocultar las ya compradas»: ya no existe 
 const NOMBRE_TIPO = Object.fromEntries(TIPOS_R);
 let yo = store.get("yo", "Javi");
 
-function aviso(t) { const m = $("msg"); m.textContent = t; m.style.display = "block"; clearTimeout(aviso.t); aviso.t = setTimeout(() => m.style.display = "none", 3500); }
+// aviso abajo; con hacer = [texto del botón, función] lleva un botón (p. ej. «Deshacer») y dura un poco más
+function aviso(t, hacer) {
+  const m = $("msg"), dl = $("dlg");
+  if (m.parentNode !== (dl.open ? dl : document.body)) (dl.open ? dl : document.body).append(m);  // si hay una ventana abierta, encima de ella
+  m.innerHTML = esc(t) + (hacer ? ` <button type="button" class="msg-b">${esc(hacer[0])}</button>` : "");
+  if (hacer) m.querySelector("button").onclick = () => { m.style.display = "none"; clearTimeout(aviso.t); hacer[1](); };
+  m.style.display = "flex"; clearTimeout(aviso.t); aviso.t = setTimeout(() => m.style.display = "none", hacer ? 7000 : 3500);
+}
 
 /* ---------- vista y filtros ---------- */
 // Cada cuenta es siempre la misma persona: el nombre está en app_metadata, que solo el administrador puede cambiar.
 function ponerYo(n) { if (!M.includes(n)) return; yo = n; $("yo").textContent = "👤 " + n; }
 const VISTAS = ["ofertas", "compras", "cuentas", "resultados"];
+let vistaAct = "";
 function vista() {
   const v = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "ofertas";
   for (const k of VISTAS) { $("v-" + k).hidden = k !== v; $("t-" + k).classList.toggle("on", k === v); }
+  if (v !== vistaAct) {
+    // la pestaña entra con un fundido (solo opacidad: un desplazamiento movería lo que va fijo en la pantalla)
+    const s = $("v-" + v); s.classList.remove("vista-entra"); void s.offsetWidth; s.classList.add("vista-entra");
+    if (v === "resultados" && vistaAct) contarKpis();
+    // las recién llegadas ya están pintadas y se iluminan ahora, al verse (salvo si esperan al aviso «↑ N ofertas nuevas»)
+    if (v === "ofertas" && vistaAct && !pendientes) recienOf.clear();
+    vistaAct = v;
+  }
   scrollTo(0, 0);
+}
+// ofertas que acaban de llegar (se iluminan un momento la primera vez que se ven)
+const recienOf = new Set();
+// al entrar en Resultados, las cifras grandes cuentan desde cero hasta su valor y acaban en el texto exacto
+const MENOS_MOV = matchMedia("(prefers-reduced-motion: reduce)");
+function contarKpis() {
+  if (MENOS_MOV.matches) return;
+  for (const b of document.querySelectorAll("#v-resultados .kpi b")) {
+    const fin = b.textContent, m = fin.match(/^([+−]?)(\d[\d.]*,\d\d) €$/);
+    if (!m) continue;  // rangos («+5 € a +10 €») y textos se quedan como están
+    const total = +m[2].replace(/\./g, "").replace(",", "."), t0 = performance.now();
+    b.textContent = m[1] + eur(0);
+    const paso = (t) => {
+      if (!b.isConnected) return;  // si se ha vuelto a pintar mientras tanto, ya tiene su valor
+      const k = Math.min(1, Math.max(0, (t - t0) / 700));
+      b.textContent = k < 1 ? m[1] + eur(total * (1 - (1 - k) ** 3)) : fin;
+      if (k < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }
 }
 addEventListener("hashchange", vista); vista();
 
@@ -604,7 +673,7 @@ const TANDA = 60;           // ofertas que se pintan de cada vez (el resto, al b
 let listaOf = [], mostradas = TANDA, cargandoOf = true, pendientes = 0;
 function tarjeta(p, ya) {
   const b = p.beneficio, quien = quienCompro(p, ya), r = historialDe(p), baja = r && r.baja > 0.004;
-  return `<article class="card${quien ? " comprada" : ""}" style="--c:${COL[p.marca] || "var(--vg)"}" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.titulo)}, ${eur(p.precio)}">
+  return `<article class="card${quien ? " comprada" : ""}${recienOf.has(p.id) ? " recien" : ""}" style="--c:${COL[p.marca] || "var(--vg)"}" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.titulo)}, ${eur(p.precio)}">
       <div class="ph">${foto(p.foto)}${p.chollo ? `<span class="badge">🔥 Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}${baja ? `<span class="badge b">📉 −${Math.round(r.pct)} %</span>` : ""}${quien ? `<span class="badge c">✓ ${esc(quien)}</span>` : ""}</div>
       <div class="body"><div class="l1"><span class="brand">${esc(p.marca)}</span><span class="meta">${esc(p.talla)}${likesDe(p) >= 0 ? ` · ♥ ${likesDe(p)}` : ""}</span></div>
       <span class="t">${esc(p.titulo)}</span>
@@ -644,6 +713,7 @@ function pintarOfertas(reset) {
   }
   if (!l.length) { $("ofertas").innerHTML = `<div class="empty" style="grid-column:1/-1">Ninguna oferta con estos filtros.${filtrosActivos().length ? ` <button type="button" class="ghost" id="f-borrar2">Quitar filtros</button>` : ""}</div>`; const b2 = $("f-borrar2"); if (b2) b2.onclick = () => $("f-borrar").onclick(); return; }
   $("ofertas").innerHTML = l.slice(0, mostradas).map((p) => tarjeta(p, ya)).join("");
+  if (!$("v-ofertas").hidden) recienOf.clear();  // ya se han iluminado; si la pestaña no se ve, se iluminan al abrirla
 }
 // al llegar al final de lo pintado, se pinta la siguiente tanda
 new IntersectionObserver((es) => {
@@ -689,12 +759,19 @@ function fichaOferta(p) {
       ${quien ? `<div><b>✓ Ya la compró ${esc(quien)}</b></div>` : ""}
     </div>
     <div class="acc">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener" id="o-vinted">Ver en Vinted ↗</a>` : "<span></span>"}${quien ? `<button type="button" disabled>Ya comprada</button>` : `<button type="button" class="pri" id="o-comprar">La compramos</button>`}</div>
-    <button type="button" class="ghost" id="o-cerrar">Cerrar</button></div></div>`;
+    <div class="acc">${u ? `<button type="button" class="ghost" id="o-compartir">↗ Compartir</button>` : "<span></span>"}<button type="button" class="ghost" id="o-cerrar">Cerrar</button></div></div></div>`;
   $("dlg").showModal();
   $("dlg").scrollTop = 0; $("o-cerrar").focus({preventScroll: true});
   $("o-cerrar").onclick = () => $("dlg").close();
   moverGaleria(p);
   if ($("o-vinted")) $("o-vinted").onclick = () => apuntarVisto(p);
+  // compartir (por WhatsApp, etc.) con el menú del móvil; donde no lo hay, se copia el enlace
+  if ($("o-compartir")) $("o-compartir").onclick = async () => {
+    const texto = `${p.marca} · ${p.titulo} · ${eur(p.precio)}${b ? ` (ganáis ${sg(b[0])} a ${sg(b[1])})` : ""}`;
+    if (navigator.share) { try { await navigator.share({title: p.titulo, text: texto, url: u}); } catch {} return; }
+    try { await navigator.clipboard.writeText(`${texto}\n${u}`); aviso("Enlace copiado: pégalo donde quieras"); }
+    catch { aviso("No se pudo copiar el enlace."); }
+  };
   const c = $("o-comprar");
   if (c) c.onclick = () => {
     const ahora = quienCompro(p, compradasPor());
@@ -857,8 +934,7 @@ function dlgEnlazar(x) {
 }
 // al enlazar: la compra pasa a «en venta» con el precio de Vinted (si no tenía otro puesto)
 function enlazar(c, x) {
-  guardar(c.id, {url_venta: enlace(x.url), objetivo: +c.objetivo || x.precio});
-  aviso(`«${c.prenda}» enlazada con su anuncio de Vinted`);
+  guardar(c.id, {url_venta: enlace(x.url), objetivo: +c.objetivo || x.precio}, `«${c.prenda}» enlazada con su anuncio de Vinted`);
 }
 // línea de cada compra con lo que pasa en Vinted
 function lineaVinted(c) {
@@ -880,7 +956,7 @@ $("compras").addEventListener("click", (e) => {
   const c = compras.find((k) => k.id === (b.dataset.enlc || b.dataset.vendv || b.dataset.precv)); if (!c) return;
   if (b.dataset.enlc) { const x = armario.find((a) => String(a.id) === b.dataset.a); if (x) enlazar(c, x); }
   else if (b.dataset.vendv) { const x = anuncioDe(c); if (x) dlgVenta(c, {precio: x.precio, cobrador: x.nombre}); }
-  else { const x = anuncioDe(c); if (x) { guardar(c.id, {objetivo: x.precio}); aviso(`Precio actualizado: ${eur(x.precio)}`); } }
+  else { const x = anuncioDe(c); if (x) guardar(c.id, {objetivo: x.precio}, `Precio actualizado: ${eur(x.precio)}`); }
 });
 // envío y llegada (también para el calendario del grupo): «📦 Enviada» al vender y «📬 Ha llegado» al comprar
 function lineaEnvio(c) {
@@ -896,10 +972,16 @@ function lineaEnvio(c) {
 $("compras").addEventListener("click", (e) => {
   const b = e.target.closest("[data-env],[data-recib]"); if (!b) return;
   const c = compras.find((k) => k.id === (b.dataset.env || b.dataset.recib)); if (!c) return;
-  if (b.dataset.env) { guardar(c.id, {venta: {...c.venta, enviada: hoy()}}); aviso("Marcada como enviada"); }
-  else { guardar(c.id, {recibida: hoy()}); aviso("Marcada como recibida"); }
+  if (b.dataset.env) guardar(c.id, (d) => d.venta ? {venta: {...d.venta, enviada: hoy()}} : null, "Marcada como enviada");
+  else guardar(c.id, {recibida: hoy()}, "Marcada como recibida");
 });
+// cómo estaba cada compra la última vez que se pintó: las nuevas y las que han cambiado (lo haga uno mismo u otro
+// del grupo) se iluminan un momento, para ver qué se ha guardado. La primera vez que se cargan no se ilumina nada.
+let huellasC = null;
 function pintarCompras() {
+  const antesC = huellasC;
+  huellasC = new Map(compras.map((c) => [c.id, JSON.stringify(c)]));
+  const brillo = (c) => !antesC?.size ? "" : !antesC.has(c.id) ? " alta" : antesC.get(c.id) !== huellasC.get(c.id) ? " cambio" : "";
   pintarArmarios();
   const inv = compras.reduce((s, c) => s + coste(c), 0);
   const vend = compras.filter((c) => c.venta);
@@ -931,7 +1013,7 @@ function pintarCompras() {
       : d >= DIAS_PARADA ? `<span class="tag warn">⚠️ lleva ${d} días sin venderse</span>` : `<span class="tag">lleva ${d} día${d === 1 ? "" : "s"}</span>`;
     const consejo = !v && d != null && d >= DIAS_PARADA
       ? `<div class="meta" style="margin-top:4px">Lleva mucho parada: prueba a bajarla${+c.objetivo ? ` (ahora ${eur(c.objetivo)}; sin perder dinero, hasta ${eur(preciosSugeridos(c).min)})` : " o ponla ya a la venta"}.</div>` : "";
-    return `<article class="buy"><div class="ph">${foto(fotoDe(c))}</div><div>
+    return `<article class="buy${brillo(c)}"><div class="ph">${foto(fotoDe(c))}</div><div>
       <div class="row" style="justify-content:space-between"><span class="brand" style="--c:${COL[c.marca] || "var(--vg)"}">${esZ(c) ? "👟 " : ""}${esc(c.marca)}${c.talla ? " · talla " + esc(c.talla) : ""}</span><span class="meta">${esc(fechaES(c.fecha))} ${tiempo}</span></div>
       <div class="t">${esc(c.prenda)}${c.pedido?.nombre ? ` <span class="tag">📦 ${esc(c.pedido.nombre)}</span>` : ""}</div>
       <div><b>${esc(c.comprador)}</b> pagó <b>${eur(coste(c))}</b>${+c.gastos ? ` (${eur(c.precio)} + ${eur(c.gastos)} de gastos)` : ""} · ${eur(cu)} cada uno</div>
@@ -939,10 +1021,23 @@ function pintarCompras() {
       ${v ? `<div style="margin-top:8px"><b>Vendida por ${eur(v.precio)}</b>${+v.gastos ? ` <span class="meta">− ${eur(v.gastos)} de gastos de la venta</span>` : ""}${v.precio_subido && v.precio_subido !== v.precio ? ` <span class="meta">(subida por ${eur(v.precio_subido)})</span>` : ""} · cobró ${esc(v.cobrador)} · <span class="gain ${bn >= 0 ? "pos" : "neg"}">beneficio ${sg(bn)} (${sg(bn / 4)} cada uno)</span></div>${resumenPagos(c, "v", pv)}`
          : `${consejo}<div class="meta" style="margin-top:6px">${+c.objetivo ? (() => { const e = estimado(c, c.objetivo); return `<b>En venta por ${eur(c.objetivo)}</b> · beneficio estimado <span class="gain ${e[0] + MARGEN >= 0 ? "pos" : "neg"}">${sg(e[0])} a ${sg(e[1])}</span>`; })() : "Comprada, sin poner a la venta"}${c.reventa ? ` · reventa estimada ${eur(c.reventa[0])} – ${eur(c.reventa[1])}${+c.objetivo ? "" : ` · beneficio estimado <span class="gain">${sg(c.reventa[0] - coste(c) - ENVIO)} a ${sg(c.reventa[1] - coste(c) - ENVIO)}</span>`}` : ""}</div>`}
       ${lineaVinted(c)}${lineaEnvio(c)}
-      <div class="act">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esZ(c) ? "Dónde la compramos" : "Anuncio"}</a>` : ""}${enlace(c.url_venta) ? `<a href="${esc(enlace(c.url_venta))}" target="_blank" rel="noopener">Nuestro anuncio</a>` : ""}<button data-ed="${esc(c.id)}">Editar</button>${v ? "" : `<button data-conf="${esc(c.id)}">${+c.objetivo ? "Cambiar venta" : "Poner a la venta"}</button><button data-sell="${esc(c.id)}">Marcar vendida</button>`}</div>
+      <div class="act">${acciones(c, u)}</div>
     </div></article>`;
   }).join("");
 }
+// botones de cada compra: a la vista solo el siguiente paso (poner a la venta → marcar vendida); el resto, en «⋯ Más»
+function acciones(c, u) {
+  const id = esc(c.id), v = c.venta;
+  const enl = [u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esZ(c) ? "Dónde la compramos" : "Anuncio de la compra"}</a>` : "",
+    enlace(c.url_venta) ? `<a href="${esc(enlace(c.url_venta))}" target="_blank" rel="noopener">Nuestro anuncio</a>` : ""];
+  const poner = (cl) => `<button type="button" ${cl}data-conf="${id}">${+c.objetivo ? "Cambiar precio de venta" : "Poner a la venta"}</button>`;
+  const vender = (cl) => `<button type="button" ${cl}data-sell="${id}">Marcar vendida</button>`;
+  const editar = `<button type="button" data-ed="${id}">Editar compra</button>`;
+  const [pri, resto] = v ? ["", [...enl, editar]] : +c.objetivo ? [vender('class="pri" '), [poner(""), ...enl, editar]] : [poner('class="pri" '), [vender(""), ...enl, editar]];
+  return `${pri}<details class="mas"><summary>⋯ Más</summary><div class="menu">${resto.join("")}</div></details>`;
+}
+// el menú «⋯ Más» se cierra al elegir algo o al tocar fuera
+document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("details.mas[open]")) if (!d.contains(e.target) || e.target.closest(".menu")) d.open = false; });
 $("compras").onclick = async (e) => {
   const t = e.target.closest("button"); if (!t) return;
   const c = compras.find((x) => x.id === (t.dataset.pay || t.dataset.pv || t.dataset.ed || t.dataset.sell || t.dataset.conf)); if (!c) return;
@@ -952,8 +1047,8 @@ $("compras").onclick = async (e) => {
   // se cambia solo el pago de esa persona, sobre lo que haya guardado ahora (no sobre la copia de la pantalla);
   // se apunta también la fecha, para el historial de pagos
   const m = t.dataset.m;
-  if (t.dataset.pay) { const nuevo = !c.pagos?.[m]; return guardar(c.id, (d) => ({pagos: {...(d.pagos || {}), [m]: nuevo}, pagos_fecha: conFecha(d.pagos_fecha, m, nuevo)})); }
-  if (t.dataset.pv) { const nuevo = !c.venta.pagos?.[m]; return guardar(c.id, (d) => d.venta ? {venta: {...d.venta, pagos: {...(d.venta.pagos || {}), [m]: nuevo}, pagos_fecha: conFecha(d.venta.pagos_fecha, m, nuevo)}} : null); }
+  if (t.dataset.pay) { const nuevo = !c.pagos?.[m]; return guardar(c.id, (d) => ({pagos: {...(d.pagos || {}), [m]: nuevo}, pagos_fecha: conFecha(d.pagos_fecha, m, nuevo)}), nuevo ? `${m} ya ha pagado su parte` : `Pago de ${m} desmarcado`); }
+  if (t.dataset.pv) { const nuevo = !c.venta.pagos?.[m]; return guardar(c.id, (d) => d.venta ? {venta: {...d.venta, pagos: {...(d.venta.pagos || {}), [m]: nuevo}, pagos_fecha: conFecha(d.venta.pagos_fecha, m, nuevo)}} : null, nuevo ? `${c.venta.cobrador} ya ha pagado a ${m}` : `Pago a ${m} desmarcado`); }
 };
 // fechas de pago: {persona: "aaaa-mm-dd"}; al desmarcar un pago se quita su fecha
 function conFecha(fechas, m, pagado) { const f = {...(fechas || {})}; if (pagado) f[m] = hoy(); else delete f[m]; return f; }
@@ -1001,10 +1096,43 @@ $("f-cat").onclick = (e) => {
   pintarCompras();
 };
 
-async function guardar(id, cambios) {
+// borra una compra; «Deshacer» la vuelve a poner tal cual estaba, con el mismo id (así la foto y los enlaces siguen valiendo)
+async function borrarCompra(id) {
   if (!db) return aviso("Sin conexión con la base de datos compartida.");
-  try { await db.collection("compras").doc(id).update(cambios); }
-  catch (e) { aviso(textoError(e, "No se pudo guardar. Prueba otra vez.")); }
+  try {
+    const {data: fila, error} = await sb.from("compras").select("datos").eq("id", id).maybeSingle();
+    if (error) throw error;
+    await db.collection("compras").doc(id).delete();
+    if (!fila) return;
+    aviso("Compra borrada", ["Deshacer", async () => {
+      const {error: e2} = await sb.from("compras").insert({id, datos: fila.datos});
+      if (e2) return aviso(textoError(e2, "No se pudo recuperar la compra."));
+      await cargarCompras(); aviso("Compra recuperada");
+    }]);
+  } catch (e) { aviso(textoError(e, "No se pudo borrar.")); }
+}
+// Guarda un cambio y devuelve una función para deshacerlo (o null si no se ha guardado nada).
+// Con «hecho» sale ese aviso con un botón «Deshacer». Deshacer vuelve a poner lo que había antes en esos campos,
+// pero solo si siguen como los dejaste: si otro del grupo los ha cambiado mientras tanto, no se pisa su cambio.
+const canon = (v) => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x)
+  ? Object.fromEntries(Object.keys(x).sort().map((k2) => [k2, x[k2]])) : x);  // la base de datos puede reordenar las claves
+async function guardar(id, cambios, hecho) {
+  if (!db) { aviso("Sin conexión con la base de datos compartida."); return null; }
+  let puesto = null, previo = null;
+  try {
+    await db.collection("compras").doc(id).update((d) => {
+      const mios = typeof cambios === "function" ? cambios(d) : cambios;
+      puesto = mios; previo = mios && Object.fromEntries(Object.keys(mios).map((k) => [k, d[k]]));
+      return mios;
+    });
+  } catch (e) { aviso(textoError(e, "No se pudo guardar. Prueba otra vez.")); return null; }
+  if (!puesto) return null;  // ya estaba así (p. ej. otro lo acaba de hacer): no hay nada que deshacer
+  const deshacer = () => guardar(id, (d) => {
+    if (Object.keys(puesto).every((k) => canon(d[k]) === canon(puesto[k]))) return previo;
+    aviso("No se puede deshacer: alguien lo ha cambiado mientras tanto."); return null;
+  });
+  if (hecho) aviso(hecho, ["Deshacer", async () => { if (await deshacer()) aviso("Deshecho"); }]);
+  return deshacer;
 }
 const esPermiso = (e) => e?.code === "42501" || /permission|row-level|jwt/i.test(e?.message || "");
 function textoError(e, normal) {
@@ -1018,7 +1146,7 @@ function dlgCompra(c, p, cat) {
   limpiarDlg();
   const z = c ? esZ(c) : cat === "zapatillas";
   const x = c || (z ? {prenda: "", marca: "Adidas", talla: "42", url: "", precio: "", gastos: 0, comprador: yo, fecha: hoy()}
-    : {prenda: p?.titulo || "", marca: p?.marca || MARCAS[0][0], talla: p?.talla || "M", url: p?.url || "", precio: p?.total ?? "", gastos: 0, comprador: yo, fecha: hoy()});
+    : {prenda: p?.titulo || "", marca: p?.marca || MARCAS[0][0], talla: p?.talla || "M", tipo: p?.tipo || "", url: p?.url || "", precio: p?.total ?? "", gastos: 0, comprador: yo, fecha: hoy()});
   const marcas = z ? MARCAS_Z : MARCAS, tallas = z ? TALLAS_Z : ["XS",...TALLAS,"XXL"];
   $("fm").innerHTML = `<h3>${c ? "Editar" : "Nueva compra del grupo"}${z ? " · 👟 zapatillas" : ""}</h3>
     <label>${z ? "Modelo" : "Prenda"}<input id="c-prenda" required value="${esc(x.prenda)}" ${z ? `list="l-modelos" placeholder="Samba OG blancas, 550 grises…"` : ""}></label>
@@ -1055,7 +1183,7 @@ function dlgCompra(c, p, cat) {
     calcEst();
   }
   if (c) $("c-del").onclick = () => {
-    const b = $("c-del"); if (b.dataset.sure) { $("dlg").close(); db?.collection("compras").doc(c.id).delete().catch(() => aviso("No se pudo borrar.")); return; }
+    const b = $("c-del"); if (b.dataset.sure) { $("dlg").close(); borrarCompra(c.id); return; }
     b.dataset.sure = 1; b.textContent = "Pulsa otra vez para borrarla";
   };
   $("fm").onsubmit = async (e) => {
@@ -1219,14 +1347,13 @@ function dlgAnuncio(c) {
     pintarFotos();
   };
   $("a-no").onclick = () => $("dlg").close();
-  if (+c.objetivo) $("a-quitar").onclick = () => { $("dlg").close(); guardar(c.id, {objetivo: null}); };
+  if (+c.objetivo) $("a-quitar").onclick = () => { $("dlg").close(); guardar(c.id, {objetivo: null}, "Quitada de la venta"); };
   $("fm").onsubmit = (e) => {
     e.preventDefault();
     const precio = +$("a-precio").value || 0; if (!precio) return;
     $("dlg").close();
     guardar(c.id, {objetivo: precio, url_venta: enlace($("a-url").value.trim()),
-      anuncio: {titulo: $("a-tit").value.trim(), descripcion: $("a-desc").value.trim(), estado: $("a-estado").value, fotos, fecha: hoy()}});
-    aviso(`En venta por ${eur(precio)}`);
+      anuncio: {titulo: $("a-tit").value.trim(), descripcion: $("a-desc").value.trim(), estado: $("a-estado").value, fotos, fecha: hoy()}}, `En venta por ${eur(precio)}`);
   };
 }
 
@@ -1279,7 +1406,7 @@ function dlgVenta(c, pre = {}) {
     const precio = precioFinal(); if (!precio) return;
     const cob = $("v-cob").value; $("dlg").close();
     guardar(c.id, {venta: {precio, gastos: +$("v-gastos").value || 0, precio_subido: subido || null, cobrador: cob, fecha: $("v-fecha").value || hoy(),
-      pagos: Object.fromEntries(M.filter((m) => m !== cob).map((m) => [m, false]))}});
+      pagos: Object.fromEntries(M.filter((m) => m !== cob).map((m) => [m, false]))}}, `Vendida por ${eur(precio)}`);
   };
 }
 
@@ -1475,8 +1602,9 @@ $("deudas").onclick = async (e) => {
       if (cv) cambios.venta = {...c.venta, pagos: vp, pagos_fecha: vf}; }
     return Object.keys(cambios).length ? cambios : null;
   };
-  for (const c of [...compras]) if (saldar(c)) await guardar(c.id, saldar);
-  aviso(`Saldado entre ${p[0]} y ${p[1]}`);
+  const deshacer = [];
+  for (const c of [...compras]) if (saldar(c)) { const u = await guardar(c.id, saldar); if (u) deshacer.push(u); }
+  aviso(`Saldado entre ${p[0]} y ${p[1]}`, deshacer.length ? ["Deshacer", async () => { let n = 0; for (const u of deshacer) if (await u()) n++; if (n) aviso("Deshecho"); }] : null);
 };
 
 function pintar() { if (!pendientes) pintarOfertas(); pintarCompras(); pintarCuentas(); pintarResultados(); preguntarCompra(); }
@@ -1500,18 +1628,32 @@ function pintarSync(extra) {
 }
 setInterval(() => pintarSync(), 30000);
 
+// copia en el móvil de lo último que se cargó, para poder verlo sin cobertura (se borra al salir de la cuenta)
+let sinRed = false;
+const TXT_SIN_RED = "sin conexión: estás viendo lo último guardado en este móvil";
+let esperaRed = false;
+addEventListener("online", () => { if (arrancada) { cargarMeta(); cargarCompras(); cargarProductos(); } else if (esperaRed) { esperaRed = false; arrancar(); } });
 async function cargarProductos() {
   const filas = [];
   for (let desde = 0; ; desde += 1000) {
     const {data, error} = await sb.from("productos").select("*").range(desde, desde + 999);
-    if (error) { cargandoOf = false; pintarSync("no se pudieron cargar las ofertas"); pintarOfertas(); return; }
+    if (error) {
+      cargandoOf = false;
+      // sin cobertura: se enseñan las últimas ofertas que se guardaron en el móvil
+      const copia = !productos.length && store.get("copia-ofertas", null);
+      if (copia) { productos = copia; sinRed = true; pintarSync(TXT_SIN_RED); pintar(); return; }
+      pintarSync("no se pudieron cargar las ofertas"); pintarOfertas(); return;
+    }
     filas.push(...data);
     if (data.length < 1000) break;
   }
+  store.set("copia-ofertas", filas.map((p) => ({...p, precio: +p.precio, total: +p.total})));
+  if (sinRed) { sinRed = false; pintarSync(""); }
   const antes = new Set(productos.map((p) => p.id)), habia = productos.length > 0;
   productos = filas.map((p) => ({...p, precio: +p.precio, total: +p.total}));
   cargandoOf = false;
   const nuevas = habia ? productos.filter((p) => !antes.has(p.id)).length : 0;
+  if (nuevas) for (const p of productos) if (!antes.has(p.id)) recienOf.add(p.id);
   // si llegan ofertas nuevas mientras se está mirando la lista más abajo, no se mueve la lista: se avisa arriba
   if (nuevas && !$("v-ofertas").hidden && scrollY > 400) {
     pendientes += nuevas;
@@ -1524,8 +1666,14 @@ async function cargarProductos() {
 }
 async function cargarCompras() {
   const {data, error} = await sb.from("compras").select("id,datos");
-  if (error) { pintarSync("no se pudieron cargar las compras"); return; }
+  if (error) {
+    const copia = !compras.length && store.get("copia-compras", null);
+    if (copia) { compras = copia; sinRed = true; pintarSync(TXT_SIN_RED); pintar(); return; }
+    pintarSync("no se pudieron cargar las compras"); return;
+  }
   compras = data.map((r) => ({...(r.datos || {}), id: r.id}));
+  store.set("copia-compras", compras);
+  if (sinRed) { sinRed = false; pintarSync(""); }
   pintar();
 }
 async function cargarMeta() {
@@ -1632,10 +1780,17 @@ $("ajustes").onclick = () => {
 async function arrancar() {
   if (arrancada) return; arrancada = true;
   $("login").hidden = true; document.querySelector("header.top").hidden = false; document.querySelector("main").hidden = false;
-  const {data: u} = await sb.auth.getUser();
+  const {data: u, error: eu} = await sb.auth.getUser();
   usuario = u?.user || null;
-  const quien = usuario?.app_metadata?.nombre;
-  if (!quien) { await sb.auth.signOut(); location.reload(); return; }
+  // sin cobertura no se puede comprobar la cuenta con el servidor: se usa la sesión guardada en el móvil (antes se cerraba la sesión)
+  const sinRedCuenta = !usuario && eu && !(eu.status >= 400);
+  if (sinRedCuenta) usuario = (await sb.auth.getSession()).data.session?.user || null;
+  // sin cobertura y con la sesión caducada (no se puede renovar sin red), se usa el último nombre que entró en este móvil
+  const quien = usuario?.app_metadata?.nombre || (sinRedCuenta ? store.get("ultimo-yo", "") : "");
+  // sin cobertura y sin saber quién eres: no se cierra la sesión, se espera a que vuelva la red
+  if (!quien && sinRedCuenta) { arrancada = false; esperaRed = true; pintarSync("sin conexión: no se ha podido comprobar tu cuenta; se reintenta al volver la red"); return; }
+  if (!quien) { await sb.auth.signOut(); borrarCopias(); location.reload(); return; }
+  if (usuario) store.set("ultimo-yo", quien);
   ponerYo(quien);
   pintar(); pintarSync("");
   // en el iPhone, la primera vez se recuerda que se puede poner en la pantalla de inicio (las instrucciones están en Ajustes)
@@ -1662,10 +1817,17 @@ $("f-login").onsubmit = async (e) => {
   if (error) { $("l-err").textContent = "Email o contraseña incorrectos."; $("l-err").hidden = false; return; }
   arrancar();
 };
-$("salir").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+// guarda la web en el móvil para que abra sin cobertura (ver sw.js)
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+// al salir de la cuenta se borra lo guardado en este móvil
+function borrarCopias() { for (const k of ["copia-ofertas", "copia-compras", "ultimo-yo"]) localStorage.removeItem(k); }
+$("salir").onclick = async () => { await sb.auth.signOut(); borrarCopias(); location.reload(); };
 (async () => {
-  const {data} = await sb.auth.getSession();
-  if (data.session) arrancar(); else pedirLogin();
+  const {data, error} = await sb.auth.getSession();
+  if (data.session) arrancar();
+  // sin cobertura la sesión caducada no se puede renovar: si ya se entró antes en este móvil, se abre con lo guardado
+  else if (error && !(error.status >= 400) && store.get("ultimo-yo", "")) arrancar();
+  else pedirLogin();
 })();
 }
 </script>
