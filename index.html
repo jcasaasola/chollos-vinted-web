@@ -227,6 +227,12 @@ dialog:has(.ficha){max-width:min(880px,94vw)}
 @media(min-width:701px){.ficha{grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}.ficha .ph{position:sticky;top:0}}
 .ficha .ph{border-radius:12px;overflow:hidden;height:min(52vh,460px);aspect-ratio:3/4;margin:0 auto;max-width:100%}
 .ficha .price{font-size:30px}
+.gal{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:zoom-in}
+.gal::-webkit-scrollbar{display:none}.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.gal-n{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;pointer-events:none}
+.gal-b{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#111;font-size:22px;line-height:1;display:grid;place-items:center;opacity:.9}
+.gal-b.izq{left:8px}.gal-b.der{right:8px}
+@media(hover:none){.gal-b{display:none}}
 .ficha .acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ficha .acc a{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600}
 .datos{display:grid;gap:6px;background:var(--tint);border-radius:12px;padding:10px 12px;font-size:14px}
@@ -646,13 +652,32 @@ new IntersectionObserver((es) => {
   $("ofertas").insertAdjacentHTML("beforeend", listaOf.slice(mostradas, mostradas + TANDA).map((p) => tarjeta(p, ya)).join(""));
   mostradas += TANDA;
 }, {rootMargin: "900px 0px"}).observe($("f-mas"));
+// todas las fotos del anuncio (el bot las saca de su página al comprobarlo); si aún no las tiene, la principal
+const fotosDe = (p) => (Array.isArray(p.fotos) ? p.fotos : []).filter((u) => /^https:\/\//.test(u)).slice(0, 20);
+function galeria(p) {
+  const l = fotosDe(p);
+  if (l.length < 2) return foto(l[0] || p.foto);
+  return `<div class="gal" id="gal">${l.map((u, i) => `<img src="${esc(u)}" alt="Foto ${i + 1}" loading="${i ? "lazy" : "eager"}" referrerpolicy="no-referrer">`).join("")}</div>
+    <span class="gal-n" id="gal-n">1 / ${l.length}</span>
+    <button type="button" class="gal-b izq" data-d="-1" aria-label="Foto anterior">‹</button><button type="button" class="gal-b der" data-d="1" aria-label="Foto siguiente">›</button>`;
+}
+function moverGaleria(p) {
+  const g = $("gal"); if (!g) return;
+  const n = g.children.length, actual = () => Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
+  g.onscroll = () => { $("gal-n").textContent = `${Math.min(n, actual() + 1)} / ${n}`; };
+  document.querySelectorAll(".gal-b").forEach((b) => { b.onclick = (e) => {
+    e.stopPropagation();
+    g.scrollTo({left: ((actual() + +b.dataset.d + n) % n) * g.clientWidth, behavior: "smooth"});
+  }; });
+  g.onclick = () => { const u = fotosDe(p)[actual()]; if (u) window.open(u, "_blank", "noopener"); };  // tocar: a tamaño completo
+}
 // ficha de una oferta: se abre al tocar la tarjeta
 function fichaOferta(p) {
   limpiarDlg();
   const b = p.beneficio, u = enlace(p.url), quien = quienCompro(p, compradasPor()), r = historialDe(p);
   const hist = !r ? "" : `<div>${r.baja > 0.004 ? `<b class="baja">📉 Ha bajado ${eur(r.baja)} (−${Math.round(r.pct)} %) · ${haceDias(r.cuando)}</b>` : r.baja < -0.004 ? `<b class="sube">📈 Ha subido ${eur(-r.baja)} · ${haceDias(r.cuando)}</b>` : "<b>Precio cambiado</b>"}<br><span class="meta">${r.lista.map((x) => eur(x)).join(" → ")}</span></div>`;
   $("fm").innerHTML = `<div class="ficha" style="--c:${COL[p.marca] || "var(--vg)"}">
-    <div class="ph">${foto(p.foto)}${p.chollo ? `<span class="badge">🔥 Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}</div>
+    <div class="ph">${galeria(p)}${p.chollo ? `<span class="badge">🔥 Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}</div>
     <div class="info"><div><span class="brand">${esc(p.marca)}</span><h3 style="margin:2px 0 0">${esc(p.titulo)}</h3>
       <span class="meta">Talla ${esc(p.talla)} · ${gen(p) === "mujer" ? "Mujer" : gen(p) === "hombre" ? "Hombre" : "Unisex"} · ${esc(p.estado)}</span></div>
     <div class="precio"><span class="price">${eur(p.precio)}</span>${r && r.baja > 0.004 ? `<s>${eur(r.antes)}</s>` : ""}<span class="meta">${eur(p.total)} con la protección de Vinted</span></div>
@@ -668,6 +693,7 @@ function fichaOferta(p) {
   $("dlg").showModal();
   $("dlg").scrollTop = 0; $("o-cerrar").focus({preventScroll: true});
   $("o-cerrar").onclick = () => $("dlg").close();
+  moverGaleria(p);
   if ($("o-vinted")) $("o-vinted").onclick = () => apuntarVisto(p);
   const c = $("o-comprar");
   if (c) c.onclick = () => {
