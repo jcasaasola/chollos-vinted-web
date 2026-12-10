@@ -220,6 +220,11 @@ details.armarios>summary .meta{font-weight:500}
 .l1{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
 .l1 .meta{font-size:13px;white-space:nowrap}
 .precio{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.guardar{margin-left:auto;align-self:center;min-height:32px;min-width:32px;padding:0 6px;border:0;background:none;font-size:20px;line-height:1;color:var(--soft)}
+.guardar[aria-pressed="true"]{color:var(--coral)}
+.ficha .guardar{font-size:15px;border:1px solid var(--line);padding:4px 10px}
+.graf{display:block;width:100%;max-width:360px;height:auto;margin-top:6px;overflow:visible}
+.graf text{font-size:11px;fill:var(--soft)}
 .precio s{color:var(--soft);font-size:14px;font-weight:600}
 .ben{justify-self:start;display:inline-flex;align-items:baseline;gap:5px;font-family:Outfit,sans-serif;font-weight:700;font-size:15px;padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--soft)}
 .ben small{font-family:Inter,sans-serif;font-weight:600;font-size:11px;opacity:.85}
@@ -245,7 +250,7 @@ dialog:has(.ficha){max-width:min(880px,94vw)}
 .gal-b.izq{left:8px}.gal-b.der{right:8px}
 @media(hover:none){.gal-b{display:none}}
 .card .gal{cursor:pointer}
-.card .gal-n{bottom:8px;right:8px;font-size:11px;padding:2px 7px}
+.card .gal-n{bottom:8px;right:auto;left:50%;transform:translateX(-50%);font-size:11px;padding:2px 7px}
 .card .gal-b{width:28px;height:28px;font-size:18px;opacity:0;transition:opacity .15s}
 .card .gal-b.izq{left:6px}.card .gal-b.der{right:6px}
 .card:hover .gal-b{opacity:.9}
@@ -373,6 +378,7 @@ dialog[open]::backdrop{animation:fundido .24s ease-out}
           <label>Precio máximo<input type="number" id="f-pmax" min="0" step="1" inputmode="decimal" placeholder="€"></label>
           <label>Ganar al menos<input type="number" id="f-bmin" step="1" inputmode="decimal" placeholder="€"></label></div></div>
         <div class="fp-sec"><h4>Mostrar</h4><div class="chips">
+          <button class="chip" id="f-guardadas" aria-pressed="false">❤️ Mis guardadas</button>
           <button class="chip" id="f-chollo" aria-pressed="false">🔥 Solo chollos</button>
           <button class="chip" id="f-rebaja" aria-pressed="false">📉 Solo rebajadas</button>
           <button class="chip" id="f-sinres" aria-pressed="false">Ocultar reservadas</button></div></div>
@@ -537,7 +543,7 @@ const PATRONES = [  // los mismos que usa el bot para saber qué tipo de prenda 
 const adivinaTipo = (t) => { const n = (t || "").toLowerCase(); return (PATRONES.find(([, r]) => r.test(n)) || [""])[0]; };
 const ENVIO = 4; // como en el bot: beneficio = reventa − lo pagado − 4 € de envío
 const reventaMercado = (marca, tipo) => { const r = mercado?.[marca]?.[tipo]; return r ? [r[0], r[1]] : null; };
-const F = {marcas: [], tallas: [], tipo: "", orden: "ben", chollo: false, q: "", pmax: "", bmin: "", sinres: false, rebaja: false,
+const F = {marcas: [], tallas: [], tipo: "", orden: "ben", chollo: false, q: "", pmax: "", bmin: "", sinres: false, rebaja: false, guardadas: false,
   ...store.get("filtros", {})};
 delete F.sincomp;  // filtro antiguo «ocultar las ya compradas»: ya no existe (el bot quita de la web las vendidas)
 const NOMBRE_TIPO = Object.fromEntries(TIPOS_R);
@@ -607,7 +613,7 @@ function pintarPanel() {
   chips($("f-genero"), ["Hombre", "Mujer", "Unisex"], F.genero, false);
   $("f-tipo").value = F.tipo; $("f-orden").value = F.orden; $("f-q").value = F.q;
   $("f-pmax").value = F.pmax; $("f-bmin").value = F.bmin;
-  for (const k of ["chollo", "rebaja", "sinres"]) $("f-" + k).setAttribute("aria-pressed", F[k]);
+  for (const k of ["guardadas", "chollo", "rebaja", "sinres"]) $("f-" + k).setAttribute("aria-pressed", F[k]);
 }
 pintarPanel();
 $("f-tipo").onchange = (e) => { F.tipo = e.target.value; guardarF(); };
@@ -615,14 +621,14 @@ $("f-orden").onchange = (e) => { F.orden = e.target.value; guardarF(); };
 $("f-q").oninput = (e) => { F.q = e.target.value; guardarF(); };
 $("f-pmax").oninput = (e) => { F.pmax = e.target.value; guardarF(); };
 $("f-bmin").oninput = (e) => { F.bmin = e.target.value; guardarF(); };
-for (const k of ["chollo", "rebaja", "sinres"]) $("f-" + k).onclick = (e) => { F[k] = !F[k]; e.currentTarget.setAttribute("aria-pressed", F[k]); guardarF(); };
+for (const k of ["guardadas", "chollo", "rebaja", "sinres"]) $("f-" + k).onclick = (e) => { F[k] = !F[k]; e.currentTarget.setAttribute("aria-pressed", F[k]); guardarF(); };
 // en el móvil, los filtros salen en un panel desde abajo
 const abrirFiltros = (si) => { $("f-panel").classList.toggle("abierto", si); $("f-fondo").hidden = !si; document.body.style.overflow = si ? "hidden" : ""; };
 $("f-abrir").onclick = () => abrirFiltros(true);
 $("f-cerrar").onclick = $("f-fondo").onclick = $("f-ver").onclick = () => abrirFiltros(false);
 $("f-borrar").onclick = () => {
   F.marcas.length = 0; F.tallas.length = 0; F.genero.length = 0;
-  Object.assign(F, {tipo: "", pmax: "", bmin: "", chollo: false, rebaja: false, sinres: false});
+  Object.assign(F, {tipo: "", pmax: "", bmin: "", chollo: false, rebaja: false, sinres: false, guardadas: false});
   pintarPanel(); guardarF();
 };
 // etiquetas de los filtros puestos: se quitan con un toque
@@ -631,6 +637,7 @@ function filtrosActivos() {
   if (F.tipo) l.push(["tipo", "", $("f-tipo").selectedOptions[0]?.textContent || F.tipo]);
   if (F.pmax !== "") l.push(["pmax", "", `Hasta ${F.pmax} €`]);
   if (F.bmin !== "") l.push(["bmin", "", `Ganar ≥ ${F.bmin} €`]);
+  if (F.guardadas) l.push(["guardadas", "", "❤️ Guardadas"]);
   if (F.chollo) l.push(["chollo", "", "🔥 Chollos"]);
   if (F.rebaja) l.push(["rebaja", "", "📉 Rebajadas"]);
   if (F.sinres) l.push(["sinres", "", "Sin reservadas"]);
@@ -668,6 +675,63 @@ const likesDe = (p) => p.likes != null && Number.isFinite(+p.likes) ? Math.max(0
 const tendenciaDe = (p) => likesDe(p) < 0 ? -1 : likesDe(p) / (Math.max(0, Date.now() - (+p.visto || 0)) / 86400000 + 1);
 // historial de precios que sube el bot: [[milisegundos, precio], ...] (solo si el precio ha cambiado alguna vez).
 // «antes» es el precio con el que la vio por primera vez; «cuando», el último cambio.
+/* ---------- ofertas guardadas (♡): en este móvil, cada uno las suyas ---------- */
+let guardadas = store.get("guardadas", {});
+if (!guardadas || typeof guardadas !== "object" || Array.isArray(guardadas)) guardadas = {};
+const estaGuardada = (p) => Object.hasOwn(guardadas, p.id);
+const botonGuardar = (p, texto) => { const si = estaGuardada(p);
+  return `<button type="button" class="guardar" aria-pressed="${si}" aria-label="${si ? "Quitar de guardadas" : "Guardar"}">${si ? "❤️" : "♡"}${texto ? (si ? " Guardada" : " Guardar") : ""}</button>`; };
+function marcarGuardada(p, boton) {
+  if (estaGuardada(p)) delete guardadas[p.id];
+  else guardadas[p.id] = {precio: p.precio, reservado: !!p.reservado, titulo: String(p.titulo || ""), t: Date.now()};
+  store.set("guardadas", guardadas);
+  // el botón de la ficha y el de su tarjeta, a la vez
+  const tarjeta = $("ofertas").querySelector(`[data-p="${CSS.escape(p.id)}"] .guardar`);
+  for (const b of [boton, tarjeta]) if (b) b.outerHTML = botonGuardar(p, b.closest(".ficha"));
+  if ($("dlg").open) $("fm").querySelector(".guardar").onclick = (e) => marcarGuardada(p, e.currentTarget);
+  aviso(estaGuardada(p) ? "❤️ Guardada: te avisaré aquí si baja de precio o la reservan" : "Quitada de guardadas");
+  if (F.guardadas && !$("dlg").open) pintarOfertas();
+}
+// al cargar las ofertas: ¿alguna guardada ha bajado, se ha reservado o ya no está? Se avisa una vez.
+function revisarGuardadas() {
+  if (!productos.length) return;
+  const por = new Map(productos.map((p) => [p.id, p])), bajan = [], reservadas = [], fuera = [];
+  for (const [id, g] of Object.entries(guardadas)) {
+    const p = por.get(id);
+    if (!p) { fuera.push(g); delete guardadas[id]; continue; }
+    if (p.precio < +g.precio - 0.004) bajan.push(p);
+    if (p.reservado && !g.reservado) reservadas.push(p);
+    g.precio = p.precio; g.reservado = !!p.reservado;
+  }
+  if (!bajan.length && !reservadas.length && !fuera.length) return;
+  store.set("guardadas", guardadas);
+  const uno = (l, a, n) => l.length === 1 ? `«${String(l[0].titulo).slice(0, 30)}» ${a}` : `${l.length} guardadas ${n}`;
+  const t = [bajan.length ? uno(bajan, `ha bajado a ${eur(bajan[0].precio)}`, "han bajado de precio") : "",
+    reservadas.length ? uno(reservadas, "está reservada", "están reservadas") : "",
+    fuera.length ? uno(fuera, "ya no está (vendida o retirada)", "ya no están (vendidas o retiradas)") : ""].filter(Boolean).join(" · ");
+  aviso("❤️ " + t, bajan.length || reservadas.length ? ["Ver", () => { F.guardadas = true; pintarPanel(); guardarF(); location.hash = "#ofertas"; }] : null);
+}
+// gráfico del precio en la ficha: en escalones (el precio se queda igual hasta que cambia), del primer precio visto a hoy
+function graficoPrecio(p) {
+  const h = (Array.isArray(p.historial) ? p.historial : []).filter((x) => Array.isArray(x) && Number.isFinite(+x[0]) && Number.isFinite(+x[1]))
+    .map((x) => [+x[0], +x[1]]).sort((a, b) => a[0] - b[0]);
+  if (h.length < 2) return "";
+  const t1 = Math.max(Date.now(), h[h.length - 1][0]);
+  if (Math.abs(h[h.length - 1][1] - p.precio) > 0.004) h.push([t1, +p.precio]);  // como en historialDe: el de ahora puede ser más nuevo
+  const W = 320, H = 120, L = 48, Rm = 14, T = 12, B = 22, t0 = h[0][0], ps = h.map((x) => x[1]);
+  let lo = Math.min(...ps), hi = Math.max(...ps); if (hi - lo < 0.01) { lo -= 1; hi += 1; }
+  const X = (t) => (L + (t1 > t0 ? (t - t0) / (t1 - t0) : 1) * (W - L - Rm)).toFixed(1), Y = (v) => (T + (hi - v) / (hi - lo) * (H - T - B)).toFixed(1);
+  const fecha = (t) => new Date(t).toLocaleDateString("es-ES", {day: "numeric", month: "short"});
+  let d = `M${X(h[0][0])},${Y(h[0][1])}`;
+  for (const [t, v] of h.slice(1)) d += `H${X(t)}V${Y(v)}`;
+  d += `H${X(t1)}`;
+  const linea = (v) => `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 3"/><text x="${L - 6}" y="${Y(v)}" dy="4" text-anchor="end">${esc(eur(v))}</text>`;
+  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc("Precio: " + h.map(([t, v]) => `${fecha(t)} ${eur(v)}`).join(", "))}">
+    ${linea(Math.max(...ps))}${Math.min(...ps) < Math.max(...ps) ? linea(Math.min(...ps)) : ""}
+    <path d="${d}" fill="none" stroke="var(--c)" stroke-width="2" stroke-linejoin="round"/>
+    ${h.map(([t, v]) => `<g><circle cx="${X(t)}" cy="${Y(v)}" r="4" fill="var(--card)" stroke="var(--c)" stroke-width="2"/><circle cx="${X(t)}" cy="${Y(v)}" r="12" fill="transparent"><title>${esc(`${fecha(t)}: ${eur(v)}`)}</title></circle></g>`).join("")}
+    <text x="${L}" y="${H - 4}">${esc(fecha(t0))}</text><text x="${W - Rm}" y="${H - 4}" text-anchor="end">hoy</text></svg>`;
+}
 function historialDe(p) {
   const h = Array.isArray(p.historial) ? p.historial.filter((x) => Array.isArray(x) && Number.isFinite(+x[0]) && Number.isFinite(+x[1])) : [];
   if (h.length < 2) return null;
@@ -686,7 +750,7 @@ function tarjeta(p, ya) {
       <div class="ph">${fotosTarjeta(p)}${p.chollo ? `<span class="badge">🔥 Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}${baja ? `<span class="badge b">📉 −${Math.round(r.pct)} %</span>` : ""}${quien ? `<span class="badge c">✓ ${esc(quien)}</span>` : ""}</div>
       <div class="body"><div class="l1"><span class="brand">${esc(p.marca)}</span><span class="meta">${esc(p.talla)}${likesDe(p) >= 0 ? ` · ♥ ${likesDe(p)}` : ""}</span></div>
       <span class="t">${esc(p.titulo)}</span>
-      <div class="precio"><span class="price">${eur(p.precio)}</span>${baja ? `<s>${eur(r.antes)}</s>` : ""}</div>
+      <div class="precio"><span class="price">${eur(p.precio)}</span>${baja ? `<s>${eur(r.antes)}</s>` : ""}${botonGuardar(p)}</div>
       ${b ? `<span class="ben ${b[1] > 0 ? "pos" : "neg"}"><small>ganáis</small>${sg(b[0]).replace(",00", "")} a ${sg(b[1]).replace(",00", "")}</span>` : `<span class="ben"><small>sin datos de reventa</small></span>`}</div></article>`;
 }
 const esqueletos = (n) => Array.from({length: n}, () => `<article class="card esq" aria-hidden="true"><div class="ph"></div><div class="body"><div class="lin" style="width:40%"></div><div class="lin"></div><div class="lin" style="width:55%;height:20px"></div></div></article>`).join("");
@@ -700,7 +764,7 @@ function pintarOfertas(reset) {
   let l = productos.filter((p) => (!F.marcas.length || F.marcas.includes(p.marca)) && (!F.tallas.length || F.tallas.includes(p.talla))
     && (!F.tipo || p.tipo === F.tipo) && pasaGenero(p) && (!F.chollo || p.chollo) && (!q || String(p.titulo).toLowerCase().includes(q))
     && p.precio <= pmax && (bmin === -Infinity || (p.beneficio && p.beneficio[0] >= bmin))
-    && !(F.sinres && p.reservado) && !(F.rebaja && !rebajaDe(p)));
+    && !(F.sinres && p.reservado) && !(F.rebaja && !rebajaDe(p)) && !(F.guardadas && !estaGuardada(p)));
   const ben = (p) => p.beneficio ? p.beneficio[1] : -999;
   const nuevo = (a, b) => (b.visto || 0) - (a.visto || 0);
   const orden = {
@@ -768,12 +832,12 @@ function moverGaleria(p) {
 function fichaOferta(p) {
   limpiarDlg();
   const b = p.beneficio, u = enlace(p.url), quien = quienCompro(p, compradasPor()), r = historialDe(p);
-  const hist = !r ? "" : `<div>${r.baja > 0.004 ? `<b class="baja">📉 Ha bajado ${eur(r.baja)} (−${Math.round(r.pct)} %) · ${haceDias(r.cuando)}</b>` : r.baja < -0.004 ? `<b class="sube">📈 Ha subido ${eur(-r.baja)} · ${haceDias(r.cuando)}</b>` : "<b>Precio cambiado</b>"}<br><span class="meta">${r.lista.map((x) => eur(x)).join(" → ")}</span></div>`;
+  const hist = !r ? "" : `<div>${r.baja > 0.004 ? `<b class="baja">📉 Ha bajado ${eur(r.baja)} (−${Math.round(r.pct)} %) · ${haceDias(r.cuando)}</b>` : r.baja < -0.004 ? `<b class="sube">📈 Ha subido ${eur(-r.baja)} · ${haceDias(r.cuando)}</b>` : "<b>Precio cambiado</b>"}${graficoPrecio(p)}</div>`;
   $("fm").innerHTML = `<div class="ficha" style="--c:${COL[p.marca] || "var(--vg)"}">
     <div class="ph">${galeria(p)}${p.chollo ? `<span class="badge">🔥 Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}</div>
     <div class="info"><div><span class="brand">${esc(p.marca)}</span><h3 style="margin:2px 0 0">${esc(p.titulo)}</h3>
       <span class="meta">Talla ${esc(p.talla)} · ${gen(p) === "mujer" ? "Mujer" : gen(p) === "hombre" ? "Hombre" : "Unisex"} · ${esc(p.estado)}</span></div>
-    <div class="precio"><span class="price">${eur(p.precio)}</span>${r && r.baja > 0.004 ? `<s>${eur(r.antes)}</s>` : ""}<span class="meta">${eur(p.total)} con la protección de Vinted</span></div>
+    <div class="precio"><span class="price">${eur(p.precio)}</span>${r && r.baja > 0.004 ? `<s>${eur(r.antes)}</s>` : ""}<span class="meta">${eur(p.total)} con la protección de Vinted</span>${botonGuardar(p, true)}</div>
     ${b ? `<span class="ben grande ${b[1] > 0 ? "pos" : "neg"}"><small>ganáis</small>${sg(b[0])} a ${sg(b[1])}</span>` : `<span class="ben"><small>Sin datos de reventa para esta prenda</small></span>`}
     <div class="datos">
       ${p.reventa ? `<div>Se suele revender por <b>${eur(p.reventa[0])} – ${eur(p.reventa[1])}</b></div>` : ""}
@@ -787,6 +851,7 @@ function fichaOferta(p) {
   $("dlg").scrollTop = 0; $("o-cerrar").focus({preventScroll: true});
   $("o-cerrar").onclick = () => $("dlg").close();
   moverGaleria(p);
+  $("fm").querySelector(".guardar").onclick = (e) => marcarGuardada(p, e.currentTarget);
   if ($("o-vinted")) $("o-vinted").onclick = () => apuntarVisto(p);
   // compartir (por WhatsApp, etc.) con el menú del móvil; donde no lo hay, se copia el enlace
   if ($("o-compartir")) $("o-compartir").onclick = async () => {
@@ -832,6 +897,8 @@ function preguntarCompra() {
   $("pq-no").onclick = () => { store.set("vistas-no", [...store.get("vistas-no", []).slice(-50), p.id]); preguntarCompra(); };
 }
 const abrirOferta = (e) => {
+  const g = e.target.closest(".guardar");
+  if (g) { const p = productos.find((x) => x.id === g.closest("[data-p]")?.dataset.p); if (p) marcarGuardada(p, g); return; }
   // las flechas de las fotos de una tarjeta pasan de foto, no abren la oferta
   const b = e.target.closest(".gal-b");
   if (b) {
@@ -1718,6 +1785,7 @@ async function cargarProductos() {
   const antes = new Set(productos.map((p) => p.id)), habia = productos.length > 0;
   productos = filas.map((p) => ({...p, precio: +p.precio, total: +p.total}));
   cargandoOf = false;
+  revisarGuardadas();
   const nuevas = habia ? productos.filter((p) => !antes.has(p.id)).length : 0;
   if (nuevas) for (const p of productos) if (!antes.has(p.id)) recienOf.add(p.id);
   // si llegan ofertas nuevas mientras se está mirando la lista más abajo, no se mueve la lista: se avisa arriba
