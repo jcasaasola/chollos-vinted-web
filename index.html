@@ -242,6 +242,11 @@ dialog:has(.ficha){max-width:min(880px,94vw)}
 .gal-b{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#111;font-size:22px;line-height:1;display:grid;place-items:center;opacity:.9}
 .gal-b.izq{left:8px}.gal-b.der{right:8px}
 @media(hover:none){.gal-b{display:none}}
+.card .gal{cursor:pointer}
+.card .gal-n{bottom:8px;right:8px;font-size:11px;padding:2px 7px}
+.card .gal-b{width:28px;height:28px;font-size:18px;opacity:0;transition:opacity .15s}
+.card .gal-b.izq{left:6px}.card .gal-b.der{right:6px}
+.card:hover .gal-b{opacity:.9}
 .ficha .acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ficha .acc a{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600}
 .datos{display:grid;gap:6px;background:var(--tint);border-radius:12px;padding:10px 12px;font-size:14px}
@@ -674,7 +679,7 @@ let listaOf = [], mostradas = TANDA, cargandoOf = true, pendientes = 0;
 function tarjeta(p, ya) {
   const b = p.beneficio, quien = quienCompro(p, ya), r = historialDe(p), baja = r && r.baja > 0.004;
   return `<article class="card${quien ? " comprada" : ""}${recienOf.has(p.id) ? " recien" : ""}" style="--c:${COL[p.marca] || "var(--vg)"}" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.titulo)}, ${eur(p.precio)}">
-      <div class="ph">${foto(p.foto)}${p.chollo ? `<span class="badge">🔥 Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}${baja ? `<span class="badge b">📉 −${Math.round(r.pct)} %</span>` : ""}${quien ? `<span class="badge c">✓ ${esc(quien)}</span>` : ""}</div>
+      <div class="ph">${fotosTarjeta(p)}${p.chollo ? `<span class="badge">🔥 Chollo</span>` : ""}${p.reservado ? `<span class="badge r">Reservado</span>` : ""}${baja ? `<span class="badge b">📉 −${Math.round(r.pct)} %</span>` : ""}${quien ? `<span class="badge c">✓ ${esc(quien)}</span>` : ""}</div>
       <div class="body"><div class="l1"><span class="brand">${esc(p.marca)}</span><span class="meta">${esc(p.talla)}${likesDe(p) >= 0 ? ` · ♥ ${likesDe(p)}` : ""}</span></div>
       <span class="t">${esc(p.titulo)}</span>
       <div class="precio"><span class="price">${eur(p.precio)}</span>${baja ? `<s>${eur(r.antes)}</s>` : ""}</div>
@@ -731,11 +736,25 @@ function galeria(p) {
     <span class="gal-n" id="gal-n">1 / ${l.length}</span>
     <button type="button" class="gal-b izq" data-d="-1" aria-label="Foto anterior">‹</button><button type="button" class="gal-b der" data-d="1" aria-label="Foto siguiente">›</button>`;
 }
+// en las tarjetas de ofertas: las fotos se pasan deslizando (o con las flechas en el ordenador) sin abrir la oferta
+function fotosTarjeta(p) {
+  const l = fotosDe(p).slice(0, 10);
+  if (l.length < 2) return foto(l[0] || p.foto);
+  return `<div class="gal">${l.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join("")}</div>
+    <span class="gal-n">1/${l.length}</span>
+    <button type="button" class="gal-b izq" data-d="-1" tabindex="-1" aria-label="Foto anterior">‹</button><button type="button" class="gal-b der" data-d="1" tabindex="-1" aria-label="Foto siguiente">›</button>`;
+}
+const fotoActual = (g) => Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
+// el contador «2/5» de cada tarjeta, al deslizar (el scroll no sube, así que se escucha en la fase de captura)
+$("ofertas").addEventListener("scroll", (e) => {
+  const g = e.target; if (!g.classList?.contains("gal")) return;
+  const c = g.parentNode.querySelector(".gal-n"); if (c) c.textContent = `${Math.min(g.children.length, fotoActual(g) + 1)}/${g.children.length}`;
+}, true);
 function moverGaleria(p) {
   const g = $("gal"); if (!g) return;
   const n = g.children.length, actual = () => Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
   g.onscroll = () => { $("gal-n").textContent = `${Math.min(n, actual() + 1)} / ${n}`; };
-  document.querySelectorAll(".gal-b").forEach((b) => { b.onclick = (e) => {
+  $("fm").querySelectorAll(".gal-b").forEach((b) => { b.onclick = (e) => {  // solo las flechas de la ficha (no las de las tarjetas)
     e.stopPropagation();
     g.scrollTo({left: ((actual() + +b.dataset.d + n) % n) * g.clientWidth, behavior: "smooth"});
   }; });
@@ -809,6 +828,13 @@ function preguntarCompra() {
   $("pq-no").onclick = () => { store.set("vistas-no", [...store.get("vistas-no", []).slice(-50), p.id]); preguntarCompra(); };
 }
 const abrirOferta = (e) => {
+  // las flechas de las fotos de una tarjeta pasan de foto, no abren la oferta
+  const b = e.target.closest(".gal-b");
+  if (b) {
+    const g = b.parentNode.querySelector(".gal"), n = g.children.length;
+    g.scrollTo({left: ((fotoActual(g) + +b.dataset.d + n) % n) * g.clientWidth, behavior: "smooth"});
+    return;
+  }
   const a = e.target.closest("[data-p]"); if (!a) return;
   const p = productos.find((x) => x.id === a.dataset.p); if (p) fichaOferta(p);
 };
