@@ -116,7 +116,7 @@ dialog form{display:grid;gap:10px;padding:18px}
 dialog h3{margin:0 0 4px;font-size:22px}
 label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;align-items:center;gap:14px;box-shadow:0 6px 20px #0003;animation:aviso-entra .22s ease-out}
+.msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:25;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;align-items:center;gap:14px;box-shadow:0 6px 20px #0003;animation:aviso-entra .22s ease-out}
 .msg-b{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;padding:6px 2px;margin:-6px 0;cursor:pointer;white-space:nowrap}
 @keyframes aviso-entra{from{opacity:0;transform:translate(-50%,10px)}}
 .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--tint);color:var(--soft)}
@@ -204,6 +204,8 @@ details.armarios>summary .meta{font-weight:500}
 .fp-cab{display:flex;align-items:center;gap:8px}.fp-cab b{flex:1;font-family:Outfit,sans-serif;font-size:20px}
 .fp-cab button{min-height:34px;padding:4px 8px;font-size:14px;border:0}
 .fp-cab .cerrar,.fp-ver{display:none}
+.alerta{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.alerta span{flex:1}.alerta button{min-height:32px;padding:2px 10px}
 .fp-sec h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
 .fp-sec select{width:100%}
 .contenido>.meta{margin-bottom:10px}
@@ -374,6 +376,8 @@ dialog[open]::backdrop{animation:fundido .24s ease-out}
           <button class="chip" id="f-chollo" aria-pressed="false">🔥 Solo chollos</button>
           <button class="chip" id="f-rebaja" aria-pressed="false">📉 Solo rebajadas</button>
           <button class="chip" id="f-sinres" aria-pressed="false">Ocultar reservadas</button></div></div>
+        <div class="fp-sec"><button type="button" id="f-alerta" style="width:100%">🔔 Avísame de esto</button>
+          <p class="meta" style="margin:6px 0 0">Te llega una notificación a ti solo cuando salga una oferta con estos filtros. Tus alertas, en ⚙️ Ajustes.</p></div>
         <button type="button" class="pri fp-ver" id="f-ver">Ver ofertas</button>
       </aside>
       <div class="contenido">
@@ -520,7 +524,7 @@ const assets = {
     return {id: sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl};
   },
 };
-let productos = [], compras = [], syncInfo = null, mercado = {}, avisos = null, calendario = null, estadoArm = {}, perfiles = {}, misAvisos = "", armario = [];
+let productos = [], compras = [], syncInfo = null, mercado = {}, avisos = null, calendario = null, estadoArm = {}, perfiles = {}, misAvisos = "", misAlertas = [], armario = [];
 const TIPOS_R = [["sudadera","Sudadera / jersey"],["chaqueta","Chaqueta / abrigo"],["pantalon","Pantalón"],["manga_larga","Camiseta manga larga"],["camiseta","Camiseta"],["accesorio","Accesorio"]];
 const PATRONES = [  // los mismos que usa el bot para saber qué tipo de prenda es
   ["accesorio", /\bgorra|\bcap\b|beanie|\bgorro|bucket hat|bolso|\bbag\b|tote|mochila|backpack|ri[nñ]onera|calcetines|\bsocks\b|cintur[oó]n|\bbelt\b|bufanda|guantes|llavero/],
@@ -1294,6 +1298,42 @@ function dlgPedido() {
   };
 }
 
+/* ---------- alertas personales: «avísame cuando salga…» ---------- */
+// Se guardan en tu fila de «perfiles» (solo tú puedes cambiarlas) y el bot te avisa a tu canal personal de ntfy
+// cuando sale una oferta nueva que encaja, o una que ha bajado de precio hasta encajar. Los chollos 🔥 ya os llegan a todos.
+const MAX_ALERTAS = 10;
+function alertaDeFiltros() {
+  return {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), marcas: [...F.marcas], tallas: [...F.tallas],
+    genero: [...F.genero], tipo: F.tipo, q: F.q.trim(), pmax: F.pmax === "" ? null : +F.pmax, bmin: F.bmin === "" ? null : +F.bmin, chollo: !!F.chollo};
+}
+const lista = (x) => Array.isArray(x) ? x.map(String) : [];
+const alertaVacia = (a) => !lista(a.marcas).length && !lista(a.tallas).length && !lista(a.genero).length && !a.tipo && !a.q
+  && a.pmax == null && a.bmin == null && !a.chollo;
+function textoAlerta(a) {
+  const tipo = a.tipo ? ([...$("f-tipo").options].find((o) => o.value === a.tipo)?.textContent || String(a.tipo)) : "";
+  return [lista(a.marcas).join(", "), tipo, lista(a.tallas).length ? "talla " + lista(a.tallas).join(", ") : "", lista(a.genero).join(", "),
+    a.q ? `«${a.q}»` : "", a.pmax != null ? `hasta ${a.pmax} €` : "", a.bmin != null ? `ganando ${a.bmin} € o más` : "",
+    a.chollo ? "solo chollos 🔥" : ""].filter(Boolean).join(" · ");
+}
+async function guardarAlertas(l) {
+  const {error} = await sb.from("perfiles").upsert({nombre: yo, alertas: l, actualizado: new Date().toISOString()});
+  if (error) { aviso(/alertas/.test(error.message) ? "Aún no está preparado en la base de datos (falta web/sql/9_alertas.sql)." : "No se pudo guardar: " + error.message); return false; }
+  misAlertas = l; return true;
+}
+$("f-alerta").onclick = async () => {
+  const a = alertaDeFiltros();
+  if (alertaVacia(a)) return aviso("Elige antes algún filtro (marca, talla, precio…): si no, te avisaría de todo.");
+  if (!misAvisos) return aviso("Primero activa tus avisos personales.", ["Ir a Ajustes", () => { abrirFiltros(false); $("ajustes").click(); }]);
+  if (misAlertas.some((x) => textoAlerta(x) === textoAlerta(a))) return aviso("Ya tienes esa alerta.");
+  if (misAlertas.length >= MAX_ALERTAS) return aviso(`Como mucho ${MAX_ALERTAS} alertas: borra alguna en ⚙️ Ajustes.`);
+  if (await guardarAlertas([...misAlertas, a])) aviso(`🔔 Te avisaré de: ${textoAlerta(a)}`);
+};
+function listaAlertas() {
+  if (!misAlertas.length) return `<p class="meta" style="margin:0">Ninguna. En Ofertas → Filtros, elige lo que buscas y pulsa «🔔 Avísame de esto».</p>`;
+  return (misAvisos ? "" : `<p class="meta" style="margin:0">⚠️ No te llegarán hasta que actives tus avisos personales.</p>`)
+    + misAlertas.map((a) => `<div class="alerta"><span>🔔 ${esc(textoAlerta(a))}</span><button type="button" class="ghost" data-qa="${esc(a.id)}" aria-label="Borrar esta alerta">✕</button></div>`).join("");
+}
+
 /* ---------- avisos en el móvil (ntfy) ---------- */
 $("b-avisos").onclick = () => {
   if (!avisos?.tema) return;
@@ -1719,6 +1759,8 @@ async function cargarArmarios() {
   if (p.error || a.error) return;  // aún no se ha ejecutado web/sql/6_armarios.sql
   perfiles = Object.fromEntries(p.data.filter((r) => r.vinted).map((r) => [r.nombre, r.vinted]));
   misAvisos = p.data.find((r) => r.nombre === yo)?.avisos || "";
+  const al = p.data.find((r) => r.nombre === yo)?.alertas;
+  misAlertas = Array.isArray(al) ? al.filter((a) => a && typeof a === "object") : [];
   armario = a.data.map((r) => ({...r, precio: +r.precio, likes: +r.likes || 0, desde: +r.desde || 0, vendido: +r.vendido || 0}));
   pintarCompras();
 }
@@ -1755,6 +1797,8 @@ $("ajustes").onclick = () => {
     <p class="meta" style="margin:-6px 0 0" id="a-pmsg">${misAvisos
       ? `Activados. En la app <b>ntfy</b>, suscríbete también a este tema (es solo tuyo): <code style="user-select:all">${esc(misAvisos)}</code>. Los domingos te llega lo que debes y lo que te deben.`
       : "Los domingos te llega al móvil lo que debes y lo que te deben. Necesita la app gratuita <b>ntfy</b>."}</p>
+    <label>Tus alertas</label>
+    <div id="a-alertas" style="display:grid;gap:6px;margin-top:-6px">${listaAlertas()}</div>
     <div class="row" style="gap:8px"><button type="button" id="a-pact">${misAvisos ? "Desactivar mis avisos" : "📲 Activar mis avisos"}</button>${misAvisos ? `<button type="button" id="a-pcop">Copiar tema</button>` : ""}</div>
     <div class="row" style="gap:8px">${avisos?.tema ? `<button type="button" id="a-avisos">📲 Avisos en el móvil</button>` : ""}<button type="button" id="a-salir">Cerrar sesión</button></div>
     <label>Aspecto<select id="a-tema"><option value="">Automático (como el móvil)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
@@ -1786,6 +1830,10 @@ $("ajustes").onclick = () => {
     if (error) { $("a-pmsg").textContent = /avisos/.test(error.message) ? "Aún no está preparado en la base de datos (falta web/sql/7_avisos_personales.sql)." : "No se pudo guardar: " + error.message; return; }
     misAvisos = tema || ""; $("dlg").close(); $("ajustes").click();
     if (tema) aviso("Avisos activados: suscríbete al tema en la app ntfy");
+  };
+  $("a-alertas").onclick = async (e) => {
+    const b = e.target.closest("[data-qa]"); if (!b) return;
+    if (await guardarAlertas(misAlertas.filter((a) => a.id !== b.dataset.qa))) { $("a-alertas").innerHTML = listaAlertas(); aviso("Alerta borrada"); }
   };
   if ($("a-ccop")) $("a-ccop").onclick = () => navigator.clipboard?.writeText(calendario.url).then(() => aviso("Enlace copiado"), () => {});
   if ($("a-pcop")) $("a-pcop").onclick = () => navigator.clipboard?.writeText(misAvisos).then(() => aviso("Tema copiado"), () => {});
