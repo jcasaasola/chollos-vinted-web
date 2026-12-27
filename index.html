@@ -969,7 +969,14 @@ function sinEnlazar() {
 function candidatos(c) {
   const m = norm(c.marca), t = norm(c.talla);
   return sinEnlazar().filter((x) => x.estado !== "vendido" && m && (norm(x.marca).includes(m) || m.includes(norm(x.marca)) || norm(x.titulo).includes(m))
-    && (!t || !x.talla || norm(x.talla) === t)).slice(0, 3);
+    && (!t || !x.talla || mismaTalla(x.talla, c.talla))).slice(0, 3);
+}
+// «43» y «43,5» o «43 1/3» se dan por la misma talla de zapatilla (al apuntar la compra se suele poner sin el medio)
+const numTalla = (t) => { const m = norm(t).match(/^(?:eu\s*)?(\d{2})(?:[.,]\d+|\s*\d\/\d)?$/); return m ? +m[1] : null; };
+function mismaTalla(a, b) {
+  if (norm(a) === norm(b)) return true;
+  const x = numTalla(a), y = numTalla(b);
+  return x !== null && x === y;
 }
 const haceMin = (ms) => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
 const diasMs = (ms) => ms ? Math.floor((Date.now() - ms) / 86400000) : 0;
