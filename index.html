@@ -108,6 +108,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .who b{font-family:Outfit,sans-serif;font-size:26px;display:block;white-space:nowrap}
 .debt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .debt .arrow{font-family:Outfit,sans-serif;font-size:20px;font-weight:600;flex:1 1 240px}
+.par{display:grid;gap:10px}.par>details>summary,details.par>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.par summary::-webkit-details-marker{display:none}
+.par .arrow{flex:1 1 auto}.par summary .num{font-family:Outfit,sans-serif;font-size:20px}
+.par>button{justify-self:start}
+.partidas{display:grid}
+.par summary+.partidas{margin-top:8px}
+.partida{display:flex;flex-direction:row;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px;font-weight:400;color:var(--ink)}
+.partidas:first-child .partida:first-child{border-top:0}
+label.partida{cursor:pointer}
+.partida input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--vg)}
+.partida .que{flex:1 1 0;min-width:0;display:grid;gap:1px;overflow-wrap:anywhere}.partida .que .meta{font-size:13px}
+.partida .num{white-space:nowrap}.partida button{min-height:36px;padding:4px 10px;font-size:13px;flex:none}
+#dinero .kpis{margin:0}#dinero .partida{flex-wrap:wrap}#dinero .que{flex:1 1 190px}#dinero .partida button{margin-left:auto}.pagos.espera summary{background:var(--tint)}
 .empty{padding:28px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:14px}
 .note{font-size:14px;color:var(--soft);margin-top:18px}
 dialog{border:0;border-radius:16px;padding:0;max-width:min(520px,94vw);width:100%;background:var(--card);color:var(--ink)}
@@ -417,7 +430,10 @@ dialog[open]::backdrop{animation:fundido .24s ease-out}
     <div class="who" id="saldos"></div>
     <h2 style="font-size:24px;margin:0 0 10px">Quién debe a quién</h2>
     <div class="list" id="deudas"></div>
-    <p class="note">Las deudas se compensan: si Juanma te debe 5 € y tú le debes 8 €, aquí solo verás que tú le debes 3 €. Cuando alguien compra, los otros tres le deben su parte; cuando alguien cobra una venta, debe su parte a los otros tres. «Saldado» marca como pagadas todas las partes pendientes entre esas dos personas. Si al vender hubo gastos (envío, embalaje…), quien cobra reparte lo que queda después de pagarlos.</p>
+    <p class="note">Las deudas se compensan: si Juanma te debe 5 € y tú le debes 8 €, aquí solo verás que tú le debes 3 €. Cuando alguien compra, los otros tres le deben su parte; cuando le llega el dinero de una venta, debe su parte a los otros tres. Marca las prendas que queráis pagar ahora, o no marques ninguna para pagarlo todo. Si al vender hubo gastos (envío, embalaje…), quien cobra reparte lo que queda después de pagarlos.</p>
+    <h2 style="font-size:24px;margin:24px 0 10px">Dinero de las ventas</h2>
+    <div class="list" id="dinero"></div>
+    <p class="note">Vinted no da el dinero hasta que el comprador recibe la prenda. Mientras está «por llegar» no cuenta en las deudas; al pulsar «Ha llegado», quien lo cobra pasa a deber su parte a los otros tres. Las ventas apuntadas antes de existir este apartado cuentan como llegadas.</p>
     <h2 style="font-size:24px;margin:24px 0 10px">Historial de pagos</h2>
     <div id="historial"></div>
   </section>
@@ -924,6 +940,12 @@ const estimado = (c, precio) => { const b = (+precio || 0) - coste(c); return [b
 const fotoDe = (c) => c.foto || c.anuncio?.fotos?.[0] || (typeof anuncioDe === "function" && anuncioDe(c)?.foto) || "";
 // lo que queda de una venta después de pagar sus gastos (envío, embalaje…): es lo que se reparte
 const neto = (v) => (+v?.precio || 0) - (+v?.gastos || 0);
+// la parte de cada uno, en céntimos justos: así lo que se ve en cada prenda suma exactamente el total
+// (igual en bot/recordatorios.py). El céntimo que no se puede partir entre cuatro se lo queda quien pagó o cobró.
+const cuarto = (total) => Math.round(Math.round(total * 100) / 4) / 100;
+// ¿ha llegado ya el dinero de la venta? venta.llegado = fecha en que llegó, o null si aún no.
+// Las ventas de antes de existir esto no lo llevan: cuentan como llegadas (igual en el bot).
+const haLlegado = (v) => v.llegado === undefined || !!v.llegado;
 const beneficioDe = (c) => c.venta ? neto(c.venta) - coste(c) : null;
 const estadoDe = (c) => c.venta ? "vendida" : +c.objetivo ? "en_venta" : "sin_poner";
 const ESTADOS = [["", "Todas"], ["sin_poner", "Sin vender"], ["en_venta", "En venta"], ["vendida", "Vendidas"]];
@@ -949,12 +971,13 @@ function resumenPagos(c, tipo, botones) {
   const v = c.venta, venta = tipo === "v";
   const quien = venta ? v.cobrador : c.comprador, pagos = (venta ? v.pagos : c.pagos) || {};
   const otros = M.filter((m) => m !== quien), pend = otros.filter((m) => !pagos[m]);
-  const parte = venta ? neto(v) / 4 : coste(c) / 4;
+  const parte = cuarto(venta ? neto(v) : coste(c)), espera = venta && !haLlegado(v);
   const txt = !pend.length ? (venta ? "✓ Reparto de la venta hecho" : "✓ Todos han pagado su parte")
-    : venta ? `⏳ ${esc(quien)} tiene que dar ${eur(parte)} a ${esc(yJunto(pend))}`
+    : espera ? `⏳ Cuando llegue el dinero, ${esc(quien)} dará ${eur(parte)} a ${esc(yJunto(pend))}${pend.length > 1 ? " (a cada uno)" : ""}`
+    : venta ? `⏳ ${esc(quien)} tiene que dar ${eur(parte)} a ${esc(yJunto(pend))}${pend.length > 1 ? " (a cada uno)" : ""}`
     : `⏳ ${esc(yJunto(pend))} ${pend.length > 1 ? "deben" : "debe"} ${eur(parte)}${pend.length > 1 ? " cada uno" : ""}`;
   const k = tipo + ":" + c.id;
-  return `<details class="pagos ${pend.length ? "pend" : "ok"}" data-k="${esc(k)}"${abiertos.has(k) ? " open" : ""}><summary><span>${txt}</span><span class="n">${otros.length - pend.length}/${otros.length} ▾</span></summary><div class="pays">${botones}</div></details>`;
+  return `<details class="pagos ${!pend.length ? "ok" : espera ? "espera" : "pend"}" data-k="${esc(k)}"${abiertos.has(k) ? " open" : ""}><summary><span>${txt}</span><span class="n">${otros.length - pend.length}/${otros.length} ▾</span></summary><div class="pays">${botones}</div></details>`;
 }
 $("compras").addEventListener("toggle", (e) => { const d = e.target; if (d.dataset?.k) d.open ? abiertos.add(d.dataset.k) : abiertos.delete(d.dataset.k); }, true);
 // enlaza cada compra con su anuncio en Vinted (por el enlace «nuestro anuncio»)
@@ -1067,17 +1090,20 @@ $("compras").addEventListener("click", (e) => {
 // envío y llegada (también para el calendario del grupo): «📦 Enviada» al vender y «📬 Ha llegado» al comprar
 function lineaEnvio(c) {
   const v = c.venta;
+  if (v && v.llegado) return `<div class="meta" style="margin-top:6px">💸 Dinero llegado el ${esc(fechaES(v.llegado))}</div>`;
+  const dinero = v && !haLlegado(v) ? `<div class="vint"><span>💸 Dinero por llegar <span class="meta">(a ${esc(v.cobrador)}, cuando el comprador la reciba)</span></span><button data-llego="${esc(c.id)}">Ha llegado</button></div>` : "";
   // las ventas de hace más de 3 semanas se dan por enviadas (son de antes de existir este botón)
-  if (v) return v.enviada ? `<div class="meta" style="margin-top:6px">📦 Enviada el ${esc(fechaES(v.enviada))}</div>`
+  if (v) return dinero + (v.enviada ? `<div class="meta" style="margin-top:6px">📦 Enviada el ${esc(fechaES(v.enviada))}</div>`
     : (dias(v.fecha) ?? 99) > 21 ? ""
-    : `<div class="vint">📦 <b>Falta enviarla</b> <span class="meta">(la envía ${esc(v.cobrador)}; Vinted da 5 días laborables)</span><button data-env="${esc(c.id)}">Marcar enviada</button></div>`;
+    : `<div class="vint">📦 <b>Falta enviarla</b> <span class="meta">(la envía ${esc(v.cobrador)}; Vinted da 5 días laborables)</span><button data-env="${esc(c.id)}">Marcar enviada</button></div>`);
   if (c.recibida) return `<div class="meta" style="margin-top:6px">📬 Recibida el ${esc(fechaES(c.recibida))}</div>`;
   const d = dias(c.fecha);
   return d !== null && d <= 45 ? `<div class="vint">📬 <span>¿Ha llegado ya?</span><button data-recib="${esc(c.id)}">Ha llegado</button></div>` : "";
 }
 $("compras").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-env],[data-recib]"); if (!b) return;
-  const c = compras.find((k) => k.id === (b.dataset.env || b.dataset.recib)); if (!c) return;
+  const b = e.target.closest("[data-env],[data-recib],[data-llego]"); if (!b) return;
+  const c = compras.find((k) => k.id === (b.dataset.env || b.dataset.recib || b.dataset.llego)); if (!c) return;
+  if (b.dataset.llego) return c.venta && marcarLlegado(c);
   if (b.dataset.env) guardar(c.id, (d) => d.venta ? {venta: {...d.venta, enviada: hoy()}} : null, "Marcada como enviada");
   else guardar(c.id, {recibida: hoy()}, "Marcada como recibida");
 });
@@ -1091,12 +1117,13 @@ function pintarCompras() {
   pintarArmarios();
   const inv = compras.reduce((s, c) => s + coste(c), 0);
   const vend = compras.filter((c) => c.venta);
-  const cobrado = vend.reduce((s, c) => s + neto(c.venta), 0);
+  const cobrado = vend.filter((c) => haLlegado(c.venta)).reduce((s, c) => s + neto(c.venta), 0);
+  const porLlegar = vend.filter((c) => !haLlegado(c.venta)).reduce((s, c) => s + neto(c.venta), 0);
   const ben = vend.reduce((s, c) => s + beneficioDe(c), 0);
   const stock = compras.filter((c) => !c.venta);
   const est = estimadoStock(stock);
   $("kpis").innerHTML = [
-    [eur(inv), `invertido en ${compras.length} artículos`], [eur(cobrado), `cobrado de ${vend.length} vendidas`],
+    [eur(inv), `invertido en ${compras.length} artículos`], [eur(cobrado), `cobrado de ${vend.length} vendidas${porLlegar ? ` · ${eur(porLlegar)} por llegar` : ""}`],
     [sg(ben), `beneficio de lo vendido · ${sg(ben / 4)} cada uno`],
     [stock.length ? `${sg(est[0])} a ${sg(est[1])}` : "—", `estimado de ${stock.length} sin vender (${stock.filter((c) => +c.objetivo).length} en venta)`],
   ].map(([b, s]) => `<div class="kpi"><b class="num">${b}</b><span>${s}</span></div>`).join("");
@@ -1110,9 +1137,9 @@ function pintarCompras() {
     .sort((a, b) => (b.creado || 0) - (a.creado || 0));
   if (!l.length) { $("compras").innerHTML = `<div class="empty">No hay nada ${q ? "que coincida con la búsqueda" : "en esta sección todavía"}.</div>`; return; }
   $("compras").innerHTML = l.map((c) => {
-    const cu = coste(c) / 4, u = enlace(c.url), v = c.venta;
+    const cu = cuarto(coste(c)), u = enlace(c.url), v = c.venta;
     const pagos = M.filter((m) => m !== c.comprador).map((m) => `<button type="button" class="pay ${c.pagos?.[m] ? "si" : "no"}" data-pay="${esc(c.id)}" data-m="${m}">${m} ${c.pagos?.[m] ? "pagado" : "debe " + eur(cu)}</button>`).join("");
-    const pv = v ? M.filter((m) => m !== v.cobrador).map((m) => `<button type="button" class="pay ${v.pagos?.[m] ? "si" : "no"}" data-pv="${esc(c.id)}" data-m="${m}">a ${m} ${v.pagos?.[m] ? "pagado" : eur(neto(v) / 4)}</button>`).join("") : "";
+    const pv = v ? M.filter((m) => m !== v.cobrador).map((m) => `<button type="button" class="pay ${v.pagos?.[m] ? "si" : "no"}" data-pv="${esc(c.id)}" data-m="${m}">a ${m} ${v.pagos?.[m] ? "pagado" : eur(cuarto(neto(v)))}</button>`).join("") : "";
     const bn = beneficioDe(c);
     const d = dias(c.fecha, v?.fecha);
     const tiempo = d == null ? "" : v ? `<span class="tag">vendida en ${d} día${d === 1 ? "" : "s"}</span>`
@@ -1124,7 +1151,7 @@ function pintarCompras() {
       <div class="t">${esc(c.prenda)}${c.pedido?.nombre ? ` <span class="tag">📦 ${esc(c.pedido.nombre)}</span>` : ""}</div>
       <div><b>${esc(c.comprador)}</b> pagó <b>${eur(coste(c))}</b>${+c.gastos ? ` (${eur(c.precio)} + ${eur(c.gastos)} de gastos)` : ""} · ${eur(cu)} cada uno</div>
       ${resumenPagos(c, "c", pagos)}
-      ${v ? `<div style="margin-top:8px"><b>Vendida por ${eur(v.precio)}</b>${+v.gastos ? ` <span class="meta">− ${eur(v.gastos)} de gastos de la venta</span>` : ""}${v.precio_subido && v.precio_subido !== v.precio ? ` <span class="meta">(subida por ${eur(v.precio_subido)})</span>` : ""} · cobró ${esc(v.cobrador)} · <span class="gain ${bn >= 0 ? "pos" : "neg"}">beneficio ${sg(bn)} (${sg(bn / 4)} cada uno)</span></div>${resumenPagos(c, "v", pv)}`
+      ${v ? `<div style="margin-top:8px"><b>Vendida por ${eur(v.precio)}</b>${+v.gastos ? ` <span class="meta">− ${eur(v.gastos)} de gastos de la venta</span>` : ""}${v.precio_subido && v.precio_subido !== v.precio ? ` <span class="meta">(subida por ${eur(v.precio_subido)})</span>` : ""} · ${haLlegado(v) ? "cobró" : "cobra"} ${esc(v.cobrador)} · <span class="gain ${bn >= 0 ? "pos" : "neg"}">beneficio ${sg(bn)} (${sg(bn / 4)} cada uno)</span></div>${resumenPagos(c, "v", pv)}`
          : `${consejo}<div class="meta" style="margin-top:6px">${+c.objetivo ? (() => { const e = estimado(c, c.objetivo); return `<b>En venta por ${eur(c.objetivo)}</b> · beneficio estimado <span class="gain ${e[0] + MARGEN >= 0 ? "pos" : "neg"}">${sg(e[0])} a ${sg(e[1])}</span>`; })() : "Comprada, sin poner a la venta"}${c.reventa ? ` · reventa estimada ${eur(c.reventa[0])} – ${eur(c.reventa[1])}${+c.objetivo ? "" : ` · beneficio estimado <span class="gain">${sg(c.reventa[0] - coste(c) - ENVIO)} a ${sg(c.reventa[1] - coste(c) - ENVIO)}</span>`}` : ""}</div>`}
       ${lineaVinted(c)}${lineaEnvio(c)}
       <div class="act">${acciones(c, u)}</div>
@@ -1510,12 +1537,13 @@ function dlgVenta(c, pre = {}) {
       <label class="row" style="gap:6px"><input type="radio" name="cambio" value="si" ${cambio ? "checked" : ""}> Sí, cambió</label></div>` : ""}
     ${pre.precio ? `<p class="meta" style="margin:0">En Vinted se vendió por <b>${eur(pre.precio)}</b>. Si aceptasteis una oferta, pon el precio final.</p>` : ""}
     <label id="v-plab" ${subido && !cambio ? "hidden" : ""}>Precio real de venta (€)<input id="v-precio" type="number" step="0.01" min="0" ${subido && !cambio ? "" : "required"} value="${pre.precio && (cambio || !subido) ? pre.precio : ""}"></label>
-    <div class="two"><label>Lo cobró<select id="v-cob">${M.map((m) => `<option ${m === (pre.cobrador || yo) ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+    <div class="two"><label>Lo cobra<select id="v-cob">${M.map((m) => `<option ${m === (pre.cobrador || yo) ? "selected" : ""}>${m}</option>`).join("")}</select></label>
     <label>Fecha<input id="v-fecha" type="date" value="${hoy()}"></label></div>
     <label>Gastos de la venta (€)<input id="v-gastos" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
     <p class="meta" style="margin:0">Envío que pagáis vosotros, embalaje, comisión… Se restan antes de repartir.</p>
     <div class="est" id="v-est"></div>
-    <p class="meta" style="margin:0">Quien cobra debe un cuarto de lo que queda (venta − gastos) a cada uno de los otros tres.</p>
+    <p class="meta" style="margin:0">Quien cobra debe un cuarto de lo que queda (venta − gastos) a cada uno de los otros tres, cuando le llegue el dinero.</p>
+    <label class="row" style="gap:8px;flex-wrap:nowrap"><input id="v-llegado" type="checkbox" style="width:20px;height:20px;min-height:0;flex:none"> El dinero ya ha llegado (Vinted lo da cuando el comprador la recibe)</label>
     <p class="meta" id="v-dac7" style="margin:0"></p>
     <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="v-no">Cancelar</button><button class="pri">Guardar</button></div>`;
   $("dlg").showModal(); $("v-no").onclick = () => $("dlg").close();
@@ -1547,42 +1575,115 @@ function dlgVenta(c, pre = {}) {
     e.preventDefault();
     const precio = precioFinal(); if (!precio) return;
     const cob = $("v-cob").value; $("dlg").close();
-    guardar(c.id, {venta: {precio, gastos: +$("v-gastos").value || 0, precio_subido: subido || null, cobrador: cob, fecha: $("v-fecha").value || hoy(),
+    guardar(c.id, {venta: {precio, gastos: +$("v-gastos").value || 0, precio_subido: subido || null, cobrador: cob, fecha: $("v-fecha").value || hoy(), llegado: $("v-llegado").checked ? hoy() : null,
       pagos: Object.fromEntries(M.filter((m) => m !== cob).map((m) => [m, false]))}}, `Vendida por ${eur(precio)}`);
   };
 }
 
 /* ---------- cuentas ---------- */
-function deudas() {
-  const d = {}; M.forEach((a) => { d[a] = {}; M.forEach((b) => d[a][b] = 0); });
+// lo que falta por pagar, prenda a prenda: {de, a, n, c, tipo, k}. Mientras el dinero de una venta no ha llegado,
+// quien la cobra aún no debe el reparto (eso sale en «Dinero de las ventas»).
+function partidas() {
+  const l = [];
+  const poner = (c, tipo, de, a, n, m) => {
+    if (Math.abs(n) < 0.005 || !M.includes(de) || !M.includes(a)) return;
+    // si los gastos de una venta fueron más que el precio, son los demás quienes deben su parte a quien cobró
+    l.push({...(n > 0 ? {de, a, n} : {de: a, a: de, n: -n}), c, tipo, m, k: `${tipo}:${c.id}:${m}`});
+  };
   for (const c of compras) {
-    for (const m of M) if (m !== c.comprador && !c.pagos?.[m] && d[m]) d[m][c.comprador] = (d[m][c.comprador] || 0) + coste(c) / 4;
-    const v = c.venta; if (v) for (const m of M) if (m !== v.cobrador && !v.pagos?.[m] && d[v.cobrador]) d[v.cobrador][m] += neto(v) / 4;
+    for (const m of M) if (m !== c.comprador && !c.pagos?.[m]) poner(c, "c", m, c.comprador, cuarto(coste(c)), m);
+    const v = c.venta;
+    if (v && haLlegado(v)) for (const m of M) if (m !== v.cobrador && !v.pagos?.[m]) poner(c, "v", v.cobrador, m, cuarto(neto(v)), m);
   }
-  const netas = [];
-  M.forEach((a, i) => M.slice(i + 1).forEach((b) => { const n = (d[a][b] || 0) - (d[b][a] || 0); if (Math.abs(n) >= 0.005) netas.push(n > 0 ? {de: a, a: b, n} : {de: b, a: a, n: -n}); }));
-  return netas;
+  return l;
+}
+// suma en céntimos exactos lo que «de» da a «a», descontando lo que va al revés
+const sumaPar = (l, de) => Math.round(l.reduce((s, x) => s + (x.de === de ? 1 : -1) * Math.round(x.n * 100), 0)) / 100;
+// cada pareja con algo pendiente: {de, a, n, l}; n = 0 si lo de uno y lo del otro se compensa justo
+function parejas() {
+  const l = partidas(), out = [];
+  M.forEach((a, i) => M.slice(i + 1).forEach((b) => {
+    const suyas = l.filter((x) => (x.de === a && x.a === b) || (x.de === b && x.a === a));
+    if (!suyas.length) return;
+    const n = sumaPar(suyas, a);
+    out.push(n >= 0 ? {de: a, a: b, n, l: suyas} : {de: b, a, n: -n, l: suyas});
+  }));
+  return out;
+}
+const deudas = () => parejas().filter((x) => x.n > 0);
+const elegidas = new Set();        // partidas marcadas para pagar (por su clave), para que no se pierdan al volver a pintar
+const paresAbiertos = new Map();   // qué parejas se han desplegado o plegado a mano
+const clavePar = (x) => M.filter((m) => m === x.de || m === x.a).join("|");
+function textoBotonPago(x) {
+  const suyas = x.l.filter((p) => elegidas.has(p.k));
+  if (!suyas.length) return x.n ? `Marcar todo pagado · ${eur(x.n)}` : "Marcar todo pagado · se compensa";
+  const n = sumaPar(suyas, x.de);
+  return `Marcar pagado lo elegido (${suyas.length}) · ` + (n > 0 ? eur(n) : n < 0 ? `${x.a} da ${eur(-n)} a ${x.de}` : "se compensa");
+}
+function tarjetaPar(x) {
+  const mio = x.de === yo || x.a === yo, k = clavePar(x);
+  const titulo = !x.n ? `${x.de} y ${x.a}: en paz si lo marcáis todo` : x.de === yo ? `Debes a ${x.a}` : x.a === yo ? `${x.de} te debe` : `${x.de} → ${x.a}`;
+  const l = [...x.l].sort((p, q) => (p.de === x.de ? 0 : 1) - (q.de === x.de ? 0 : 1) || q.n - p.n);
+  return `<article class="debt par"><details data-par="${esc(k)}"${(paresAbiertos.get(k) ?? mio) ? " open" : ""}>
+    <summary><span class="arrow">${esc(titulo)}</span><b class="num">${x.n ? eur(x.n) : ""}</b><span class="meta">${l.length} ${l.length === 1 ? "cosa" : "cosas"} ▾</span></summary>
+    <div class="partidas">${l.map((p) => { const resta = p.de !== x.de, v = p.c.venta;
+      return `<label class="partida"><input type="checkbox" data-kp="${esc(p.k)}"${elegidas.has(p.k) ? " checked" : ""}>
+        <span class="que"><b>${esZ(p.c) ? "👟 " : ""}${esc(p.c.prenda)}${p.c.talla ? ` · ${esc(p.c.talla)}` : ""}</b><span class="meta">${p.tipo === "c" ? `compra · la pagó ${esc(p.c.comprador)} · ${esc(fechaES(p.c.fecha))}` : `venta · la cobró ${esc(v.cobrador)} · ${esc(fechaES(v.fecha))}`}${resta ? ` · a descontar: ${esc(p.de)} debe a ${esc(p.a)}` : ""}</span></span>
+        <b class="num${resta ? " pos" : ""}">${resta ? "−" : ""}${eur(p.n)}</b></label>`; }).join("")}</div></details>
+    <button type="button" data-pagar="${esc(k)}">${esc(textoBotonPago(x))}</button></article>`;
 }
 function pintarCuentas() {
-  const netas = deudas(); const saldo = Object.fromEntries(M.map((m) => [m, 0]));
-  netas.forEach((x) => { saldo[x.de] -= x.n; saldo[x.a] += x.n; });
+  const pares = parejas(), saldo = Object.fromEntries(M.map((m) => [m, 0]));
+  pares.forEach((x) => { saldo[x.de] -= x.n; saldo[x.a] += x.n; });
   $("saldos").innerHTML = M.map((m) => `<div><span class="meta">${m}${m === yo ? " (tú)" : ""}</span><b class="${saldo[m] > 0.004 ? "pos" : saldo[m] < -0.004 ? "neg" : ""}">${Math.abs(saldo[m]) < 0.005 ? "En paz" : saldo[m] > 0 ? "Le deben " + eur(saldo[m]) : "Debe " + eur(-saldo[m])}</b></div>`).join("");
-  $("deudas").innerHTML = netas.length ? netas.sort((a, b) => b.n - a.n).map((x) => `<div class="debt"><span class="arrow">${x.de} → ${x.a}: ${eur(x.n)}</span><button data-de="${x.de}" data-a="${x.a}">Saldado</button></div>`).join("")
+  const vivas = new Set(pares.flatMap((x) => x.l.map((p) => p.k)));
+  for (const k of [...elegidas]) if (!vivas.has(k)) elegidas.delete(k);
+  // primero lo tuyo; después, de más a menos
+  const mia = (x) => x.de === yo || x.a === yo ? 0 : 1;
+  $("deudas").innerHTML = pares.length ? pares.sort((a, b) => mia(a) - mia(b) || b.n - a.n).map(tarjetaPar).join("")
     : `<div class="empty">Nadie debe nada a nadie.</div>`;
+  pintarDinero();
   pintarHistorial();
 }
+/* dinero de las ventas: Vinted no lo da hasta que el comprador recibe la prenda */
+let verLlegado = false;
+function pintarDinero() {
+  const vend = compras.filter((c) => c.venta), suma = (l) => l.reduce((s, c) => s + neto(c.venta), 0);
+  const falta = vend.filter((c) => !haLlegado(c.venta)).sort((a, b) => String(a.venta.fecha).localeCompare(String(b.venta.fecha)));
+  const llego = vend.filter((c) => haLlegado(c.venta))
+    .sort((a, b) => String(b.venta.llegado || b.venta.fecha).localeCompare(String(a.venta.llegado || a.venta.fecha)));
+  const fila = (c) => { const v = c.venta, si = haLlegado(v), d = dias(v.fecha);
+    return `<div class="partida"><span class="que"><b>${esZ(c) ? "👟 " : ""}${esc(c.prenda)}${c.talla ? ` · ${esc(c.talla)}` : ""}</b>
+      <span class="meta">${si ? `la cobró ${esc(v.cobrador)}` : `la cobra ${esc(v.cobrador)}`} · vendida el ${esc(fechaES(v.fecha))}${si ? (v.llegado ? ` · llegó el ${esc(fechaES(v.llegado))}` : "") : d ? ` · hace ${d} día${d === 1 ? "" : "s"}` : ""}${+v.gastos ? ` · ${eur(v.precio)} − ${eur(v.gastos)} de gastos` : ""}</span></span>
+      <b class="num">${eur(neto(v))}</b><button type="button" data-llego="${esc(c.id)}"${si ? ' class="ghost"' : ""}>${si ? "Aún no ha llegado" : "Ha llegado"}</button></div>`; };
+  $("dinero").innerHTML = !vend.length ? `<div class="empty">Cuando apuntéis una venta, aquí veréis si el dinero ha llegado.</div>`
+    : `<div class="kpis"><div class="kpi"><b class="num">${eur(suma(falta))}</b><span>⏳ por llegar · ${falta.length} venta${falta.length === 1 ? "" : "s"}</span></div>
+      <div class="kpi"><b class="num">${eur(suma(llego))}</b><span>✅ llegado · ${llego.length} venta${llego.length === 1 ? "" : "s"}</span></div></div>
+    ${falta.length ? `<div class="debt par"><div class="partidas">${falta.map(fila).join("")}</div></div>` : ""}
+    ${llego.length ? `<details class="debt par" id="d-llegado"${verLlegado ? " open" : ""}><summary><span class="arrow">Dinero llegado</span><span class="meta">${llego.length} venta${llego.length === 1 ? "" : "s"} ▾</span></summary><div class="partidas">${llego.map(fila).join("")}</div></details>` : ""}`;
+  if ($("d-llegado")) $("d-llegado").ontoggle = (e) => { verLlegado = e.currentTarget.open; };
+}
+function marcarLlegado(c) {
+  const si = haLlegado(c.venta);
+  return guardar(c.id, (d) => d.venta && haLlegado(d.venta) === si ? {venta: {...d.venta, llegado: si ? null : hoy()}} : null,
+    si ? "Dinero marcado como por llegar" : `Dinero llegado: ${c.venta.cobrador} ya puede repartirlo`);
+}
+$("dinero").onclick = (e) => {
+  const b = e.target.closest("[data-llego]"), c = b && compras.find((x) => x.id === b.dataset.llego);
+  if (c?.venta) marcarLlegado(c);
+};
 /* historial: cada parte pagada, con su fecha (los pagos marcados antes de existir el historial no tienen fecha) */
 function pintarHistorial() {
   const l = []; let sinFecha = 0;
   for (const c of compras) {
     for (const m of M) if (m !== c.comprador && c.pagos?.[m]) {
       const f = c.pagos_fecha?.[m]; if (!f) { sinFecha++; continue; }
-      l.push({f, de: m, a: c.comprador, n: coste(c) / 4, que: `su parte de la compra de ${c.prenda}`});
+      l.push({f, de: m, a: c.comprador, n: cuarto(coste(c)), que: `su parte de la compra de ${c.prenda}`});
     }
     const v = c.venta;
     if (v) for (const m of M) if (m !== v.cobrador && v.pagos?.[m]) {
       const f = v.pagos_fecha?.[m]; if (!f) { sinFecha++; continue; }
-      l.push({f, de: v.cobrador, a: m, n: neto(v) / 4, que: `su parte de la venta de ${c.prenda}`});
+      l.push({f, de: v.cobrador, a: m, n: cuarto(neto(v)), que: `su parte de la venta de ${c.prenda}`});
     }
   }
   l.sort((a, b) => b.f.localeCompare(a.f));
@@ -1700,10 +1801,11 @@ function pintarResultados() {
   deudas().forEach((x) => { saldo[x.de] -= x.n; saldo[x.a] += x.n; });
   const enPaz = (ben - enStock) / 4;  // ventas − todo lo comprado, entre cuatro
   $("r-personas-nota").innerHTML = `Los cuatro ganáis lo mismo (<b class="${cl(ben)}">${sg(ben / 4)}</b> cada uno). Esta tabla no es la ganancia: dice quién ha pagado al comprar, quién ha recibido el dinero al vender y lo que le falta a cada uno para quedar en paz (lo mismo que en Cuentas).`
+    + (vend.some((c) => !haLlegado(c.venta)) ? ` No cuenta aún ${eur(vend.filter((c) => !haLlegado(c.venta)).reduce((s, c) => s + neto(c.venta), 0))} de ventas cuyo dinero está por llegar.` : "")
     + (stock.length ? ` Al quedar en paz, cada uno llevaría ${sg(enPaz)}: la ganancia menos su parte de lo que aún no se ha vendido (${eur(enStock / 4)}), que sigue metido en ropa y zapatillas.` : "");
   $("r-personas").innerHTML = `<table class="tabla"><thead><tr><th>Quién</th><th class="n">Pagó al comprar</th><th class="n">Recibió de ventas</th><th class="n">Pendiente</th></tr></thead><tbody>${M.map((m) => {
     const pago = compras.filter((c) => c.comprador === m).reduce((s, c) => s + coste(c), 0);
-    const recibio = vend.filter((c) => c.venta.cobrador === m).reduce((s, c) => s + neto(c.venta), 0);
+    const recibio = vend.filter((c) => c.venta.cobrador === m && haLlegado(c.venta)).reduce((s, c) => s + neto(c.venta), 0);
     const p = saldo[m];
     return `<tr><td><b>${esc(m)}</b>${m === yo ? " (tú)" : ""}</td><td class="n">${eur(pago)}</td><td class="n">${eur(recibio)}</td><td class="n ${p > 0.004 ? "pos" : p < -0.004 ? "neg" : ""}">${Math.abs(p) < 0.005 ? "En paz" : p > 0 ? "Le deben " + eur(p) : "Debe " + eur(-p)}</td></tr>`;
   }).join("")}</tbody></table>`;
@@ -1719,34 +1821,54 @@ function descargar(nombre, cab, filas) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 $("exp-compras").onclick = () => descargar(`chollos-compras-${hoy()}.csv`,
-  ["Fecha compra", "Categoría", "Prenda", "Marca", "Talla", "Compró", "Precio", "Gastos", "Coste", "Estado", "Precio puesto", "Fecha venta", "Vendida por", "Gastos venta", "Cobró", "Beneficio", "Por persona", "Días hasta vender", "Pedido"],
+  ["Fecha compra", "Categoría", "Prenda", "Marca", "Talla", "Compró", "Precio", "Gastos", "Coste", "Estado", "Precio puesto", "Fecha venta", "Vendida por", "Gastos venta", "Cobró", "Beneficio", "Por persona", "Días hasta vender", "Pedido", "Dinero de la venta"],
   [...compras].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map((c) => {
     const v = c.venta, b = beneficioDe(c);
     return [fechaES(c.fecha), esZ(c) ? "Zapatillas" : "Ropa", c.prenda, c.marca, c.talla || "", c.comprador, +c.precio || 0, +c.gastos || 0, coste(c),
       {vendida: "Vendida", en_venta: "En venta", sin_poner: "Sin poner a la venta"}[estadoDe(c)], +c.objetivo || "", v ? fechaES(v.fecha) : "",
-      v ? +v.precio || 0 : "", v ? +v.gastos || 0 : "", v?.cobrador || "", b ?? "", b === null ? "" : b / 4, v ? dias(c.fecha, v.fecha) ?? "" : "", c.pedido?.nombre || ""];
+      v ? +v.precio || 0 : "", v ? +v.gastos || 0 : "", v?.cobrador || "", b ?? "", b === null ? "" : b / 4, v ? dias(c.fecha, v.fecha) ?? "" : "", c.pedido?.nombre || "",
+      !v ? "" : !haLlegado(v) ? "Por llegar" : v.llegado ? `Llegó el ${fechaES(v.llegado)}` : "Llegado"];
   }));
 $("exp-meses").onclick = () => descargar(`chollos-meses-${hoy()}.csv`,
   ["Mes", "Compras", "Invertido", "Ventas", "Vendido por", "Gastos de venta", "Beneficio", "Por persona"],
   resumenMeses().map((x) => [x.mes.slice(5) + "/" + x.mes.slice(0, 4), x.compras, x.invertido, x.ventas, x.cobrado, x.gastos_venta, x.beneficio, x.beneficio / 4]));
+$("deudas").addEventListener("toggle", (e) => { const k = e.target.dataset?.par; if (k) paresAbiertos.set(k, e.target.open); }, true);
+$("deudas").onchange = (e) => {
+  const k = e.target.dataset?.kp; if (!k) return;
+  e.target.checked ? elegidas.add(k) : elegidas.delete(k);
+  const b = e.target.closest(".par").querySelector("[data-pagar]"), x = parejas().find((p) => clavePar(p) === b.dataset.pagar);
+  if (x) { delete b.dataset.sure; b.textContent = textoBotonPago(x); }
+};
 $("deudas").onclick = async (e) => {
-  const b = e.target.closest("[data-de]"); if (!b) return;
-  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Pulsa otra vez para confirmar"; return; }
-  const p = [b.dataset.de, b.dataset.a]; b.disabled = true;
-  // qué hay que marcar como pagado en una compra entre esas dos personas (se calcula sobre lo guardado ahora)
-  const saldar = (c) => {
+  const b = e.target.closest("[data-pagar]"); if (!b) return;
+  const x = parejas().find((p) => clavePar(p) === b.dataset.pagar); if (!x) return;
+  const eleg = x.l.filter((p) => elegidas.has(p.k)), l = eleg.length ? eleg : x.l;
+  // «todo» pide confirmarlo; lo elegido a mano ya se ha elegido (y siempre se puede deshacer)
+  if (!eleg.length && l.length > 1 && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Pulsa otra vez para confirmar"; return; }
+  b.disabled = true;
+  const porCompra = new Map();
+  for (const p of l) porCompra.set(p.c.id, [...(porCompra.get(p.c.id) || []), p]);
+  // se marca solo lo que se veía en pantalla, sobre lo que haya guardado ahora
+  const marcar = (suyas) => (d) => {
     const cambios = {};
-    const pagos = {...(c.pagos || {})}; let pf = c.pagos_fecha; let ch = false;
-    for (const [x, y] of [p, [p[1], p[0]]]) if (c.comprador === y && pagos[x] === false) { pagos[x] = true; pf = conFecha(pf, x, true); ch = true; }
-    if (ch) { cambios.pagos = pagos; cambios.pagos_fecha = pf; }
-    if (c.venta) { const vp = {...(c.venta.pagos || {})}; let vf = c.venta.pagos_fecha; let cv = false;
-      for (const [x, y] of [p, [p[1], p[0]]]) if (c.venta.cobrador === x && vp[y] === false) { vp[y] = true; vf = conFecha(vf, y, true); cv = true; }
-      if (cv) cambios.venta = {...c.venta, pagos: vp, pagos_fecha: vf}; }
+    for (const p of suyas) {
+      if (p.tipo === "c" && d.comprador === p.c.comprador && !d.pagos?.[p.m]) {
+        cambios.pagos = {...(cambios.pagos || d.pagos || {}), [p.m]: true};
+        cambios.pagos_fecha = conFecha(cambios.pagos_fecha || d.pagos_fecha, p.m, true);
+      }
+      const v = cambios.venta || d.venta;
+      if (p.tipo === "v" && v && v.cobrador === p.c.venta.cobrador && haLlegado(v) && !v.pagos?.[p.m])
+        cambios.venta = {...v, pagos: {...(v.pagos || {}), [p.m]: true}, pagos_fecha: conFecha(v.pagos_fecha, p.m, true)};
+    }
     return Object.keys(cambios).length ? cambios : null;
   };
   const deshacer = [];
-  for (const c of [...compras]) if (saldar(c)) { const u = await guardar(c.id, saldar); if (u) deshacer.push(u); }
-  aviso(`Saldado entre ${p[0]} y ${p[1]}`, deshacer.length ? ["Deshacer", async () => { let n = 0; for (const u of deshacer) if (await u()) n++; if (n) aviso("Deshecho"); }] : null);
+  for (const [id, suyas] of porCompra) { const u = await guardar(id, marcar(suyas)); if (u) deshacer.push(u); }
+  b.disabled = false;
+  if (!deshacer.length) return pintarCuentas();  // no se ha guardado nada (el motivo ya se ha avisado)
+  const n = sumaPar(l, x.de), txt = deshacer.length < porCompra.size ? `Solo se han marcado ${deshacer.length} de ${porCompra.size}: revisa lo que queda`
+    : !n ? `Marcado como pagado entre ${x.de} y ${x.a}` : n > 0 ? `Pagado: ${x.de} → ${x.a}, ${eur(n)}` : `Pagado: ${x.a} → ${x.de}, ${eur(-n)}`;
+  aviso(txt, ["Deshacer", async () => { let k = 0; for (const u of deshacer) if (await u()) k++; if (k) aviso("Deshecho"); }]);
 };
 
 function pintar() { if (!pendientes) pintarOfertas(); pintarCompras(); pintarCuentas(); pintarResultados(); preguntarCompra(); }
