@@ -120,7 +120,13 @@ label.partida{cursor:pointer}
 .partida input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--vg)}
 .partida .que{flex:1 1 0;min-width:0;display:grid;gap:1px;overflow-wrap:anywhere}.partida .que .meta{font-size:13px}
 .partida .num{white-space:nowrap}.partida button{min-height:36px;padding:4px 10px;font-size:13px;flex:none}
-#dinero .kpis{margin:0}#dinero .partida{flex-wrap:wrap}#dinero .que{flex:1 1 190px}#dinero .partida button{margin-left:auto}.pagos.espera summary{background:var(--tint)}
+.par .cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.par .cab .num{font-family:Outfit,sans-serif;font-size:20px}
+.par .cab+.partidas{border-top:1px solid var(--line)}
+.cerrada{border-top:1px solid var(--line)}.cerrada:first-child{border-top:0}
+.cerrada summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:9px 0;font-size:15px}
+.cerrada .que{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.par .cerrada summary .num{font:inherit;font-weight:600;white-space:nowrap}
+.cerrada[open]{padding-bottom:10px}.cerrada button{min-height:36px;padding:4px 10px;font-size:13px;margin-top:6px}
+#dinero .partida{flex-wrap:wrap}#dinero .que{flex:1 1 190px}#dinero .partida button{margin-left:auto}.pagos.espera summary{background:var(--tint)}
 .empty{padding:28px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:14px}
 .note{font-size:14px;color:var(--soft);margin-top:18px}
 dialog{border:0;border-radius:16px;padding:0;max-width:min(520px,94vw);width:100%;background:var(--card);color:var(--ink)}
@@ -433,7 +439,9 @@ dialog[open]::backdrop{animation:fundido .24s ease-out}
     <p class="note">Las deudas se compensan: si Juanma te debe 5 € y tú le debes 8 €, aquí solo verás que tú le debes 3 €. Cuando alguien compra, los otros tres le deben su parte; cuando le llega el dinero de una venta, debe su parte a los otros tres. Marca las prendas que queráis pagar ahora, o no marques ninguna para pagarlo todo. Si al vender hubo gastos (envío, embalaje…), quien cobra reparte lo que queda después de pagarlos.</p>
     <h2 style="font-size:24px;margin:24px 0 10px">Dinero de las ventas</h2>
     <div class="list" id="dinero"></div>
-    <p class="note">Vinted no da el dinero hasta que el comprador recibe la prenda. Mientras está «por llegar» no cuenta en las deudas; al pulsar «Ha llegado», quien lo cobra pasa a deber su parte a los otros tres. Las ventas apuntadas antes de existir este apartado cuentan como llegadas.</p>
+    <p class="note">Vinted no da el dinero hasta que el comprador recibe la prenda. Mientras está «por llegar» no cuenta en las deudas; al pulsar «Ha llegado», la venta pasa a «Ventas cerradas» y quien la cobró pasa a deber su parte a los otros tres.</p>
+    <h2 style="font-size:24px;margin:24px 0 10px">Ventas cerradas</h2>
+    <div class="list" id="cerradas"></div>
     <h2 style="font-size:24px;margin:24px 0 10px">Historial de pagos</h2>
     <div id="historial"></div>
   </section>
@@ -944,8 +952,9 @@ const neto = (v) => (+v?.precio || 0) - (+v?.gastos || 0);
 // (igual en bot/recordatorios.py). El céntimo que no se puede partir entre cuatro se lo queda quien pagó o cobró.
 const cuarto = (total) => Math.round(Math.round(total * 100) / 4) / 100;
 // ¿ha llegado ya el dinero de la venta? venta.llegado = fecha en que llegó, o null si aún no.
-// Las ventas de antes de existir esto no lo llevan: cuentan como llegadas (igual en el bot).
-const haLlegado = (v) => v.llegado === undefined || !!v.llegado;
+// Las ventas de antes de existir esto no lo llevan: solo cuentan como llegadas si ya se repartió todo (igual en el bot).
+const sinRepartir = (v) => M.filter((m) => m !== v.cobrador && !v.pagos?.[m]);
+const haLlegado = (v) => v.llegado === undefined ? !sinRepartir(v).length : !!v.llegado;
 const beneficioDe = (c) => c.venta ? neto(c.venta) - coste(c) : null;
 const estadoDe = (c) => c.venta ? "vendida" : +c.objetivo ? "en_venta" : "sin_poner";
 const ESTADOS = [["", "Todas"], ["sin_poner", "Sin vender"], ["en_venta", "En venta"], ["vendida", "Vendidas"]];
@@ -1645,30 +1654,41 @@ function pintarCuentas() {
   pintarDinero();
   pintarHistorial();
 }
-/* dinero de las ventas: Vinted no lo da hasta que el comprador recibe la prenda */
-let verLlegado = false;
+/* dinero de las ventas: Vinted no lo da hasta que el comprador recibe la prenda. Al marcar que ha llegado, la venta
+   pasa a «Ventas cerradas»: una línea por venta, que se despliega para ver los detalles */
+const CERRADAS = 10;               // las que se ven sin pulsar «Ver todas»
+let todasCerradas = false;
+const cerradasAbiertas = new Set();
+const nVentas = (n) => `${n} venta${n === 1 ? "" : "s"}`;
+const nombrePrenda = (c) => `${esZ(c) ? "👟 " : ""}${esc(c.prenda)}${c.talla ? ` · ${esc(c.talla)}` : ""}`;
 function pintarDinero() {
   const vend = compras.filter((c) => c.venta), suma = (l) => l.reduce((s, c) => s + neto(c.venta), 0);
+  const gastos = (v) => +v.gastos ? ` · ${eur(v.precio)} − ${eur(v.gastos)} de gastos` : "";
   const falta = vend.filter((c) => !haLlegado(c.venta)).sort((a, b) => String(a.venta.fecha).localeCompare(String(b.venta.fecha)));
-  const llego = vend.filter((c) => haLlegado(c.venta))
+  const cerradas = vend.filter((c) => haLlegado(c.venta))
     .sort((a, b) => String(b.venta.llegado || b.venta.fecha).localeCompare(String(a.venta.llegado || a.venta.fecha)));
-  const fila = (c) => { const v = c.venta, si = haLlegado(v), d = dias(v.fecha);
-    return `<div class="partida"><span class="que"><b>${esZ(c) ? "👟 " : ""}${esc(c.prenda)}${c.talla ? ` · ${esc(c.talla)}` : ""}</b>
-      <span class="meta">${si ? `la cobró ${esc(v.cobrador)}` : `la cobra ${esc(v.cobrador)}`} · vendida el ${esc(fechaES(v.fecha))}${si ? (v.llegado ? ` · llegó el ${esc(fechaES(v.llegado))}` : "") : d ? ` · hace ${d} día${d === 1 ? "" : "s"}` : ""}${+v.gastos ? ` · ${eur(v.precio)} − ${eur(v.gastos)} de gastos` : ""}</span></span>
-      <b class="num">${eur(neto(v))}</b><button type="button" data-llego="${esc(c.id)}"${si ? ' class="ghost"' : ""}>${si ? "Aún no ha llegado" : "Ha llegado"}</button></div>`; };
-  $("dinero").innerHTML = !vend.length ? `<div class="empty">Cuando apuntéis una venta, aquí veréis si el dinero ha llegado.</div>`
-    : `<div class="kpis"><div class="kpi"><b class="num">${eur(suma(falta))}</b><span>⏳ por llegar · ${falta.length} venta${falta.length === 1 ? "" : "s"}</span></div>
-      <div class="kpi"><b class="num">${eur(suma(llego))}</b><span>✅ llegado · ${llego.length} venta${llego.length === 1 ? "" : "s"}</span></div></div>
-    ${falta.length ? `<div class="debt par"><div class="partidas">${falta.map(fila).join("")}</div></div>` : ""}
-    ${llego.length ? `<details class="debt par" id="d-llegado"${verLlegado ? " open" : ""}><summary><span class="arrow">Dinero llegado</span><span class="meta">${llego.length} venta${llego.length === 1 ? "" : "s"} ▾</span></summary><div class="partidas">${llego.map(fila).join("")}</div></details>` : ""}`;
-  if ($("d-llegado")) $("d-llegado").ontoggle = (e) => { verLlegado = e.currentTarget.open; };
+  $("dinero").innerHTML = !falta.length ? `<div class="empty">No hay dinero por llegar.</div>`
+    : `<div class="debt par"><div class="cab"><span class="arrow">Por llegar</span><b class="num">${eur(suma(falta))}</b><span class="meta">${nVentas(falta.length)}</span></div>
+      <div class="partidas">${falta.map((c) => { const v = c.venta, d = dias(v.fecha);
+        return `<div class="partida"><span class="que"><b>${nombrePrenda(c)}</b><span class="meta">la cobra ${esc(v.cobrador)} · vendida el ${esc(fechaES(v.fecha))}${d ? ` · hace ${d} día${d === 1 ? "" : "s"}` : ""}${gastos(v)}</span></span>
+        <b class="num">${eur(neto(v))}</b><button type="button" data-llego="${esc(c.id)}">Ha llegado</button></div>`; }).join("")}</div></div>`;
+  const ver = todasCerradas ? cerradas : cerradas.slice(0, CERRADAS);
+  $("cerradas").innerHTML = !cerradas.length ? `<div class="empty">Cuando marquéis que ha llegado el dinero de una venta, aparecerá aquí.</div>`
+    : `<div class="debt par"><div class="cab"><span class="arrow">Dinero llegado</span><b class="num">${eur(suma(cerradas))}</b><span class="meta">${nVentas(cerradas.length)}</span></div>
+      <div class="partidas">${ver.map((c) => { const v = c.venta, faltan = sinRepartir(v), b = beneficioDe(c);
+        return `<details class="cerrada" data-cer="${esc(c.id)}"${cerradasAbiertas.has(c.id) ? " open" : ""}><summary><span class="que">${nombrePrenda(c)}</span><b class="num">${eur(neto(v))}</b><span title="${faltan.length ? "Falta repartir" : "Repartido"}">${faltan.length ? "⏳" : "✅"}</span></summary>
+          <div class="meta">La cobró ${esc(v.cobrador)} · vendida el ${esc(fechaES(v.fecha))}${v.llegado ? ` · llegó el ${esc(fechaES(v.llegado))}` : ""}${gastos(v)}<br>Beneficio ${sg(b)} · ${faltan.length ? `falta dar su parte (${eur(cuarto(neto(v)))}) a ${esc(yJunto(faltan))}` : "reparto hecho"}</div>
+          <button type="button" class="ghost" data-llego="${esc(c.id)}">Aún no ha llegado</button></details>`; }).join("")}</div>
+      ${ver.length < cerradas.length ? `<button type="button" class="ghost" id="cer-mas">Ver las ${cerradas.length} ventas</button>` : ""}</div>`;
+  if ($("cer-mas")) $("cer-mas").onclick = () => { todasCerradas = true; pintarDinero(); };
 }
+$("cerradas").addEventListener("toggle", (e) => { const k = e.target.dataset?.cer; if (k) e.target.open ? cerradasAbiertas.add(k) : cerradasAbiertas.delete(k); }, true);
 function marcarLlegado(c) {
   const si = haLlegado(c.venta);
   return guardar(c.id, (d) => d.venta && haLlegado(d.venta) === si ? {venta: {...d.venta, llegado: si ? null : hoy()}} : null,
-    si ? "Dinero marcado como por llegar" : `Dinero llegado: ${c.venta.cobrador} ya puede repartirlo`);
+    si ? "Dinero marcado como por llegar" : `Dinero llegado: ${c.venta.cobrador} ya puede repartirlo. Está en «Ventas cerradas»`);
 }
-$("dinero").onclick = (e) => {
+$("dinero").onclick = $("cerradas").onclick = (e) => {
   const b = e.target.closest("[data-llego]"), c = b && compras.find((x) => x.id === b.dataset.llego);
   if (c?.venta) marcarLlegado(c);
 };
