@@ -75,20 +75,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .act a,.act button{flex:1 1 auto;text-align:center;min-height:40px;font-size:14px;padding:8px 10px;border-radius:10px}
 .act a{border:1px solid var(--line);text-decoration:none;font-weight:600}
-.act .mas{position:relative;flex:0 0 auto;margin-left:auto}
-.act .mas summary{list-style:none;cursor:pointer;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:14px;display:flex;align-items:center;white-space:nowrap}
-.act .mas summary::-webkit-details-marker{display:none}
-.act .mas[open] summary{background:var(--tint)}
-.act .mas .menu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:6;display:flex;flex-direction:column;gap:4px;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 10px 30px #0003;animation:fundido .15s ease-out}
-.act .mas .menu a,.act .mas .menu button{flex:0 0 auto;text-align:left}
-@media(min-width:701px){.act > button.pri{flex:0 1 240px}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
 .kpi{background:var(--tint);border-radius:14px;padding:12px 14px}
 .kpi b{display:block;font-family:Outfit,sans-serif;font-size:clamp(22px,3vw,30px);white-space:nowrap}
 .kpi span{font-size:13px;color:var(--soft)}
 .hero{margin-bottom:8px}.hero .kpi b{font-size:clamp(28px,5vw,40px)}
 .list{display:grid;gap:12px}
-.buy{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.buy .res{align-self:center;display:grid;gap:4px;cursor:pointer;min-width:0}.buy .res .t{font-size:16px;overflow-wrap:anywhere}.buy>.ph{cursor:pointer}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.buy .pie{grid-column:1/-1;display:flex;gap:8px}.buy .pie button{flex:1 1 0;min-height:40px;font-size:14px;padding:6px 10px}
+.pie .suave{background:var(--tint);border-color:transparent;color:var(--vg2)}
+.ver::after{content:"▾";display:inline-block;margin-left:6px;transition:transform .15s}.ver[aria-expanded=true]::after{transform:rotate(180deg)}
+.det{grid-column:1/-1;display:grid;gap:14px;border-top:1px solid var(--line);padding-top:12px;min-width:0}.det[hidden]{display:none}
+.det section{min-width:0}.det h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.det dl{margin:0;display:grid}.det dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.det dt{color:var(--soft)}.det dd{margin:0;text-align:right;overflow-wrap:anywhere}.det dd button{min-height:34px;padding:3px 10px;font-size:13px}
+.det p{margin:8px 0 0}
+@media(min-width:701px){.buy{grid-template-columns:72px minmax(0,1fr) auto!important;align-items:center}.buy .pie{grid-column:3}.buy .pie button{flex:0 0 auto}.det{grid-template-columns:1fr 1fr;gap:14px 28px;align-items:start}.det .act{grid-column:1/-1}.det .act a,.det .act button{flex:0 0 auto}}
+.buy{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
 .buy .ph{aspect-ratio:3/4;border-radius:10px;overflow:hidden}
 .pays{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pay{min-height:36px;font-size:13px;padding:4px 10px;border-radius:999px}
@@ -126,8 +130,7 @@ label.partida{cursor:pointer}
 .cerrada summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:9px 0;font-size:15px}
 .cerrada .que{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.par .cerrada summary .num{font:inherit;font-weight:600;white-space:nowrap}
 .cerrada[open]{padding-bottom:10px}.cerrada button{min-height:36px;padding:4px 10px;font-size:13px;margin-top:6px}
-#dinero .partida{flex-wrap:wrap}#dinero .que{flex:1 1 190px}#dinero .partida button{margin-left:auto}.pagos.espera summary{background:var(--tint)}
-.empty{padding:28px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:14px}
+#dinero .partida{flex-wrap:wrap}#dinero .que{flex:1 1 190px}#dinero .partida button{margin-left:auto}.empty{padding:28px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:14px}
 .note{font-size:14px;color:var(--soft);margin-top:18px}
 dialog{border:0;border-radius:16px;padding:0;max-width:min(520px,94vw);width:100%;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
@@ -139,6 +142,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .msg-b{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;padding:6px 2px;margin:-6px 0;cursor:pointer;white-space:nowrap}
 @keyframes aviso-entra{from{opacity:0;transform:translate(-50%,10px)}}
 .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--tint);color:var(--soft)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ok)}.tag.azul{background:color-mix(in srgb,var(--vg) 14%,var(--card));color:var(--vg2)}.tag.esp{color:var(--ink)}
 .tag.warn{background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}
 .badge.c{top:auto;bottom:8px;background:#14191a}
 .card.comprada{opacity:.6}
@@ -281,12 +285,6 @@ dialog:has(.ficha){max-width:min(880px,94vw)}
 .seg{display:flex;gap:4px;overflow-x:auto;background:var(--tint);border-radius:12px;padding:4px;margin-bottom:14px;scrollbar-width:none}
 .seg .chip{flex:1 0 auto;border:0;background:transparent;border-radius:9px;min-height:38px;white-space:nowrap}
 .seg .chip[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0002}
-details.pagos{margin-top:6px}
-details.pagos summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;font-size:14px;font-weight:600;line-height:1.35;padding:7px 10px;border-radius:10px}
-details.pagos summary .n{margin-left:auto;white-space:nowrap;opacity:.75;font-weight:500}
-details.pagos summary::-webkit-details-marker{display:none}
-details.pagos.pend summary{background:color-mix(in srgb,var(--bad) 10%,var(--card));color:var(--bad)}
-details.pagos.ok summary{background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ok)}
 .elegir{display:grid;gap:8px}.elegir button{text-align:left;min-height:56px;display:grid;grid-template-columns:36px 1fr;align-items:center;font-size:16px}
 .elegir small{display:block;font-weight:400;color:var(--soft);font-size:13px}
 @media(max-width:899px){
@@ -324,7 +322,7 @@ details.pagos.ok summary{background:color-mix(in srgb,var(--ok) 12%,var(--card))
   dialog,dialog:has(.ficha){width:calc(100% - 20px);max-width:520px;margin:auto;border-radius:20px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);box-shadow:0 18px 50px #0005}
   dialog form{padding-bottom:max(18px,env(safe-area-inset-bottom))}
 }
-@media(max-width:600px){.buy{grid-template-columns:76px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.price{font-size:20px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.price{font-size:20px}
   .linea{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.linea .quitar{grid-column:span 2}
   .bar{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.bar .pista{grid-column:1/-1;grid-row:2}
   .tabs a{padding:10px 8px}.tabs .largo{display:none}}
@@ -421,7 +419,6 @@ dialog[open]::backdrop{animation:fundido .24s ease-out}
     <details class="armarios" id="armarios"></details>
     <div class="row acciones">
       <button class="pri" id="b-anadir">＋ Añadir compra</button><button id="b-vender">💸 Vender</button>
-      <span class="meta">Cada compra se reparte entre los cuatro a partes iguales.</span>
     </div>
     <div hidden><button class="pri" id="nueva">Añadir compra de ropa</button><button class="pri" id="nueva-z">👟 Añadir zapatillas</button><button class="pri" id="nuevo-pedido">📦 Pedido de zapatillas</button><button id="vender-r">💸 Vender ropa</button><button id="vender-z">💸 Vender zapatillas</button></div>
     <div class="row" style="margin-bottom:8px">
@@ -455,9 +452,9 @@ dialog[open]::backdrop{animation:fundido .24s ease-out}
       <button id="exp-meses">⬇️ Excel de resultados por mes</button>
       <span class="meta">Se abren con Excel (Windows y Mac) o con Numbers (iPhone y Mac).</span>
     </div>
-    <div class="panel"><h2>Beneficio por mes</h2><p class="meta">Lo ganado con lo vendido cada mes (precio de venta − gastos de la venta − lo que costó).</p><div class="bars" id="r-meses"></div></div>
-    <div class="panel"><h2>¿Qué marca nos deja más?</h2><p class="meta">Beneficio de lo vendido por marca, y cuánto se gana por cada euro invertido (rentabilidad).</p><div class="bars" id="r-marcas"></div></div>
-    <div class="panel"><h2>Por tipo de prenda</h2><p class="meta">Beneficio y rentabilidad de lo vendido por tipo.</p><div class="bars" id="r-tipos"></div></div>
+    <div class="panel"><h2>Beneficio por mes</h2><p class="meta">Lo ganado con las ventas cuyo dinero llegó cada mes (precio de venta − gastos de la venta − lo que costó).</p><div class="bars" id="r-meses"></div></div>
+    <div class="panel"><h2>¿Qué marca nos deja más?</h2><p class="meta">Beneficio de lo ya cobrado por marca, y cuánto se gana por cada euro invertido (rentabilidad).</p><div class="bars" id="r-marcas"></div></div>
+    <div class="panel"><h2>Por tipo de prenda</h2><p class="meta">Beneficio y rentabilidad de lo ya cobrado por tipo.</p><div class="bars" id="r-tipos"></div></div>
     <div class="panel"><h2>Cuánto tardamos en vender</h2><p class="meta">Días desde la compra hasta la venta, por marca.</p><div class="bars" id="r-dias"></div></div>
   </section>
 </main>
@@ -973,22 +970,8 @@ function estimadoStock(stock) {
     return c.reventa ? [a[0] + c.reventa[0] - coste(c) - ENVIO, a[1] + c.reventa[1] - coste(c) - ENVIO] : a;
   }, [0, 0]);
 }
-// los pagos de cada compra o venta, resumidos en una línea («Terri y Fonsi deben 5 € cada uno»); al tocarla se ven uno a uno
-const abiertos = new Set();  // los que se han desplegado, para que no se cierren al volver a pintar
+const abiertos = new Set();  // las compras con «Detalles» abierto, para que no se cierren al volver a pintar
 const yJunto = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0] || "";
-function resumenPagos(c, tipo, botones) {
-  const v = c.venta, venta = tipo === "v";
-  const quien = venta ? v.cobrador : c.comprador, pagos = (venta ? v.pagos : c.pagos) || {};
-  const otros = M.filter((m) => m !== quien), pend = otros.filter((m) => !pagos[m]);
-  const parte = cuarto(venta ? neto(v) : coste(c)), espera = venta && !haLlegado(v);
-  const txt = !pend.length ? (venta ? "✓ Reparto de la venta hecho" : "✓ Todos han pagado su parte")
-    : espera ? `⏳ Cuando llegue el dinero, ${esc(quien)} dará ${eur(parte)} a ${esc(yJunto(pend))}${pend.length > 1 ? " (a cada uno)" : ""}`
-    : venta ? `⏳ ${esc(quien)} tiene que dar ${eur(parte)} a ${esc(yJunto(pend))}${pend.length > 1 ? " (a cada uno)" : ""}`
-    : `⏳ ${esc(yJunto(pend))} ${pend.length > 1 ? "deben" : "debe"} ${eur(parte)}${pend.length > 1 ? " cada uno" : ""}`;
-  const k = tipo + ":" + c.id;
-  return `<details class="pagos ${!pend.length ? "ok" : espera ? "espera" : "pend"}" data-k="${esc(k)}"${abiertos.has(k) ? " open" : ""}><summary><span>${txt}</span><span class="n">${otros.length - pend.length}/${otros.length} ▾</span></summary><div class="pays">${botones}</div></details>`;
-}
-$("compras").addEventListener("toggle", (e) => { const d = e.target; if (d.dataset?.k) d.open ? abiertos.add(d.dataset.k) : abiertos.delete(d.dataset.k); }, true);
 // enlaza cada compra con su anuncio en Vinted (por el enlace «nuestro anuncio»)
 const idAnuncio = (u) => (String(u || "").match(/\/items\/(\d+)/) || [])[1] || "";
 const anuncioDe = (c) => { const i = idAnuncio(c.url_venta); return i ? armario.find((x) => String(x.id) === i) : null; };
@@ -1096,18 +1079,58 @@ $("compras").addEventListener("click", (e) => {
   else if (b.dataset.vendv) { const x = anuncioDe(c); if (x) dlgVenta(c, {precio: x.precio, cobrador: x.nombre}); }
   else { const x = anuncioDe(c); if (x) guardar(c.id, {objetivo: x.precio}, `Precio actualizado: ${eur(x.precio)}`); }
 });
-// envío y llegada (también para el calendario del grupo): «📦 Enviada» al vender y «📬 Ha llegado» al comprar
-function lineaEnvio(c) {
-  const v = c.venta;
-  if (v && v.llegado) return `<div class="meta" style="margin-top:6px">💸 Dinero llegado el ${esc(fechaES(v.llegado))}</div>`;
-  const dinero = v && !haLlegado(v) ? `<div class="vint"><span>💸 Dinero por llegar <span class="meta">(a ${esc(v.cobrador)}, cuando el comprador la reciba)</span></span><button data-llego="${esc(c.id)}">Ha llegado</button></div>` : "";
-  // las ventas de hace más de 3 semanas se dan por enviadas (son de antes de existir este botón)
-  if (v) return dinero + (v.enviada ? `<div class="meta" style="margin-top:6px">📦 Enviada el ${esc(fechaES(v.enviada))}</div>`
-    : (dias(v.fecha) ?? 99) > 21 ? ""
-    : `<div class="vint">📦 <b>Falta enviarla</b> <span class="meta">(la envía ${esc(v.cobrador)}; Vinted da 5 días laborables)</span><button data-env="${esc(c.id)}">Marcar enviada</button></div>`);
-  if (c.recibida) return `<div class="meta" style="margin-top:6px">📬 Recibida el ${esc(fechaES(c.recibida))}</div>`;
-  const d = dias(c.fecha);
-  return d !== null && d <= 45 ? `<div class="vint">📬 <span>¿Ha llegado ya?</span><button data-recib="${esc(c.id)}">Ha llegado</button></div>` : "";
+// envío (también para el calendario del grupo): las ventas de hace más de 3 semanas se dan por enviadas (son de antes del botón)
+const faltaEnviar = (v) => !v.enviada && !haLlegado(v) && (dias(v.fecha) ?? 99) <= 21;
+const entero = (n) => { const r = Math.round(n); return (r < 0 ? "−" : "+") + Math.abs(r).toLocaleString("es-ES"); };
+const sinCero = (t) => t.replace(",00", "");
+// etiquetas de la tarjeta: cómo está y, si es cosa tuya, lo que debes o te deben por ella
+function etiquetas(c, tuyo) {
+  const v = c.venta, x = v ? null : anuncioDe(c), d = dias(c.fecha), l = [];
+  if (v) l.push(haLlegado(v) ? [beneficioDe(c) >= 0 ? "ok" : "warn", `Vendida · ${sinCero(sg(beneficioDe(c)))}`] : ["esp", `Dinero por llegar · ${sinCero(eur(neto(v)))}`]);
+  else if (x?.estado === "vendido") l.push(["ok", "🎉 Vendida en Vinted"]);
+  else if (x?.estado === "reservado") l.push(["esp", "🟡 Reservada"]);
+  else l.push(+c.objetivo ? ["azul", `En venta · ${sinCero(eur(c.objetivo))}`] : ["", "Sin poner a la venta"]);
+  if (v && faltaEnviar(v)) l.push(["warn", "📦 Por enviar"]);
+  if (!v && d !== null && d >= DIAS_PARADA && (!x || x.estado === "en_venta")) l.push(["warn", `⚠️ ${d} días`]);
+  if (!v && !x && candidatos(c).length) l.push(["esp", "🔗 Enlazar anuncio"]);
+  if (tuyo) l.push(tuyo < 0 ? ["warn", `Debes ${sinCero(eur(-tuyo))}`] : ["ok", `Te deben ${sinCero(eur(tuyo))}`]);
+  return l.map(([k, t]) => `<span class="tag ${k}">${esc(t)}</span>`).join("");
+}
+// un solo botón a la vista: lo siguiente que toca hacer con ella
+function siguientePaso(c) {
+  const v = c.venta, id = esc(c.id), b = (dato, t, cl = "pri") => `<button type="button" class="${cl}" data-${dato}="${id}">${t}</button>`;
+  if (v) return faltaEnviar(v) ? b("env", "Marcar enviada") : haLlegado(v) ? "" : b("llego", "Ha llegado el dinero");
+  if (anuncioDe(c)?.estado === "vendido") return b("vendv", "Apuntar la venta");
+  return +c.objetivo ? b("sell", "Marcar vendida", "suave") : b("conf", "Poner a la venta", "suave");
+}
+// todo lo demás, ordenado por apartados, al pulsar «Detalles»
+function detalles(c) {
+  const v = c.venta, id = esc(c.id), u = enlace(c.url), nuestro = enlace(c.url_venta), d = dias(c.fecha, v?.fecha), nDias = (n) => `${n} día${n === 1 ? "" : "s"}`;
+  const fila = (t, x) => x ? `<div><dt>${t}</dt><dd>${x}</dd></div>` : "";
+  const parte = (t, dentro) => `<section><h4>${t}</h4>${dentro}</section>`;
+  const pagos = (quien, l, dato, txt) => `<div class="pays">${M.filter((m) => m !== quien).map((m) => `<button type="button" class="pay ${l?.[m] ? "si" : "no"}" data-${dato}="${id}" data-m="${m}">${l?.[m] ? `✓ ${m}` : txt(m)}</button>`).join("")}</div>`;
+  const compra = parte("Compra", `<dl>${fila("La pagó", esc(c.comprador))}${fila("Costó", eur(coste(c)) + (+c.gastos ? ` <span class="meta">(${eur(c.precio)} + ${eur(c.gastos)} de gastos)</span>` : ""))}
+    ${fila("Cada uno", eur(cuarto(coste(c))))}${fila("Fecha", esc(fechaES(c.fecha)))}${fila("Pedido", esc(c.pedido?.nombre || ""))}${fila("Recibida", c.recibida ? esc(fechaES(c.recibida)) : !v && d !== null && d <= 45 ? `<button type="button" data-recib="${id}">Marcar recibida</button>` : "")}</dl>
+    <p class="meta">Pagos a ${esc(c.comprador)} (toca para marcar)</p>${pagos(c.comprador, c.pagos, "pay", (m) => `${m} debe ${eur(cuarto(coste(c)))}`)}`);
+  let venta;
+  if (v) {
+    const b = beneficioDe(c), si = haLlegado(v);
+    venta = parte("Venta", `<dl>${fila("Vendida por", eur(v.precio) + (+v.gastos ? ` <span class="meta">− ${eur(v.gastos)} de gastos</span>` : ""))}${fila("La subisteis por", v.precio_subido && v.precio_subido !== v.precio ? eur(v.precio_subido) : "")}
+      ${fila("Beneficio", `<b class="${b >= 0 ? "pos" : "neg"}">${sg(b)}</b> <span class="meta">(${sg(b / 4)} cada uno)</span>`)}${fila(si ? "La cobró" : "La cobra", esc(v.cobrador))}
+      ${fila("Fecha", esc(fechaES(v.fecha)) + (d === null ? "" : ` <span class="meta">(en ${nDias(d)})</span>`))}${fila("Enviada", v.enviada ? esc(fechaES(v.enviada)) : faltaEnviar(v) ? `<span class="meta">Aún no: Vinted da 5 días laborables</span>` : "")}
+      ${fila("Dinero", !si ? "Por llegar" : v.llegado ? `Llegó el ${esc(fechaES(v.llegado))}` : "Llegado")}</dl>
+      <p class="meta">${si ? `Lo que da ${esc(v.cobrador)} (toca para marcar)` : `Lo que dará ${esc(v.cobrador)} cuando llegue`}</p>${pagos(v.cobrador, v.pagos, "pv", (m) => `A ${m} ${eur(cuarto(neto(v)))}`)}`);
+  } else {
+    const e = +c.objetivo ? estimado(c, c.objetivo) : c.reventa ? [c.reventa[0] - coste(c) - ENVIO, c.reventa[1] - coste(c) - ENVIO] : null;
+    const parada = d !== null && d >= DIAS_PARADA;
+    venta = parte("Venta", `<dl>${fila("Precio puesto", +c.objetivo ? eur(c.objetivo) : "Sin poner a la venta")}${fila("Ganancia estimada", e ? `<b class="${(e[0] + e[1]) / 2 >= 0 ? "pos" : "neg"}">${sg(e[0])} a ${sg(e[1])}</b>` : "")}
+      ${fila("Se revende por", c.reventa ? `${eur(c.reventa[0])} – ${eur(c.reventa[1])}` : "")}${fila("Tiempo", d === null ? "" : `${nDias(d)} sin vender`)}</dl>
+      ${parada ? `<p class="meta">Lleva mucho parada: ${+c.objetivo ? `prueba a bajarla (sin perder dinero, hasta ${eur(preciosSugeridos(c).min)})` : "ponla ya a la venta"}.</p>` : ""}${lineaVinted(c)}`);
+  }
+  const boton = (dato, t) => `<button type="button" data-${dato}="${id}">${t}</button>`;
+  const mas = [!v && +c.objetivo ? boton("conf", "Cambiar precio") : "", !v && !+c.objetivo ? boton("sell", "Marcar vendida") : "", boton("ed", "Editar"),
+    nuestro ? `<a href="${esc(nuestro)}" target="_blank" rel="noopener">Nuestro anuncio ↗</a>` : "", u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Dónde se compró ↗</a>` : ""];
+  return `${compra}${venta}<div class="act">${mas.join("")}</div>`;
 }
 $("compras").addEventListener("click", (e) => {
   const b = e.target.closest("[data-env],[data-recib],[data-llego]"); if (!b) return;
@@ -1128,13 +1151,14 @@ function pintarCompras() {
   const vend = compras.filter((c) => c.venta);
   const cobrado = vend.filter((c) => haLlegado(c.venta)).reduce((s, c) => s + neto(c.venta), 0);
   const porLlegar = vend.filter((c) => !haLlegado(c.venta)).reduce((s, c) => s + neto(c.venta), 0);
-  const ben = vend.reduce((s, c) => s + beneficioDe(c), 0);
+  const cobradas = vend.filter((c) => haLlegado(c.venta)), ben = cobradas.reduce((s, c) => s + beneficioDe(c), 0);
   const stock = compras.filter((c) => !c.venta);
   const est = estimadoStock(stock);
   $("kpis").innerHTML = [
-    [eur(inv), `invertido en ${compras.length} artículos`], [eur(cobrado), `cobrado de ${vend.length} vendidas${porLlegar ? ` · ${eur(porLlegar)} por llegar` : ""}`],
-    [sg(ben), `beneficio de lo vendido · ${sg(ben / 4)} cada uno`],
-    [stock.length ? `${sg(est[0])} a ${sg(est[1])}` : "—", `estimado de ${stock.length} sin vender (${stock.filter((c) => +c.objetivo).length} en venta)`],
+    [eur(inv), `Invertido · ${compras.length} artículo${compras.length === 1 ? "" : "s"}`],
+    [eur(cobrado), porLlegar ? `Cobrado · ${sinCero(eur(porLlegar))} por llegar` : `Cobrado · ${nVentas(cobradas.length)}`],
+    [sg(ben), `Ganado · ${sg(ben / 4)} cada uno`],
+    [stock.length ? `${entero(est[0])} a ${entero(est[1])} €` : "—", `Estimado · ${stock.length} sin vender`],
   ].map(([b, s]) => `<div class="kpi"><b class="num">${b}</b><span>${s}</span></div>`).join("");
   pintarStockZ();
   if (!compras.length) { $("compras").innerHTML = `<div class="empty">Aún no habéis apuntado compras. Pulsa «Añadir compra», o «La compramos» en una oferta.</div>`; return; }
@@ -1145,41 +1169,24 @@ function pintarCompras() {
       && (!q || [c.prenda, c.marca, c.talla, c.comprador, c.pedido?.nombre].some((x) => String(x || "").toLowerCase().includes(q))))
     .sort((a, b) => (b.creado || 0) - (a.creado || 0));
   if (!l.length) { $("compras").innerHTML = `<div class="empty">No hay nada ${q ? "que coincida con la búsqueda" : "en esta sección todavía"}.</div>`; return; }
-  $("compras").innerHTML = l.map((c) => {
-    const cu = cuarto(coste(c)), u = enlace(c.url), v = c.venta;
-    const pagos = M.filter((m) => m !== c.comprador).map((m) => `<button type="button" class="pay ${c.pagos?.[m] ? "si" : "no"}" data-pay="${esc(c.id)}" data-m="${m}">${m} ${c.pagos?.[m] ? "pagado" : "debe " + eur(cu)}</button>`).join("");
-    const pv = v ? M.filter((m) => m !== v.cobrador).map((m) => `<button type="button" class="pay ${v.pagos?.[m] ? "si" : "no"}" data-pv="${esc(c.id)}" data-m="${m}">a ${m} ${v.pagos?.[m] ? "pagado" : eur(cuarto(neto(v)))}</button>`).join("") : "";
-    const bn = beneficioDe(c);
-    const d = dias(c.fecha, v?.fecha);
-    const tiempo = d == null ? "" : v ? `<span class="tag">vendida en ${d} día${d === 1 ? "" : "s"}</span>`
-      : d >= DIAS_PARADA ? `<span class="tag warn">⚠️ lleva ${d} días sin venderse</span>` : `<span class="tag">lleva ${d} día${d === 1 ? "" : "s"}</span>`;
-    const consejo = !v && d != null && d >= DIAS_PARADA
-      ? `<div class="meta" style="margin-top:4px">Lleva mucho parada: prueba a bajarla${+c.objetivo ? ` (ahora ${eur(c.objetivo)}; sin perder dinero, hasta ${eur(preciosSugeridos(c).min)})` : " o ponla ya a la venta"}.</div>` : "";
-    return `<article class="buy${brillo(c)}"><div class="ph">${foto(fotoDe(c))}</div><div>
-      <div class="row" style="justify-content:space-between"><span class="brand" style="--c:${COL[c.marca] || "var(--vg)"}">${esZ(c) ? "👟 " : ""}${esc(c.marca)}${c.talla ? " · talla " + esc(c.talla) : ""}</span><span class="meta">${esc(fechaES(c.fecha))} ${tiempo}</span></div>
-      <div class="t">${esc(c.prenda)}${c.pedido?.nombre ? ` <span class="tag">📦 ${esc(c.pedido.nombre)}</span>` : ""}</div>
-      <div><b>${esc(c.comprador)}</b> pagó <b>${eur(coste(c))}</b>${+c.gastos ? ` (${eur(c.precio)} + ${eur(c.gastos)} de gastos)` : ""} · ${eur(cu)} cada uno</div>
-      ${resumenPagos(c, "c", pagos)}
-      ${v ? `<div style="margin-top:8px"><b>Vendida por ${eur(v.precio)}</b>${+v.gastos ? ` <span class="meta">− ${eur(v.gastos)} de gastos de la venta</span>` : ""}${v.precio_subido && v.precio_subido !== v.precio ? ` <span class="meta">(subida por ${eur(v.precio_subido)})</span>` : ""} · ${haLlegado(v) ? "cobró" : "cobra"} ${esc(v.cobrador)} · <span class="gain ${bn >= 0 ? "pos" : "neg"}">beneficio ${sg(bn)} (${sg(bn / 4)} cada uno)</span></div>${resumenPagos(c, "v", pv)}`
-         : `${consejo}<div class="meta" style="margin-top:6px">${+c.objetivo ? (() => { const e = estimado(c, c.objetivo); return `<b>En venta por ${eur(c.objetivo)}</b> · beneficio estimado <span class="gain ${e[0] + MARGEN >= 0 ? "pos" : "neg"}">${sg(e[0])} a ${sg(e[1])}</span>`; })() : "Comprada, sin poner a la venta"}${c.reventa ? ` · reventa estimada ${eur(c.reventa[0])} – ${eur(c.reventa[1])}${+c.objetivo ? "" : ` · beneficio estimado <span class="gain">${sg(c.reventa[0] - coste(c) - ENVIO)} a ${sg(c.reventa[1] - coste(c) - ENVIO)}</span>`}` : ""}</div>`}
-      ${lineaVinted(c)}${lineaEnvio(c)}
-      <div class="act">${acciones(c, u)}</div>
-    </div></article>`;
+  // lo que cada compra te toca a ti: − lo que debes, + lo que te deben
+  const tuyo = new Map();
+  for (const p of partidas()) if (p.de === yo || p.a === yo) tuyo.set(p.c.id, (tuyo.get(p.c.id) || 0) + (p.a === yo ? p.n : -p.n));
+  $("compras").innerHTML = l.map((c) => { const ab = abiertos.has(c.id), mio = Math.round((tuyo.get(c.id) || 0) * 100) / 100;
+    return `<article class="buy${brillo(c)}" data-c="${esc(c.id)}"><div class="ph">${foto(fotoDe(c))}</div>
+      <div class="res"><div class="t">${nombrePrenda(c)}</div><div class="meta">${c.marca ? `${esc(c.marca)} · ` : ""}la pagó ${esc(c.comprador)} · ${sinCero(eur(coste(c)))}</div><div class="tags">${etiquetas(c, mio)}</div></div>
+      <div class="pie">${siguientePaso(c)}<button type="button" class="ver" data-ver aria-expanded="${ab}">Detalles</button></div>
+      <div class="det"${ab ? "" : " hidden"}>${detalles(c)}</div></article>`;
   }).join("");
 }
-// botones de cada compra: a la vista solo el siguiente paso (poner a la venta → marcar vendida); el resto, en «⋯ Más»
-function acciones(c, u) {
-  const id = esc(c.id), v = c.venta;
-  const enl = [u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esZ(c) ? "Dónde la compramos" : "Anuncio de la compra"}</a>` : "",
-    enlace(c.url_venta) ? `<a href="${esc(enlace(c.url_venta))}" target="_blank" rel="noopener">Nuestro anuncio</a>` : ""];
-  const poner = (cl) => `<button type="button" ${cl}data-conf="${id}">${+c.objetivo ? "Cambiar precio de venta" : "Poner a la venta"}</button>`;
-  const vender = (cl) => `<button type="button" ${cl}data-sell="${id}">Marcar vendida</button>`;
-  const editar = `<button type="button" data-ed="${id}">Editar compra</button>`;
-  const [pri, resto] = v ? ["", [...enl, editar]] : +c.objetivo ? [vender('class="pri" '), [poner(""), ...enl, editar]] : [poner('class="pri" '), [vender(""), ...enl, editar]];
-  return `${pri}<details class="mas"><summary>⋯ Más</summary><div class="menu">${resto.join("")}</div></details>`;
-}
-// el menú «⋯ Más» se cierra al elegir algo o al tocar fuera
-document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("details.mas[open]")) if (!d.contains(e.target) || e.target.closest(".menu")) d.open = false; });
+// «Detalles» (o tocar la foto o el nombre) abre y cierra el resto de la información
+$("compras").addEventListener("click", (e) => {
+  if (!e.target.closest("[data-ver],.res,.ph")) return;
+  const a = e.target.closest("[data-c]"); if (!a) return;
+  const d = a.querySelector(".det"); d.hidden = !d.hidden;
+  a.querySelector("[data-ver]").setAttribute("aria-expanded", !d.hidden);
+  d.hidden ? abiertos.delete(a.dataset.c) : abiertos.add(a.dataset.c);
+});
 $("compras").onclick = async (e) => {
   const t = e.target.closest("button"); if (!t) return;
   const c = compras.find((x) => x.id === (t.dataset.pay || t.dataset.pv || t.dataset.ed || t.dataset.sell || t.dataset.conf)); if (!c) return;
@@ -1741,8 +1748,8 @@ function resumenMeses() {
   const de = (k) => g.get(k) || g.set(k, {mes: k, compras: 0, invertido: 0, ventas: 0, cobrado: 0, gastos_venta: 0, beneficio: 0}).get(k);
   for (const c of compras) {
     const k = mesDe(c.fecha); if (k) { const x = de(k); x.compras++; x.invertido += coste(c); }
-    const v = c.venta, kv = v && mesDe(v.fecha);
-    if (kv) { const x = de(kv); x.ventas++; x.cobrado += +v.precio || 0; x.gastos_venta += +v.gastos || 0; x.beneficio += beneficioDe(c); }
+    const v = c.venta, kv = v && mesDe(v.llegado || v.fecha);  // la ganancia cuenta en el mes en que llega el dinero
+    if (kv && haLlegado(v)) { const x = de(kv); x.ventas++; x.cobrado += +v.precio || 0; x.gastos_venta += +v.gastos || 0; x.beneficio += beneficioDe(c); }
   }
   return [...g.values()].sort((a, b) => a.mes.localeCompare(b.mes));
 }
@@ -1781,9 +1788,10 @@ function pintarHacienda() {
 }
 function pintarResultados() {
   pintarHacienda();
-  const vend = compras.filter((c) => c.venta);
+  // la ganancia sale solo de las ventas cuyo dinero ya ha llegado; los días en vender, de todas
+  const vendidas = compras.filter((c) => c.venta), vend = vendidas.filter((c) => haLlegado(c.venta)), porLlegar = vendidas.filter((c) => !haLlegado(c.venta));
   const ben = vend.reduce((s, c) => s + beneficioDe(c), 0), invV = vend.reduce((s, c) => s + coste(c), 0);
-  const ds = vend.map((c) => dias(c.fecha, c.venta.fecha)).filter((d) => d !== null);
+  const ds = vendidas.map((c) => dias(c.fecha, c.venta.fecha)).filter((d) => d !== null);
   const parados = compras.filter((c) => !c.venta && (dias(c.fecha) ?? 0) >= DIAS_PARADA).length;
   const mesAct = hoy().slice(0, 7), benMes = resumenMeses().find((x) => x.mes === mesAct)?.beneficio || 0;
   const cl = (n) => n >= 0 ? "pos" : "neg";
@@ -1795,10 +1803,11 @@ function pintarResultados() {
     <div class="kpis hero">
       <div class="kpi"><b class="${cl(ben)}">${sg(ben)}</b><span>Ganancia total del grupo</span></div>
       <div class="kpi"><b class="${cl(ben)}">${sg(ben / 4)}</b><span>Para cada uno (los cuatro ganáis lo mismo)</span></div>
-      <div class="kpi"><b class="${cl(benMes)}">${sg(benMes)}</b><span>Con lo vendido este mes · ${sg(benMes / 4)} cada uno</span></div>
+      <div class="kpi"><b class="${cl(benMes)}">${sg(benMes)}</b><span>Con el dinero llegado este mes · ${sg(benMes / 4)} cada uno</span></div>
     </div>
     <p class="meta">${vend.length ? `Sale de ${vend.length} venta${vend.length === 1 ? "" : "s"}: vendidas por ${eur(vendidoPor)} − ${eur(gastosV)} de gastos de venta − ${eur(invV)} que costaron = <b class="${cl(ben)}">${sg(ben)}</b>.`
-      : "Todavía no habéis vendido nada: la ganancia empieza a contar con la primera venta."}</p>
+      : vendidas.length ? "Todavía no ha llegado el dinero de ninguna venta." : "Todavía no habéis vendido nada: la ganancia empieza a contar con la primera venta."}</p>
+    ${porLlegar.length ? `<p class="meta">⏳ ${porLlegar.length === 1 ? "Hay 1 venta" : `Hay ${porLlegar.length} ventas`} sin contar: se sumará${porLlegar.length === 1 ? "" : "n"} cuando marquéis en Cuentas que ha llegado el dinero.</p>` : ""}
     ${stock.length ? `<p class="meta">Aún quedan ${stock.length} sin vender, que costaron ${eur(enStock)} (${eur(enStock / 4)} cada uno). Ese dinero vuelve cuando se vendan${conDatos
       ? `; con el precio puesto o el de mercado de ${conDatos === stock.length ? "todas" : `${conDatos} de ellas`}, se ganaría entre ${sg(est[0])} y ${sg(est[1])} más (${sg(est[0] / 4)} a ${sg(est[1] / 4)} cada uno)` : ""}.</p>` : ""}`;
   $("r-kpis").innerHTML = [
@@ -1813,16 +1822,16 @@ function pintarResultados() {
   barras("r-marcas", agrupar(vend, (c) => c.marca || "Sin marca").sort((a, b) => b.ben - a.ben).map((x) => ({lab: x.k, v: x.ben, inv: x.inv, n: x.n})), conRent);
   barras("r-tipos", agrupar(vend, (c) => esZ(c) ? "👟 Zapatillas" : NOMBRE_TIPO[c.tipo || adivinaTipo(c.prenda)] || "Otras prendas")
     .sort((a, b) => b.ben - a.ben).map((x) => ({lab: x.k, v: x.ben, inv: x.inv, n: x.n})), conRent);
-  barras("r-dias", agrupar(vend, (c) => c.marca || "Sin marca").filter((x) => x.nd).map((x) => ({lab: x.k, v: x.dias / x.nd, n: x.nd}))
+  barras("r-dias", agrupar(vendidas, (c) => c.marca || "Sin marca").filter((x) => x.nd).map((x) => ({lab: x.k, v: x.dias / x.nd, n: x.nd}))
     .sort((a, b) => a.v - b.v), (r) => `${Math.round(r.v)} días <span class="meta">· ${r.n} vend.</span>`);
   // cada persona: por qué manos ha pasado el dinero (la ganancia es la misma para los cuatro y está arriba).
   // «Pendiente» sale de deudas(), lo mismo que en Cuentas.
   const saldo = Object.fromEntries(M.map((m) => [m, 0]));
   deudas().forEach((x) => { saldo[x.de] -= x.n; saldo[x.a] += x.n; });
-  const enPaz = (ben - enStock) / 4;  // ventas − todo lo comprado, entre cuatro
+  const enCurso = enStock + porLlegar.reduce((s, c) => s + coste(c), 0);  // comprado y aún sin recuperar
+  const enPaz = (ben - enCurso) / 4;  // dinero llegado de ventas − todo lo comprado, entre cuatro
   $("r-personas-nota").innerHTML = `Los cuatro ganáis lo mismo (<b class="${cl(ben)}">${sg(ben / 4)}</b> cada uno). Esta tabla no es la ganancia: dice quién ha pagado al comprar, quién ha recibido el dinero al vender y lo que le falta a cada uno para quedar en paz (lo mismo que en Cuentas).`
-    + (vend.some((c) => !haLlegado(c.venta)) ? ` No cuenta aún ${eur(vend.filter((c) => !haLlegado(c.venta)).reduce((s, c) => s + neto(c.venta), 0))} de ventas cuyo dinero está por llegar.` : "")
-    + (stock.length ? ` Al quedar en paz, cada uno llevaría ${sg(enPaz)}: la ganancia menos su parte de lo que aún no se ha vendido (${eur(enStock / 4)}), que sigue metido en ropa y zapatillas.` : "");
+    + (enCurso ? ` Al quedar en paz, cada uno llevaría ${sg(enPaz)}: la ganancia menos su parte de lo que aún no se ha vendido o cobrado (${eur(enCurso / 4)}).` : "");
   $("r-personas").innerHTML = `<table class="tabla"><thead><tr><th>Quién</th><th class="n">Pagó al comprar</th><th class="n">Recibió de ventas</th><th class="n">Pendiente</th></tr></thead><tbody>${M.map((m) => {
     const pago = compras.filter((c) => c.comprador === m).reduce((s, c) => s + coste(c), 0);
     const recibio = vend.filter((c) => c.venta.cobrador === m && haLlegado(c.venta)).reduce((s, c) => s + neto(c.venta), 0);
