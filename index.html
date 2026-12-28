@@ -107,9 +107,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .fotos-v{display:flex;gap:6px;flex-wrap:wrap}.fotos-v img{width:64px;height:84px;object-fit:cover;border-radius:8px}
 .est{background:var(--tint);border-radius:12px;padding:10px 12px;font-size:15px}
 .pay.no{background:color-mix(in srgb,var(--bad) 12%,var(--card));border-color:var(--bad)}
-.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:20px}
-.who div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.who b{font-family:Outfit,sans-serif;font-size:26px;display:block;white-space:nowrap}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:20px}
+.who div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.who .yo{grid-column:1/-1;background:var(--tint);border-color:transparent;padding:14px 16px}
+#r-personas td:last-child{white-space:normal}#r-personas td span{white-space:nowrap}
+.who b{display:block}.who b span{white-space:nowrap}.who .yo b{font-family:Outfit,sans-serif;font-size:clamp(28px,8vw,36px);line-height:1.2}
 .debt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .debt .arrow{font-family:Outfit,sans-serif;font-size:20px;font-weight:600;flex:1 1 240px}
 .par{display:grid;gap:10px}.par>details>summary,details.par>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -176,19 +178,26 @@ input.mini{width:110px;flex:0 0 auto}
 .pregunta .row{grid-column:1/-1;gap:8px}.pregunta .row button{flex:1}
 a.boton{display:inline-grid;place-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600;background:var(--card)}
 /* ---------- control de Hacienda (DAC7) ---------- */
-.dac{display:grid;gap:12px}
-.dac-p{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--tint)}
-.dac-p .cab{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.dac{display:grid;gap:8px;margin-top:8px}
+.dac-p{padding:10px 12px;border-radius:12px;background:var(--tint)}
+.dac-p>summary{cursor:pointer;list-style:none;display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap}.dac-p>div{display:grid;gap:6px;margin-top:8px}
 .dac-b{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
 .dac-b .barra-f{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
 .dac-b .barra-f i{display:block;height:100%;border-radius:inherit;background:var(--ok)}
 .dac-p.cerca .barra-f i{background:#e0a100}.dac-p.pasa .barra-f i{background:var(--bad)}
 .dac-p .estado{font-weight:700;font-size:14px}.dac-p.cerca .estado{color:#b07d00}.dac-p.pasa .estado{color:var(--bad)}.dac-p.lejos .estado{color:var(--ok)}
 /* ---------- armarios de Vinted ---------- */
-details.armarios{border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:0 0 14px;background:var(--card)}
-details.armarios>summary{cursor:pointer;font-weight:600;padding:8px 0;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-details.armarios>summary::-webkit-details-marker{display:none}
-details.armarios>summary .meta{font-weight:500}
+details.plg{border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:0 0 14px;background:var(--card)}
+details.plg>summary{cursor:pointer;font-weight:600;padding:8px 0;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+details.plg>summary::-webkit-details-marker,.info>summary::-webkit-details-marker,.dac-p>summary::-webkit-details-marker{display:none}
+details.plg>summary::after,.dac-p>summary::after{content:"▾";margin-left:auto;color:var(--soft);transition:transform .15s}details.plg[open]>summary::after,.dac-p[open]>summary::after{transform:rotate(180deg)}
+details.plg[open]{padding-bottom:12px}
+/* «ⓘ» arriba a la derecha de cada apartado: al tocarla sale la explicación */
+.tit,.panel{position:relative}.tit{margin:24px 0 10px}.tit:first-child{margin-top:0}.tit h2{font-size:24px;margin:0;padding-right:44px}.panel:has(>.info)>h2{padding-right:36px;margin-bottom:12px}
+.info>summary{position:absolute;top:0;right:0;width:40px;height:38px;display:grid;place-items:center;cursor:pointer;list-style:none;color:var(--soft);font-size:18px;border-radius:10px}
+.tit .info>summary{top:-2px}.panel>.info>summary{top:9px;right:6px}.info[open]>summary{color:var(--vg2);background:var(--tint)}
+.info>p{margin:8px 0 10px!important;padding:10px 12px;border-radius:12px;background:var(--tint);color:var(--soft);font-size:14px}.info>p+p{margin-top:-4px!important}
+details.plg>summary .meta{font-weight:500}
 .arm-lista{display:grid;gap:8px;padding:4px 0 12px}
 .arm{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px;border-radius:12px;background:var(--tint)}
 .arm img,.arm .sinf{width:56px;height:70px;object-fit:cover;border-radius:8px;background:var(--line)}
@@ -282,6 +291,10 @@ dialog:has(.ficha){max-width:min(880px,94vw)}
 .datos{display:grid;gap:6px;background:var(--tint);border-radius:12px;padding:10px 12px;font-size:14px}
 /* compras */
 .acciones{margin-bottom:12px}
+.filtros{display:flex;gap:8px;align-items:center;margin-bottom:14px}.filtros .seg{flex:1 1 0;margin:0}.filtros>button{flex:none;width:44px;min-height:44px;padding:0}.filtros>button[aria-expanded=true]{background:var(--tint);border-color:var(--vg)}
+dialog details.aj{margin:0}.aj>div{display:grid;gap:10px}
+#c-buscar{margin-bottom:12px}#c-buscar[hidden]{display:none}
+#extras{margin-top:20px}#extras .kpis{margin:4px 0 0}#ver-cer{width:100%}
 .seg{display:flex;gap:4px;overflow-x:auto;background:var(--tint);border-radius:12px;padding:4px;margin-bottom:14px;scrollbar-width:none}
 .seg .chip{flex:1 0 auto;border:0;background:transparent;border-radius:9px;min-height:38px;white-space:nowrap}
 .seg .chip[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0002}
@@ -314,6 +327,7 @@ dialog:has(.ficha){max-width:min(880px,94vw)}
   .acciones .meta{display:none}
   .ficha .ph{height:38vh}
   .seg .chip{font-size:13px;padding:4px 8px;flex:1 1 auto}
+  .filtros .seg .chip{display:grid;justify-items:center;font-size:12px;line-height:1.25;padding:5px 2px}.filtros .seg b{font-size:15px;order:-1}
   .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px 12px}.kpi b{font-size:20px}
   /* con un número impar de cifras, la primera ocupa toda la fila (para que no quede una sola descolgada abajo) */
   .kpis .kpi:first-child:nth-last-child(odd){grid-column:1/-1}
@@ -416,46 +430,48 @@ dialog[open]::backdrop{animation:fundido .24s ease-out}
   </section>
   <section id="v-compras" hidden>
     <div class="kpis" id="kpis"></div>
-    <details class="armarios" id="armarios"></details>
     <div class="row acciones">
       <button class="pri" id="b-anadir">＋ Añadir compra</button><button id="b-vender">💸 Vender</button>
     </div>
     <div hidden><button class="pri" id="nueva">Añadir compra de ropa</button><button class="pri" id="nueva-z">👟 Añadir zapatillas</button><button class="pri" id="nuevo-pedido">📦 Pedido de zapatillas</button><button id="vender-r">💸 Vender ropa</button><button id="vender-z">💸 Vender zapatillas</button></div>
-    <div class="row" style="margin-bottom:8px">
+    <div class="filtros"><div class="seg" id="f-estado" role="group" aria-label="Estado de las compras"></div><button type="button" id="b-buscar" aria-expanded="false" aria-controls="c-buscar" aria-label="Buscar, o ver solo ropa o zapatillas">🔍</button></div>
+    <div class="row" id="c-buscar" hidden>
       <div class="chips" id="f-cat"><button class="chip" data-cat="" aria-pressed="true">Todo</button><button class="chip" data-cat="ropa" aria-pressed="false">Ropa</button><button class="chip" data-cat="zapatillas" aria-pressed="false">👟 Zapatillas</button></div>
       <input type="search" id="f-cq" placeholder="Buscar en las compras…" style="flex:1 1 200px">
     </div>
-    <div class="seg" id="f-estado" role="group" aria-label="Estado de las compras"></div>
-    <details class="panel" id="stock-z" hidden><summary><b>👟 Stock de zapatillas sin vender</b></summary><div class="scroll" id="stock-z-tabla" style="margin-top:10px"></div></details>
     <div class="list" id="compras"></div>
+    <div id="extras">
+      <details class="plg" id="armarios"></details>
+      <details class="plg" id="stock-z" hidden><summary>👟 Stock de zapatillas</summary><div class="scroll" id="stock-z-tabla"></div></details>
+      <details class="plg"><summary>📊 Más cifras</summary><div class="kpis" id="kpis-mas"></div></details>
+    </div>
   </section>
   <section id="v-cuentas" hidden>
     <div class="who" id="saldos"></div>
-    <h2 style="font-size:24px;margin:0 0 10px">Quién debe a quién</h2>
+    <div class="tit"><h2>Quién debe a quién</h2><details class="info"><summary aria-label="Explicación">ⓘ</summary><p>Las deudas se compensan: si Juanma te debe 5 € y tú le debes 8 €, aquí solo verás que tú le debes 3 €. Cuando alguien compra, los otros tres le deben su parte; cuando le llega el dinero de una venta, debe su parte a los otros tres. Marca las prendas que queráis pagar ahora, o no marques ninguna para pagarlo todo. Si al vender hubo gastos (envío, embalaje…), quien cobra reparte lo que queda después de pagarlos.</p></details></div>
     <div class="list" id="deudas"></div>
-    <p class="note">Las deudas se compensan: si Juanma te debe 5 € y tú le debes 8 €, aquí solo verás que tú le debes 3 €. Cuando alguien compra, los otros tres le deben su parte; cuando le llega el dinero de una venta, debe su parte a los otros tres. Marca las prendas que queráis pagar ahora, o no marques ninguna para pagarlo todo. Si al vender hubo gastos (envío, embalaje…), quien cobra reparte lo que queda después de pagarlos.</p>
-    <h2 style="font-size:24px;margin:24px 0 10px">Dinero de las ventas</h2>
+    <div class="tit"><h2>Dinero de las ventas</h2><details class="info"><summary aria-label="Explicación">ⓘ</summary><p>Vinted no da el dinero hasta que el comprador recibe la prenda. Mientras está «por llegar» no cuenta en las deudas; al pulsar «Ha llegado», la venta pasa a «Ventas cerradas» y quien la cobró pasa a deber su parte a los otros tres.</p></details></div>
     <div class="list" id="dinero"></div>
-    <p class="note">Vinted no da el dinero hasta que el comprador recibe la prenda. Mientras está «por llegar» no cuenta en las deudas; al pulsar «Ha llegado», la venta pasa a «Ventas cerradas» y quien la cobró pasa a deber su parte a los otros tres.</p>
-    <h2 style="font-size:24px;margin:24px 0 10px">Ventas cerradas</h2>
+    <div class="tit"><h2>Ventas cerradas</h2></div>
     <div class="list" id="cerradas"></div>
-    <h2 style="font-size:24px;margin:24px 0 10px">Historial de pagos</h2>
-    <div id="historial"></div>
+    <details class="plg" style="margin-top:24px"><summary>🧾 Historial de pagos</summary><div id="historial"></div></details>
   </section>
   <section id="v-resultados" hidden>
     <div class="panel" id="r-ganancias"></div>
-    <div class="panel"><h2>El dinero de cada uno</h2><p class="meta" id="r-personas-nota"></p><div class="scroll" id="r-personas"></div></div>
+    <div class="panel"><h2>El dinero de cada uno</h2><details class="info"><summary aria-label="Explicación">ⓘ</summary><p id="r-personas-nota"></p></details><div class="scroll" id="r-personas"></div></div>
     <div class="kpis" id="r-kpis"></div>
     <div class="panel" id="r-hacienda"></div>
-    <div class="row" style="margin-bottom:16px">
-      <button id="exp-compras">⬇️ Excel de compras y ventas</button>
-      <button id="exp-meses">⬇️ Excel de resultados por mes</button>
+    <div class="panel"><h2>Beneficio por mes</h2><details class="info"><summary aria-label="Explicación">ⓘ</summary><p>Lo ganado con las ventas cuyo dinero llegó cada mes (precio de venta − gastos de la venta − lo que costó).</p></details><div class="bars" id="r-meses"></div></div>
+    <div class="panel"><h2>¿Qué marca nos deja más?</h2><details class="info"><summary aria-label="Explicación">ⓘ</summary><p>Beneficio de lo ya cobrado por marca, y cuánto se gana por cada euro invertido (rentabilidad).</p></details><div class="bars" id="r-marcas"></div></div>
+    <div class="panel"><h2>Por tipo de prenda</h2><details class="info"><summary aria-label="Explicación">ⓘ</summary><p>Beneficio y rentabilidad de lo ya cobrado por tipo.</p></details><div class="bars" id="r-tipos"></div></div>
+    <div class="panel"><h2>Cuánto tardamos en vender</h2><details class="info"><summary aria-label="Explicación">ⓘ</summary><p>Días desde la compra hasta la venta, por marca.</p></details><div class="bars" id="r-dias"></div></div>
+    <details class="plg"><summary>⬇️ Descargar en Excel</summary>
+    <div class="row">
+      <button id="exp-compras">Compras y ventas</button>
+      <button id="exp-meses">Resultados por mes</button>
       <span class="meta">Se abren con Excel (Windows y Mac) o con Numbers (iPhone y Mac).</span>
     </div>
-    <div class="panel"><h2>Beneficio por mes</h2><p class="meta">Lo ganado con las ventas cuyo dinero llegó cada mes (precio de venta − gastos de la venta − lo que costó).</p><div class="bars" id="r-meses"></div></div>
-    <div class="panel"><h2>¿Qué marca nos deja más?</h2><p class="meta">Beneficio de lo ya cobrado por marca, y cuánto se gana por cada euro invertido (rentabilidad).</p><div class="bars" id="r-marcas"></div></div>
-    <div class="panel"><h2>Por tipo de prenda</h2><p class="meta">Beneficio y rentabilidad de lo ya cobrado por tipo.</p><div class="bars" id="r-tipos"></div></div>
-    <div class="panel"><h2>Cuánto tardamos en vender</h2><p class="meta">Días desde la compra hasta la venta, por marca.</p><div class="bars" id="r-dias"></div></div>
+    </details>
   </section>
 </main>
 
@@ -954,8 +970,8 @@ const sinRepartir = (v) => M.filter((m) => m !== v.cobrador && !v.pagos?.[m]);
 const haLlegado = (v) => v.llegado === undefined ? !sinRepartir(v).length : !!v.llegado;
 const beneficioDe = (c) => c.venta ? neto(c.venta) - coste(c) : null;
 const estadoDe = (c) => c.venta ? "vendida" : +c.objetivo ? "en_venta" : "sin_poner";
-const ESTADOS = [["", "Todas"], ["sin_poner", "Sin vender"], ["en_venta", "En venta"], ["vendida", "Vendidas"]];
-let filtroEstado = "", filtroCQ = "";
+const ESTADOS = [["", "Activas"], ["sin_poner", "Sin vender"], ["en_venta", "En venta"], ["vendida", "Vendidas"]];
+let filtroEstado = "", filtroCQ = "", verCerradas = false;
 // precio para no perder y para ganar algo, y lo que dice el mercado (lo que ve el bot) para esa marca y tipo
 function preciosSugeridos(c) {
   const min = Math.ceil(coste(c));
@@ -1154,30 +1170,41 @@ function pintarCompras() {
   const cobradas = vend.filter((c) => haLlegado(c.venta)), ben = cobradas.reduce((s, c) => s + beneficioDe(c), 0);
   const stock = compras.filter((c) => !c.venta);
   const est = estimadoStock(stock);
-  $("kpis").innerHTML = [
-    [eur(inv), `Invertido · ${compras.length} artículo${compras.length === 1 ? "" : "s"}`],
-    [eur(cobrado), porLlegar ? `Cobrado · ${sinCero(eur(porLlegar))} por llegar` : `Cobrado · ${nVentas(cobradas.length)}`],
+  const kpis = (l) => l.map(([b, s]) => `<div class="kpi"><b class="num">${b}</b><span>${s}</span></div>`).join("");
+  $("kpis").innerHTML = kpis([
     [sg(ben), `Ganado · ${sg(ben / 4)} cada uno`],
     [stock.length ? `${entero(est[0])} a ${entero(est[1])} €` : "—", `Estimado · ${stock.length} sin vender`],
-  ].map(([b, s]) => `<div class="kpi"><b class="num">${b}</b><span>${s}</span></div>`).join("");
+  ]);
+  $("kpis-mas").innerHTML = kpis([
+    [eur(inv), `Invertido · ${compras.length} artículo${compras.length === 1 ? "" : "s"}`],
+    [eur(cobrado), porLlegar ? `Cobrado · ${sinCero(eur(porLlegar))} por llegar` : `Cobrado · ${nVentas(cobradas.length)}`],
+  ]);
   pintarStockZ();
   if (!compras.length) { $("compras").innerHTML = `<div class="empty">Aún no habéis apuntado compras. Pulsa «Añadir compra», o «La compramos» en una oferta.</div>`; return; }
   const enCat = compras.filter((c) => !filtroCat || (filtroCat === "zapatillas") === esZ(c));
-  $("f-estado").innerHTML = ESTADOS.map(([k, n]) => `<button class="chip" data-est="${k}" aria-pressed="${filtroEstado === k}">${n} · ${k ? enCat.filter((c) => estadoDe(c) === k).length : enCat.length}</button>`).join("");
+  // cerradas: vendidas, con el dinero llegado y sin nada pendiente entre los cuatro. Van aparte, al final
+  const pend = partidas(), conPend = new Set(pend.map((p) => p.c.id)), cerrada = (c) => c.venta && haLlegado(c.venta) && !conPend.has(c.id);
+  const activas = enCat.filter((c) => !cerrada(c));
+  $("f-estado").innerHTML = ESTADOS.map(([k, n]) => `<button class="chip" data-est="${k}" aria-pressed="${filtroEstado === k}"><span>${n}</span> <b>${k ? activas.filter((c) => estadoDe(c) === k).length : activas.length}</b></button>`).join("");
   const q = filtroCQ.trim().toLowerCase();
-  const l = enCat.filter((c) => (!filtroEstado || estadoDe(c) === filtroEstado)
+  const pasan = enCat.filter((c) => (!filtroEstado || estadoDe(c) === filtroEstado)
       && (!q || [c.prenda, c.marca, c.talla, c.comprador, c.pedido?.nombre].some((x) => String(x || "").toLowerCase().includes(q))))
     .sort((a, b) => (b.creado || 0) - (a.creado || 0));
-  if (!l.length) { $("compras").innerHTML = `<div class="empty">No hay nada ${q ? "que coincida con la búsqueda" : "en esta sección todavía"}.</div>`; return; }
+  // al buscar salen todas, también las cerradas
+  const l = pasan.filter((c) => !cerrada(c)), cer = pasan.filter(cerrada), conCer = verCerradas || !!q;
+  const boton = cer.length && !q ? `<button type="button" class="ghost" id="ver-cer" aria-expanded="${verCerradas}">${verCerradas ? "Ocultar cerradas" : `Ver cerradas · ${cer.length}`}</button>` : "";
+  const vacio = l.length || (conCer && cer.length) ? "" : `<div class="empty">${q ? "No hay nada que coincida con la búsqueda." : cer.length ? "Todo cerrado: no queda nada pendiente." : "No hay nada en esta sección todavía."}</div>`;
   // lo que cada compra te toca a ti: − lo que debes, + lo que te deben
   const tuyo = new Map();
-  for (const p of partidas()) if (p.de === yo || p.a === yo) tuyo.set(p.c.id, (tuyo.get(p.c.id) || 0) + (p.a === yo ? p.n : -p.n));
-  $("compras").innerHTML = l.map((c) => { const ab = abiertos.has(c.id), mio = Math.round((tuyo.get(c.id) || 0) * 100) / 100;
+  for (const p of pend) if (p.de === yo || p.a === yo) tuyo.set(p.c.id, (tuyo.get(p.c.id) || 0) + (p.a === yo ? p.n : -p.n));
+  const tarjeta = (c) => { const ab = abiertos.has(c.id), mio = Math.round((tuyo.get(c.id) || 0) * 100) / 100;
     return `<article class="buy${brillo(c)}" data-c="${esc(c.id)}"><div class="ph">${foto(fotoDe(c))}</div>
       <div class="res"><div class="t">${nombrePrenda(c)}</div><div class="meta">${c.marca ? `${esc(c.marca)} · ` : ""}la pagó ${esc(c.comprador)} · ${sinCero(eur(coste(c)))}</div><div class="tags">${etiquetas(c, mio)}</div></div>
       <div class="pie">${siguientePaso(c)}<button type="button" class="ver" data-ver aria-expanded="${ab}">Detalles</button></div>
       <div class="det"${ab ? "" : " hidden"}>${detalles(c)}</div></article>`;
-  }).join("");
+  };
+  $("compras").innerHTML = vacio + l.map(tarjeta).join("") + boton + (conCer ? cer.map(tarjeta).join("") : "");
+  if ($("ver-cer")) $("ver-cer").onclick = () => { verCerradas = !verCerradas; pintarCompras(); };
 }
 // «Detalles» (o tocar la foto o el nombre) abre y cierra el resto de la información
 $("compras").addEventListener("click", (e) => {
@@ -1203,6 +1230,14 @@ $("compras").onclick = async (e) => {
 function conFecha(fechas, m, pagado) { const f = {...(fechas || {})}; if (pagado) f[m] = hoy(); else delete f[m]; return f; }
 $("f-estado").onclick = (e) => { const b = e.target.closest("[data-est]"); if (!b) return; filtroEstado = b.dataset.est; pintarCompras(); };
 $("f-cq").oninput = (e) => { filtroCQ = e.target.value; pintarCompras(); };
+// la 🔍 abre el buscador y el filtro de ropa o zapatillas; al cerrarla se quitan, para que nada quede filtrado sin verse
+$("b-buscar").onclick = () => {
+  const abrir = $("c-buscar").hidden;
+  $("c-buscar").hidden = !abrir; $("b-buscar").setAttribute("aria-expanded", abrir);
+  if (abrir) return $("f-cq").focus();
+  $("f-cq").value = filtroCQ = "";
+  $("f-cat").firstElementChild.click();
+};
 /* stock de zapatillas sin vender, por modelo y talla */
 function pintarStockZ() {
   const z = compras.filter((c) => esZ(c) && !c.venta);
@@ -1213,7 +1248,7 @@ function pintarStockZ() {
   const ts = [...tallas].sort((a, b) => parseFloat(a) - parseFloat(b));
   $("stock-z-tabla").innerHTML = `<table class="tabla"><thead><tr><th>Modelo</th>${ts.map((t) => `<th class="n">${esc(t)}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>
     ${Object.entries(modelos).sort().map(([k, porTalla]) => `<tr><td>${esc(k)}</td>${ts.map((t) => `<td class="n">${porTalla[t] || ""}</td>`).join("")}<td class="n"><b>${Object.values(porTalla).reduce((a, b) => a + b, 0)}</b></td></tr>`).join("")}
-    </tbody></table><p class="meta" style="margin:8px 0 0">${z.length} pares sin vender · ${eur(z.reduce((s, c) => s + coste(c), 0))} invertidos</p>`;
+    </tbody></table><p class="meta" style="margin:8px 0 0">${z.length} par${z.length === 1 ? "" : "es"} sin vender · ${eur(z.reduce((s, c) => s + coste(c), 0))} invertidos</p>`;
 }
 // «＋ Añadir compra» y «💸 Vender» preguntan primero qué (en vez de cinco botones)
 // cada ventana pone sus propios avisos en el formulario; al abrir otra se quitan los de la anterior
@@ -1442,7 +1477,7 @@ async function guardarAlertas(l) {
 $("f-alerta").onclick = async () => {
   const a = alertaDeFiltros();
   if (alertaVacia(a)) return aviso("Elige antes algún filtro (marca, talla, precio…): si no, te avisaría de todo.");
-  if (!misAvisos) return aviso("Primero activa tus avisos personales.", ["Ir a Ajustes", () => { abrirFiltros(false); $("ajustes").click(); }]);
+  if (!misAvisos) return aviso("Primero activa tus avisos personales.", ["Ir a Ajustes", () => { abrirFiltros(false); abrirAjustes("avisos"); }]);
   if (misAlertas.some((x) => textoAlerta(x) === textoAlerta(a))) return aviso("Ya tienes esa alerta.");
   if (misAlertas.length >= MAX_ALERTAS) return aviso(`Como mucho ${MAX_ALERTAS} alertas: borra alguna en ⚙️ Ajustes.`);
   if (await guardarAlertas([...misAlertas, a])) aviso(`🔔 Te avisaré de: ${textoAlerta(a)}`);
@@ -1627,6 +1662,11 @@ function parejas() {
   return out;
 }
 const deudas = () => parejas().filter((x) => x.n > 0);
+// los apartados plegables que se repintan recuerdan si estaban abiertos
+const desplegados = new Set();
+const plegable = (k) => `data-i="${esc(k)}"${desplegados.has(k) ? " open" : ""}`;
+document.addEventListener("toggle", (e) => { const k = e.target.dataset?.i; if (k) e.target.open ? desplegados.add(k) : desplegados.delete(k); }, true);
+const info = (k, t) => `<details class="info" ${plegable("info-" + k)}><summary aria-label="Explicación">ⓘ</summary>${t}</details>`;
 const elegidas = new Set();        // partidas marcadas para pagar (por su clave), para que no se pierdan al volver a pintar
 const paresAbiertos = new Map();   // qué parejas se han desplegado o plegado a mano
 const clavePar = (x) => M.filter((m) => m === x.de || m === x.a).join("|");
@@ -1651,13 +1691,18 @@ function tarjetaPar(x) {
 function pintarCuentas() {
   const pares = parejas(), saldo = Object.fromEntries(M.map((m) => [m, 0]));
   pares.forEach((x) => { saldo[x.de] -= x.n; saldo[x.a] += x.n; });
-  $("saldos").innerHTML = M.map((m) => `<div><span class="meta">${m}${m === yo ? " (tú)" : ""}</span><b class="${saldo[m] > 0.004 ? "pos" : saldo[m] < -0.004 ? "neg" : ""}">${Math.abs(saldo[m]) < 0.005 ? "En paz" : saldo[m] > 0 ? "Le deben " + eur(saldo[m]) : "Debe " + eur(-saldo[m])}</b></div>`).join("");
+  const quieto = (m) => Math.abs(saldo[m]) < 0.005, color = (m) => quieto(m) ? "" : saldo[m] > 0 ? "pos" : "neg";
+  $("saldos").innerHTML = (M.includes(yo) ? `<div class="yo"><b class="${color(yo)}">${quieto(yo) ? "Estás en paz" : saldo[yo] > 0 ? `Te deben ${eur(saldo[yo])}` : `Debes ${eur(-saldo[yo])}`}</b></div>` : "")
+    + M.filter((m) => m !== yo).map((m) => `<div><span class="meta">${m}</span><b class="${color(m)}">${quieto(m) ? "En paz" : saldo[m] > 0 ? `Le deben <span>${eur(saldo[m])}</span>` : `Debe <span>${eur(-saldo[m])}</span>`}</b></div>`).join("");
   const vivas = new Set(pares.flatMap((x) => x.l.map((p) => p.k)));
   for (const k of [...elegidas]) if (!vivas.has(k)) elegidas.delete(k);
-  // primero lo tuyo; después, de más a menos
-  const mia = (x) => x.de === yo || x.a === yo ? 0 : 1;
-  $("deudas").innerHTML = pares.length ? pares.sort((a, b) => mia(a) - mia(b) || b.n - a.n).map(tarjetaPar).join("")
-    : `<div class="empty">Nadie debe nada a nadie.</div>`;
+  // lo tuyo, a la vista; lo que hay entre los otros, plegado
+  const mia = (x) => x.de === yo || x.a === yo;
+  pares.sort((a, b) => b.n - a.n);
+  const mias = pares.filter(mia), otras = pares.filter((x) => !mia(x));
+  $("deudas").innerHTML = !pares.length ? `<div class="empty">Nadie debe nada a nadie.</div>`
+    : (mias.map(tarjetaPar).join("") || `<div class="empty">No debes nada ni te deben nada.</div>`)
+      + (otras.length ? `<details class="plg" ${plegable("otros")}><summary>Entre los otros <span class="meta">· ${otras.length} pendiente${otras.length === 1 ? "" : "s"}</span></summary><div class="list">${otras.map(tarjetaPar).join("")}</div></details>` : "");
   pintarDinero();
   pintarHistorial();
 }
@@ -1774,17 +1819,16 @@ function estadoDac7(v) {
 function pintarHacienda() {
   const anio = new Date().getFullYear();
   const barra = (lab, x, max, txt) => `<div class="dac-b"><span>${lab}</span><span class="barra-f"><i style="width:${Math.min(100, x / max * 100).toFixed(1)}%"></i></span><span>${txt}</span></div>`;
-  $("r-hacienda").innerHTML = `<h2>🧾 Hacienda: ventas de ${anio} por cuenta de Vinted</h2>
-    <p class="meta" style="margin-top:0">Vinted informa a Hacienda de quien en un año llega a <b>${DAC7_VENTAS} ventas</b> o cobra <b>más de ${DAC7_TXT}</b> (basta una de las dos).
+  $("r-hacienda").innerHTML = `<h2>🧾 Hacienda ${anio}</h2>${info("hacienda", `<p>Vinted informa a Hacienda de quien en un año llega a <b>${DAC7_VENTAS} ventas</b> o cobra <b>más de ${DAC7_TXT}</b> (basta una de las dos).
     Cuenta cada venta para quien la cobró, más lo que vende de lo suyo si tiene el perfil de Vinted enlazado.</p>
+    <p>Que Vinted informe no significa por sí solo pagar más: lo que se declara es el beneficio. Comprar para revender puede considerarse una actividad con beneficio, así que si alguno se acerca, conviene preguntar a un asesor. Lo vendido fuera de la web o antes de enlazar el perfil no se cuenta aquí.</p>`)}
     <div class="dac">${M.map((m) => {
       const v = ventasDelAnio(m, anio), e = estadoDac7(v);
-      const txt = {lejos: "✓ Lejos del límite", cerca: "⚠️ Cerca del límite", pasa: "📋 Vinted informará a Hacienda"}[e];
-      return `<div class="dac-p ${e}"><div class="cab"><b>${esc(m)}${m === yo ? " (tú)" : ""}</b><span class="estado">${txt}</span></div>
-        ${barra("Ventas", v.n, DAC7_VENTAS, `${v.n} de ${DAC7_VENTAS}`)}${barra("Cobrado", v.euros, DAC7_EUROS, `${eur(v.euros)} de ${DAC7_TXT}`)}
-        ${v.suyo ? `<span class="meta">${v.grupo} del grupo y ${v.suyo} suya${v.suyo === 1 ? "" : "s"}</span>` : ""}</div>`;
-    }).join("")}</div>
-    <p class="meta" style="margin-bottom:0">Que Vinted informe no significa por sí solo pagar más: lo que se declara es el beneficio. Comprar para revender puede considerarse una actividad con beneficio, así que si alguno se acerca, conviene preguntar a un asesor. Lo vendido fuera de la web o antes de enlazar el perfil no se cuenta aquí.</p>`;
+      const txt = {lejos: "✓ Lejos del límite", cerca: "⚠️ Cerca del límite", pasa: "📋 Vinted informará"}[e];
+      return `<details class="dac-p ${e}" ${plegable("dac-" + m)}><summary><b>${esc(m)}${m === yo ? " (tú)" : ""}</b><span class="estado">${txt}</span></summary>
+        <div>${barra("Ventas", v.n, DAC7_VENTAS, `${v.n} de ${DAC7_VENTAS}`)}${barra("Cobrado", v.euros, DAC7_EUROS, `${eur(v.euros)} de ${DAC7_TXT}`)}
+        ${v.suyo ? `<span class="meta">${v.grupo} del grupo y ${v.suyo} suya${v.suyo === 1 ? "" : "s"}</span>` : ""}</div></details>`;
+    }).join("")}</div>`;
 }
 function pintarResultados() {
   pintarHacienda();
@@ -1801,19 +1845,19 @@ function pintarResultados() {
   const est = estimadoStock(stock), conDatos = stock.filter((c) => +c.objetivo || c.reventa).length;
   $("r-ganancias").innerHTML = `<h2>💰 Lo que hemos ganado</h2>
     <div class="kpis hero">
-      <div class="kpi"><b class="${cl(ben)}">${sg(ben)}</b><span>Ganancia total del grupo</span></div>
-      <div class="kpi"><b class="${cl(ben)}">${sg(ben / 4)}</b><span>Para cada uno (los cuatro ganáis lo mismo)</span></div>
-      <div class="kpi"><b class="${cl(benMes)}">${sg(benMes)}</b><span>Con el dinero llegado este mes · ${sg(benMes / 4)} cada uno</span></div>
+      <div class="kpi"><b class="${cl(ben)}">${sg(ben)}</b><span>Entre los cuatro</span></div>
+      <div class="kpi"><b class="${cl(ben)}">${sg(ben / 4)}</b><span>Cada uno</span></div>
+      <div class="kpi"><b class="${cl(benMes)}">${sg(benMes)}</b><span>Este mes · ${sg(benMes / 4)} cada uno</span></div>
     </div>
-    <p class="meta">${vend.length ? `Sale de ${vend.length} venta${vend.length === 1 ? "" : "s"}: vendidas por ${eur(vendidoPor)} − ${eur(gastosV)} de gastos de venta − ${eur(invV)} que costaron = <b class="${cl(ben)}">${sg(ben)}</b>.`
+    ${porLlegar.length ? `<p class="meta" style="margin:0">⏳ Falta por contar ${nVentas(porLlegar.length)}: el dinero aún no ha llegado.</p>` : ""}
+    ${info("ganancias", `<p>Solo cuentan las ventas cuyo dinero ha llegado. Cuando marquéis que llega el de una venta, se suma sola.</p><p>${vend.length ? `Sale de ${vend.length} venta${vend.length === 1 ? "" : "s"}: vendidas por ${eur(vendidoPor)} − ${eur(gastosV)} de gastos de venta − ${eur(invV)} que costaron = <b class="${cl(ben)}">${sg(ben)}</b>.`
       : vendidas.length ? "Todavía no ha llegado el dinero de ninguna venta." : "Todavía no habéis vendido nada: la ganancia empieza a contar con la primera venta."}</p>
-    ${porLlegar.length ? `<p class="meta">⏳ ${porLlegar.length === 1 ? "Hay 1 venta" : `Hay ${porLlegar.length} ventas`} sin contar: se sumará${porLlegar.length === 1 ? "" : "n"} cuando marquéis en Cuentas que ha llegado el dinero.</p>` : ""}
-    ${stock.length ? `<p class="meta">Aún quedan ${stock.length} sin vender, que costaron ${eur(enStock)} (${eur(enStock / 4)} cada uno). Ese dinero vuelve cuando se vendan${conDatos
-      ? `; con el precio puesto o el de mercado de ${conDatos === stock.length ? "todas" : `${conDatos} de ellas`}, se ganaría entre ${sg(est[0])} y ${sg(est[1])} más (${sg(est[0] / 4)} a ${sg(est[1] / 4)} cada uno)` : ""}.</p>` : ""}`;
+      ${stock.length ? `<p>Aún quedan ${stock.length} sin vender, que costaron ${eur(enStock)} (${eur(enStock / 4)} cada uno). Ese dinero vuelve cuando se vendan${conDatos
+      ? `; con el precio puesto o el de mercado de ${conDatos === stock.length ? "todas" : `${conDatos} de ellas`}, se ganaría entre ${sg(est[0])} y ${sg(est[1])} más (${sg(est[0] / 4)} a ${sg(est[1] / 4)} cada uno)` : ""}.</p>` : ""}`)}`;
   $("r-kpis").innerHTML = [
-    [invV ? pct(ben / invV * 100) : "—", "Rentabilidad (beneficio ÷ lo invertido en lo vendido)", ""],
-    [ds.length ? Math.round(ds.reduce((s, d) => s + d, 0) / ds.length) + " días" : "—", "Tardamos de media en vender", ""],
-    [String(parados), `Prendas que llevan ${DIAS_PARADA} días o más sin venderse`, parados ? "neg" : ""],
+    [invV ? pct(ben / invV * 100) : "—", "Rentabilidad", ""],
+    [ds.length ? Math.round(ds.reduce((s, d) => s + d, 0) / ds.length) + " días" : "—", "De media en vender", ""],
+    [String(parados), `Llevan ${DIAS_PARADA} días o más sin vender`, parados ? "neg" : ""],
   ].map(([v, t, c]) => `<div class="kpi"><b class="${c}">${v}</b><span>${t}</span></div>`).join("");
   // por mes: los últimos 12 meses con ventas o compras
   barras("r-meses", resumenMeses().filter((x) => x.ventas).slice(-12).map((x) => ({lab: NOMBRE_MES(x.mes), v: x.beneficio, t: `${x.ventas} vendida${x.ventas === 1 ? "" : "s"}`})),
@@ -1832,11 +1876,11 @@ function pintarResultados() {
   const enPaz = (ben - enCurso) / 4;  // dinero llegado de ventas − todo lo comprado, entre cuatro
   $("r-personas-nota").innerHTML = `Los cuatro ganáis lo mismo (<b class="${cl(ben)}">${sg(ben / 4)}</b> cada uno). Esta tabla no es la ganancia: dice quién ha pagado al comprar, quién ha recibido el dinero al vender y lo que le falta a cada uno para quedar en paz (lo mismo que en Cuentas).`
     + (enCurso ? ` Al quedar en paz, cada uno llevaría ${sg(enPaz)}: la ganancia menos su parte de lo que aún no se ha vendido o cobrado (${eur(enCurso / 4)}).` : "");
-  $("r-personas").innerHTML = `<table class="tabla"><thead><tr><th>Quién</th><th class="n">Pagó al comprar</th><th class="n">Recibió de ventas</th><th class="n">Pendiente</th></tr></thead><tbody>${M.map((m) => {
+  $("r-personas").innerHTML = `<table class="tabla"><thead><tr><th>Quién</th><th class="n">Pagó</th><th class="n">Recibió</th><th class="n">Pendiente</th></tr></thead><tbody>${M.map((m) => {
     const pago = compras.filter((c) => c.comprador === m).reduce((s, c) => s + coste(c), 0);
     const recibio = vend.filter((c) => c.venta.cobrador === m && haLlegado(c.venta)).reduce((s, c) => s + neto(c.venta), 0);
     const p = saldo[m];
-    return `<tr><td><b>${esc(m)}</b>${m === yo ? " (tú)" : ""}</td><td class="n">${eur(pago)}</td><td class="n">${eur(recibio)}</td><td class="n ${p > 0.004 ? "pos" : p < -0.004 ? "neg" : ""}">${Math.abs(p) < 0.005 ? "En paz" : p > 0 ? "Le deben " + eur(p) : "Debe " + eur(-p)}</td></tr>`;
+    return `<tr><td><b>${esc(m)}</b>${m === yo ? " (tú)" : ""}</td><td class="n">${eur(pago)}</td><td class="n">${eur(recibio)}</td><td class="n ${p > 0.004 ? "pos" : p < -0.004 ? "neg" : ""}">${Math.abs(p) < 0.005 ? "En paz" : p > 0 ? `Le deben <span>${eur(p)}</span>` : `Debe <span>${eur(-p)}</span>`}</td></tr>`;
   }).join("")}</tbody></table>`;
 }
 
@@ -1998,8 +2042,7 @@ const recargarProductos = () => { clearTimeout(recarga); recarga = setTimeout(ca
 // ¿se está usando ya como app instalada (desde el icono de la pantalla de inicio o del Dock)?
 const instalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const INSTALAR = `<h3 style="margin-top:8px">📲 Tener la web como app</h3>
-    <p class="meta" style="margin:0">Se abre a pantalla completa, con su icono, y no hay que buscar el enlace.</p>
+const INSTALAR = `<p class="meta" style="margin:0">Se abre a pantalla completa, con su icono, y no hay que buscar el enlace.</p>
     <ul class="meta" style="margin:0;padding-left:18px">
       <li><b>iPhone:</b> ábrela en <b>Safari</b> → botón Compartir (el cuadrado con la flecha) → «Añadir a pantalla de inicio».</li>
       <li><b>Mac:</b> en <b>Safari</b> → menú Archivo → «Añadir al Dock».</li>
@@ -2010,36 +2053,37 @@ const INSTALAR = `<h3 style="margin-top:8px">📲 Tener la web como app</h3>
 function ponerTema() { const t = store.get("tema", ""); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
 ponerTema();
 let arrancada = false, usuario = null;
-$("ajustes").onclick = () => {
+// cada apartado se abre al tocarlo, de uno en uno; «cual» es el que sale ya abierto
+function abrirAjustes(cual = "") {
   limpiarDlg();
+  const parte = (k, t, dentro) => `<details class="plg aj" name="ajustes"${k === cual ? " open" : ""}><summary>${t}</summary><div>${dentro}</div></details>`;
   $("fm").innerHTML = `<h3>⚙️ Ajustes</h3>
-    <p class="meta" style="margin:0">Has entrado como <b>${esc(usuario?.email || "")}</b></p>
-    <p class="meta" style="margin:0">Eres <b>${esc(yo)}</b>. Va unido a tu cuenta y no se puede cambiar.</p>
-    <label>Tu perfil de Vinted<span class="row" style="gap:6px;flex-wrap:nowrap"><input id="a-vinted" type="url" inputmode="url" placeholder="https://www.vinted.es/member/…" value="${esc(perfiles[yo] || "")}" style="flex:1"><button type="button" id="a-vguardar">Guardar</button></span></label>
-    <p class="meta" id="a-vmsg" style="margin:-6px 0 0">En Vinted: tu perfil → Compartir → Copiar enlace. Solo se lee lo que cualquiera ve en tu perfil; sin contraseñas.</p>
-    ${calendario?.url ? `<label>📅 Calendario del grupo</label>
-    <p class="meta" style="margin:-6px 0 0">Ventas por enviar (con el último día que da Vinted) y compras que deberían llegar, en el calendario de tu móvil. Se actualiza solo.</p>
-    <div class="row" style="gap:8px"><a class="boton" href="${esc(calendario.url.replace(/^https:/, "webcal:"))}">📅 Añadir a mi calendario</a><button type="button" id="a-ccop">Copiar enlace</button></div>
-    <p class="meta" style="margin:0">iPhone: pulsa «Añadir» y luego «Suscribirse». Google Calendar (Android): en el ordenador, «Otros calendarios → Desde URL» y pega el enlace.</p>` : ""}
-    <label>Tus avisos personales</label>
-    <p class="meta" style="margin:-6px 0 0" id="a-pmsg">${misAvisos
+    <p class="meta" style="margin:0"><b>${esc(yo)}</b> · ${esc(usuario?.email || "")}</p>
+    ${parte("vinted", "👕 Tu perfil de Vinted", `<label>Enlace de tu perfil<span class="row" style="gap:6px;flex-wrap:nowrap"><input id="a-vinted" type="url" inputmode="url" placeholder="https://www.vinted.es/member/…" value="${esc(perfiles[yo] || "")}" style="flex:1"><button type="button" id="a-vguardar">Guardar</button></span></label>
+    <p class="meta" id="a-vmsg" style="margin:-6px 0 0">En Vinted: tu perfil → Compartir → Copiar enlace. Solo se lee lo que cualquiera ve en tu perfil; sin contraseñas.</p>`)}
+    ${parte("avisos", "🔔 Avisos y alertas", `<b>Tus avisos personales</b>
+    <p class="meta" style="margin:0" id="a-pmsg">${misAvisos
       ? `Activados. En la app <b>ntfy</b>, suscríbete también a este tema (es solo tuyo): <code style="user-select:all">${esc(misAvisos)}</code>. Los domingos te llega lo que debes y lo que te deben.`
       : "Los domingos te llega al móvil lo que debes y lo que te deben. Necesita la app gratuita <b>ntfy</b>."}</p>
-    <label>Tus alertas</label>
-    <div id="a-alertas" style="display:grid;gap:6px;margin-top:-6px">${listaAlertas()}</div>
     <div class="row" style="gap:8px"><button type="button" id="a-pact">${misAvisos ? "Desactivar mis avisos" : "📲 Activar mis avisos"}</button>${misAvisos ? `<button type="button" id="a-pcop">Copiar tema</button>` : ""}</div>
-    <div class="row" style="gap:8px">${avisos?.tema ? `<button type="button" id="a-avisos">📲 Avisos en el móvil</button>` : ""}<button type="button" id="a-salir">Cerrar sesión</button></div>
-    <label>Aspecto<select id="a-tema"><option value="">Automático (como el móvil)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
-    ${instalada() ? `<p class="meta" style="margin:0">✅ Estás usando la web como app.</p>` : INSTALAR}
-    <h3 style="margin-top:8px">Cambiar contraseña</h3>
-    <label>Contraseña nueva<input id="a-p1" type="password" autocomplete="new-password" minlength="8"></label>
+    <b>Tus alertas</b>
+    <div id="a-alertas" style="display:grid;gap:6px">${listaAlertas()}</div>
+    ${avisos?.tema ? `<div class="row"><button type="button" id="a-avisos">📲 Avisos del grupo</button></div>` : ""}`)}
+    ${calendario?.url ? parte("calendario", "📅 Calendario del grupo", `<p class="meta" style="margin:0">Ventas por enviar (con el último día que da Vinted) y compras que deberían llegar, en el calendario de tu móvil. Se actualiza solo.</p>
+    <div class="row" style="gap:8px"><a class="boton" href="${esc(calendario.url.replace(/^https:/, "webcal:"))}">📅 Añadir a mi calendario</a><button type="button" id="a-ccop">Copiar enlace</button></div>
+    <p class="meta" style="margin:0">iPhone: pulsa «Añadir» y luego «Suscribirse». Google Calendar (Android): en el ordenador, «Otros calendarios → Desde URL» y pega el enlace.</p>`) : ""}
+    ${parte("aspecto", "🎨 Aspecto", `<label>Colores<select id="a-tema"><option value="">Automático (como el móvil)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>`)}
+    ${parte("app", "📲 Tener la web como app", instalada() ? `<p class="meta" style="margin:0">✅ Estás usando la web como app.</p>` : INSTALAR)}
+    ${parte("clave", "🔒 Cambiar contraseña", `<label>Contraseña nueva<input id="a-p1" type="password" autocomplete="new-password" minlength="8"></label>
     <label>Repítela<input id="a-p2" type="password" autocomplete="new-password" minlength="8"></label>
     <p id="a-err" class="neg" style="margin:0" hidden></p>
-    <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="a-no">Cerrar</button><button class="pri">Cambiar contraseña</button></div>`;
+    <div class="row" style="justify-content:flex-end"><button class="pri" formnovalidate>Cambiar contraseña</button></div>`)}
+    <div class="row" style="justify-content:space-between"><button type="button" class="ghost" id="a-salir">Cerrar sesión</button><button type="button" id="a-no">Cerrar</button></div>`;
   $("dlg").showModal();
   $("a-no").onclick = () => $("dlg").close();
   $("a-salir").onclick = () => $("salir").click();
   if ($("a-avisos")) $("a-avisos").onclick = () => { $("dlg").close(); $("b-avisos").click(); };
+  $("a-vinted").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("a-vguardar").click(); } };
   $("a-vguardar").onclick = async () => {
     const t = $("a-vinted").value.trim(), m = t.match(/\/member\/(\d+)/) || t.match(/^(\d+)$/);
     if (t && !m) { $("a-vmsg").textContent = "Ese enlace no es de un perfil. Debe ser algo como https://www.vinted.es/member/12345-tunombre"; return; }
@@ -2056,7 +2100,7 @@ $("ajustes").onclick = () => {
     if (!misAvisos) { const r = crypto.getRandomValues(new Uint8Array(9)); tema = `chollos-${yo.toLowerCase()}-` + [...r].map((b) => b.toString(36).padStart(2, "0")).join("").slice(0, 14); }
     const {error} = await sb.from("perfiles").upsert({nombre: yo, avisos: tema, actualizado: new Date().toISOString()});
     if (error) { $("a-pmsg").textContent = /avisos/.test(error.message) ? "Aún no está preparado en la base de datos (falta web/sql/7_avisos_personales.sql)." : "No se pudo guardar: " + error.message; return; }
-    misAvisos = tema || ""; $("dlg").close(); $("ajustes").click();
+    misAvisos = tema || ""; $("dlg").close(); abrirAjustes("avisos");
     if (tema) aviso("Avisos activados: suscríbete al tema en la app ntfy");
   };
   $("a-alertas").onclick = async (e) => {
@@ -2078,7 +2122,8 @@ $("ajustes").onclick = () => {
     usuario = data.user; $("dlg").close();
     aviso("Contraseña cambiada");
   };
-};
+}
+$("ajustes").onclick = () => abrirAjustes();
 async function arrancar() {
   if (arrancada) return; arrancada = true;
   $("login").hidden = true; document.querySelector("header.top").hidden = false; document.querySelector("main").hidden = false;
