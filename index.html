@@ -94,6 +94,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 @media(min-width:701px){.buy{grid-template-columns:72px minmax(0,1fr) auto!important;align-items:center}.buy .pie{grid-column:3}.buy .pie button{flex:0 0 auto}.det{grid-template-columns:1fr 1fr;gap:14px 28px;align-items:start}.det .act{grid-column:1/-1}.det .act a,.det .act button{flex:0 0 auto}}
 .buy{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
 .buy .ph{aspect-ratio:3/4;border-radius:10px;overflow:hidden}
+.socios{border:1px solid var(--line, #8884);border-radius:10px;padding:8px 10px;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.socios legend{padding:0 4px;font-weight:600}
+.socios label{display:flex;align-items:center;gap:6px;flex-direction:row;margin:0}
+.socios input{width:20px;height:20px;min-height:0;flex:none}
+.socios button{margin-left:auto;padding:4px 10px;min-height:0}
 .pays{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pay{min-height:36px;font-size:13px;padding:4px 10px;border-radius:999px}
 .pay.si{background:color-mix(in srgb,var(--ok) 16%,var(--card));border-color:var(--ok)}
@@ -448,9 +453,9 @@ dialog[open]::backdrop{animation:fundido .24s ease-out}
   </section>
   <section id="v-cuentas" hidden>
     <div class="who" id="saldos"></div>
-    <div class="tit"><h2>Quién debe a quién</h2><details class="info"><summary aria-label="Explicación">ⓘ</summary><p>Las deudas se compensan: si Juanma te debe 5 € y tú le debes 8 €, aquí solo verás que tú le debes 3 €. Cuando alguien compra, los otros tres le deben su parte; cuando le llega el dinero de una venta, debe su parte a los otros tres. Marca las prendas que queráis pagar ahora, o no marques ninguna para pagarlo todo. Si al vender hubo gastos (envío, embalaje…), quien cobra reparte lo que queda después de pagarlos.</p></details></div>
+    <div class="tit"><h2>Quién debe a quién</h2><details class="info"><summary aria-label="Explicación">ⓘ</summary><p>Las deudas se compensan: si Juanma te debe 5 € y tú le debes 8 €, aquí solo verás que tú le debes 3 €. Cuando alguien compra, los demás socios de esa compra le deben su parte; cuando le llega el dinero de una venta, debe su parte a los demás. Marca las prendas que queráis pagar ahora, o no marques ninguna para pagarlo todo. Si al vender hubo gastos (envío, embalaje…), quien cobra reparte lo que queda después de pagarlos.</p></details></div>
     <div class="list" id="deudas"></div>
-    <div class="tit"><h2>Dinero de las ventas</h2><details class="info"><summary aria-label="Explicación">ⓘ</summary><p>Vinted no da el dinero hasta que el comprador recibe la prenda. Mientras está «por llegar» no cuenta en las deudas; al pulsar «Ha llegado», la venta pasa a «Ventas cerradas» y quien la cobró pasa a deber su parte a los otros tres.</p></details></div>
+    <div class="tit"><h2>Dinero de las ventas</h2><details class="info"><summary aria-label="Explicación">ⓘ</summary><p>Vinted no da el dinero hasta que el comprador recibe la prenda. Mientras está «por llegar» no cuenta en las deudas; al pulsar «Ha llegado», la venta pasa a «Ventas cerradas» y quien la cobró pasa a deber su parte a los demás.</p></details></div>
     <div class="list" id="dinero"></div>
     <div class="tit"><h2>Ventas cerradas</h2></div>
     <div class="list" id="cerradas"></div>
@@ -484,7 +489,12 @@ dialog[open]::backdrop{animation:fundido .24s ease-out}
 <script src="config.js"></script>
 <script>
 {
-const M = ["Javi", "Juanma", "Terri", "Fonsi"];
+// los socios. Cada compra guarda entre quiénes se reparte (c.socios); las de antes de entrar Mopri no lo llevan
+// y siguen siendo de los cuatro de siempre (igual en bot/recordatorios.py)
+const FUNDADORES = ["Javi", "Juanma", "Terri", "Fonsi"];
+const M = [...FUNDADORES, "Mopri"];
+const sociosDe = (c) => Array.isArray(c?.socios) && c.socios.length ? c.socios.filter((m) => M.includes(m)) : FUNDADORES;
+const nS = (c) => sociosDe(c).length || 1;
 const MARCAS = [["Scuffers","#1d8a4e"],["Nude Project","#0f8f8a"],["Eme Studios","#b58a00"],["Yuxus","#7b3fc4"],["Twojeys","#d1338a"],["Fake Gods","#e0670f"],["Cold Culture","#6b5b4b"]];
 const MARCAS_Z = [["Adidas","#1c1c1c"],["New Balance","#9a2f2f"],["Nike","#e2552d"],["Otra marca","#5a6b78"]];
 const MODELOS_Z = ["Samba OG","Spezial","Gazelle","Gazelle Indoor","Campus","550","530","9060","2002R","1906R","Air Force 1","Dunk Low","Air Max"];
@@ -962,11 +972,24 @@ const fotoDe = (c) => c.foto || c.anuncio?.fotos?.[0] || (typeof anuncioDe === "
 // lo que queda de una venta después de pagar sus gastos (envío, embalaje…): es lo que se reparte
 const neto = (v) => (+v?.precio || 0) - (+v?.gastos || 0);
 // la parte de cada uno, en céntimos justos: así lo que se ve en cada prenda suma exactamente el total
-// (igual en bot/recordatorios.py). El céntimo que no se puede partir entre cuatro se lo queda quien pagó o cobró.
-const cuarto = (total) => Math.round(Math.round(total * 100) / 4) / 100;
+// (igual en bot/recordatorios.py). El céntimo que no se puede partir se lo queda quien pagó o cobró.
+const parteDe = (c, total) => Math.round(Math.round(total * 100) / nS(c)) / 100;
+// lo que le toca a cada socio de una lista de compras: {nombre: euros}; f(c) = el dinero de esa compra
+const partesDe = (lista, f) => {
+  const p = Object.fromEntries(M.map((m) => [m, 0]));
+  for (const c of lista) { const x = (+f(c) || 0) / nS(c); for (const m of sociosDe(c)) p[m] += x; }
+  return p;
+};
+// «+10,00 € cada uno», o si no a todos les toca lo mismo: «+10,00 € Javi, Juanma… · +2,00 € Mopri» (sin los que no tienen nada)
+const textoPartes = (p, fmt = sg) => {
+  const g = new Map();
+  for (const m of M) { const k = Math.round(p[m] * 100); if (!k && M.some((o) => Math.round(p[o] * 100))) continue; g.set(k, [...(g.get(k) || []), m]); }
+  const l = [...g.entries()];
+  return l.length === 1 && l[0][1].length === M.length ? `${fmt(l[0][0] / 100)} cada uno` : l.map(([k, ms]) => `${fmt(k / 100)} ${yJunto(ms)}`).join(" · ");
+};
 // ¿ha llegado ya el dinero de la venta? venta.llegado = fecha en que llegó, o null si aún no.
 // Las ventas de antes de existir esto no lo llevan: solo cuentan como llegadas si ya se repartió todo (igual en el bot).
-const sinRepartir = (v) => M.filter((m) => m !== v.cobrador && !v.pagos?.[m]);
+const sinRepartir = (v, c) => sociosDe(c).filter((m) => m !== v.cobrador && !v.pagos?.[m]);
 const haLlegado = (v) => v.llegado === undefined ? !sinRepartir(v).length : !!v.llegado;
 const beneficioDe = (c) => c.venta ? neto(c.venta) - coste(c) : null;
 const estadoDe = (c) => c.venta ? "vendida" : +c.objetivo ? "en_venta" : "sin_poner";
@@ -987,7 +1010,7 @@ function estimadoStock(stock) {
   }, [0, 0]);
 }
 const abiertos = new Set();  // las compras con «Detalles» abierto, para que no se cierren al volver a pintar
-const yJunto = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0] || "";
+function yJunto(l) { return l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0] || ""; }
 // enlaza cada compra con su anuncio en Vinted (por el enlace «nuestro anuncio»)
 const idAnuncio = (u) => (String(u || "").match(/\/items\/(\d+)/) || [])[1] || "";
 const anuncioDe = (c) => { const i = idAnuncio(c.url_venta); return i ? armario.find((x) => String(x.id) === i) : null; };
@@ -1124,18 +1147,18 @@ function detalles(c) {
   const v = c.venta, id = esc(c.id), u = enlace(c.url), nuestro = enlace(c.url_venta), d = dias(c.fecha, v?.fecha), nDias = (n) => `${n} día${n === 1 ? "" : "s"}`;
   const fila = (t, x) => x ? `<div><dt>${t}</dt><dd>${x}</dd></div>` : "";
   const parte = (t, dentro) => `<section><h4>${t}</h4>${dentro}</section>`;
-  const pagos = (quien, l, dato, txt) => `<div class="pays">${M.filter((m) => m !== quien).map((m) => `<button type="button" class="pay ${l?.[m] ? "si" : "no"}" data-${dato}="${id}" data-m="${m}">${l?.[m] ? `✓ ${m}` : txt(m)}</button>`).join("")}</div>`;
+  const pagos = (quien, l, dato, txt) => `<div class="pays">${sociosDe(c).filter((m) => m !== quien).map((m) => `<button type="button" class="pay ${l?.[m] ? "si" : "no"}" data-${dato}="${id}" data-m="${m}">${l?.[m] ? `✓ ${m}` : txt(m)}</button>`).join("")}</div>`;
   const compra = parte("Compra", `<dl>${fila("La pagó", esc(c.comprador))}${fila("Costó", eur(coste(c)) + (+c.gastos ? ` <span class="meta">(${eur(c.precio)} + ${eur(c.gastos)} de gastos)</span>` : ""))}
-    ${fila("Cada uno", eur(cuarto(coste(c))))}${fila("Fecha", esc(fechaES(c.fecha)))}${fila("Pedido", esc(c.pedido?.nombre || ""))}${fila("Recibida", c.recibida ? esc(fechaES(c.recibida)) : !v && d !== null && d <= 45 ? `<button type="button" data-recib="${id}">Marcar recibida</button>` : "")}</dl>
-    <p class="meta">Pagos a ${esc(c.comprador)} (toca para marcar)</p>${pagos(c.comprador, c.pagos, "pay", (m) => `${m} debe ${eur(cuarto(coste(c)))}`)}`);
+    ${fila("Cada uno", eur(parteDe(c, coste(c))) + (nS(c) !== M.length ? ` <span class="meta">(entre ${esc(yJunto(sociosDe(c)))})</span>` : ""))}${fila("Fecha", esc(fechaES(c.fecha)))}${fila("Pedido", esc(c.pedido?.nombre || ""))}${fila("Recibida", c.recibida ? esc(fechaES(c.recibida)) : !v && d !== null && d <= 45 ? `<button type="button" data-recib="${id}">Marcar recibida</button>` : "")}</dl>
+    <p class="meta">Pagos a ${esc(c.comprador)} (toca para marcar)</p>${pagos(c.comprador, c.pagos, "pay", (m) => `${m} debe ${eur(parteDe(c, coste(c)))}`)}`);
   let venta;
   if (v) {
     const b = beneficioDe(c), si = haLlegado(v);
     venta = parte("Venta", `<dl>${fila("Vendida por", eur(v.precio) + (+v.gastos ? ` <span class="meta">− ${eur(v.gastos)} de gastos</span>` : ""))}${fila("La subisteis por", v.precio_subido && v.precio_subido !== v.precio ? eur(v.precio_subido) : "")}
-      ${fila("Beneficio", `<b class="${b >= 0 ? "pos" : "neg"}">${sg(b)}</b> <span class="meta">(${sg(b / 4)} cada uno)</span>`)}${fila(si ? "La cobró" : "La cobra", esc(v.cobrador))}
+      ${fila("Beneficio", `<b class="${b >= 0 ? "pos" : "neg"}">${sg(b)}</b> <span class="meta">(${sg(b / nS(c))} cada uno)</span>`)}${fila(si ? "La cobró" : "La cobra", esc(v.cobrador))}
       ${fila("Fecha", esc(fechaES(v.fecha)) + (d === null ? "" : ` <span class="meta">(en ${nDias(d)})</span>`))}${fila("Enviada", v.enviada ? esc(fechaES(v.enviada)) : faltaEnviar(v) ? `<span class="meta">Aún no: Vinted da 5 días laborables</span>` : "")}
       ${fila("Dinero", !si ? "Por llegar" : v.llegado ? `Llegó el ${esc(fechaES(v.llegado))}` : "Llegado")}</dl>
-      <p class="meta">${si ? `Lo que da ${esc(v.cobrador)} (toca para marcar)` : `Lo que dará ${esc(v.cobrador)} cuando llegue`}</p>${pagos(v.cobrador, v.pagos, "pv", (m) => `A ${m} ${eur(cuarto(neto(v)))}`)}`);
+      <p class="meta">${si ? `Lo que da ${esc(v.cobrador)} (toca para marcar)` : `Lo que dará ${esc(v.cobrador)} cuando llegue`}</p>${pagos(v.cobrador, v.pagos, "pv", (m) => `A ${m} ${eur(parteDe(c, neto(v)))}`)}`);
   } else {
     const e = +c.objetivo ? estimado(c, c.objetivo) : c.reventa ? [c.reventa[0] - coste(c) - ENVIO, c.reventa[1] - coste(c) - ENVIO] : null;
     const parada = d !== null && d >= DIAS_PARADA;
@@ -1172,7 +1195,7 @@ function pintarCompras() {
   const est = estimadoStock(stock);
   const kpis = (l) => l.map(([b, s]) => `<div class="kpi"><b class="num">${b}</b><span>${s}</span></div>`).join("");
   $("kpis").innerHTML = kpis([
-    [sg(ben), `Ganado · ${sg(ben / 4)} cada uno`],
+    [sg(ben), `Ganado · ${textoPartes(partesDe(cobradas, beneficioDe))}`],
     [stock.length ? `${entero(est[0])} a ${entero(est[1])} €` : "—", `Estimado · ${stock.length} sin vender`],
   ]);
   $("kpis-mas").innerHTML = kpis([
@@ -1326,9 +1349,25 @@ function textoError(e, normal) {
   return normal;
 }
 
+// «¿Quién compra?»: casillas con los socios. El que la paga tiene que ser uno de ellos.
+const casillasSocios = (sel, bloq) => `<fieldset class="socios" id="socios"${bloq ? " disabled" : ""}><legend>¿Quién compra? <span class="meta">${bloq
+  ? "(ya está vendida: no se puede cambiar)" : "(entre quiénes se reparte)"}</span></legend>${M.map((m) => `<label><input type="checkbox" value="${m}" ${sel.includes(m) ? "checked" : ""}> ${m}</label>`).join("")}
+  <button type="button" class="ghost" id="socios-todos">Los ${M.length}</button></fieldset>`;
+const sociosMarcados = () => [...document.querySelectorAll("#socios input:checked")].map((i) => i.value);
+// rehace «Lo pagó» con los marcados y llama a cambio() al tocar algo
+function atarSocios(idSel, cambio) {
+  const pon = () => {
+    const l = sociosMarcados(), sel = $(idSel), antes = sel.value;
+    sel.innerHTML = (l.length ? l : M).map((m) => `<option ${m === antes || (!l.includes(antes) && m === (l.includes(yo) ? yo : l[0])) ? "selected" : ""}>${m}</option>`).join("");
+    cambio?.();
+  };
+  $("socios").onchange = pon;
+  $("socios-todos").onclick = () => { document.querySelectorAll("#socios input").forEach((i) => i.checked = true); pon(); };
+  pon();
+}
 function dlgCompra(c, p, cat) {
   limpiarDlg();
-  const z = c ? esZ(c) : cat === "zapatillas";
+  const z = c ? esZ(c) : cat === "zapatillas"; let nC = c ? nS(c) : M.length;
   const x = c || (z ? {prenda: "", marca: "Adidas", talla: "42", url: "", precio: "", gastos: 0, comprador: yo, fecha: hoy()}
     : {prenda: p?.titulo || "", marca: p?.marca || MARCAS[0][0], talla: p?.talla || "M", tipo: p?.tipo || "", url: p?.url || "", precio: p?.total ?? "", gastos: 0, comprador: yo, fecha: hoy()});
   const marcas = z ? MARCAS_Z : MARCAS, tallas = z ? TALLAS_Z : ["XS",...TALLAS,"XXL"];
@@ -1340,7 +1379,8 @@ function dlgCompra(c, p, cat) {
     ${z ? "" : `<label>Tipo de prenda<select id="c-tipo"><option value="">— elige —</option>${TIPOS_R.map(([v, n]) => `<option value="${v}" ${v === (x.tipo || adivinaTipo(x.prenda)) ? "selected" : ""}>${n}</option>`).join("")}</select></label>`}
     <div class="two"><label>Pagado (€)<input id="c-precio" type="number" step="0.01" min="0" required value="${esc(x.precio)}"></label>
     <label>Gastos extra (€)<input id="c-gastos" type="number" step="0.01" min="0" value="${esc(x.gastos || 0)}"></label></div>
-    <div class="two"><label>Lo pagó<select id="c-comprador">${M.map((m) => `<option ${m === x.comprador ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+    ${casillasSocios(c ? sociosDe(c) : M, !!c?.venta)}
+    <div class="two"><label>Lo pagó<select id="c-comprador">${(c ? sociosDe(c) : M).map((m) => `<option ${m === x.comprador ? "selected" : ""}>${m}</option>`).join("")}</select></label>
     <label>Fecha<input id="c-fecha" type="date" value="${esc(x.fecha)}"></label></div>
     ${z ? "" : `<div class="est" id="c-est"></div>`}
     <label>${z ? "Dónde la compramos (enlace)" : "Enlace del anuncio"}<input id="c-url" type="url" value="${esc(x.url)}" placeholder="https://…"></label>
@@ -1357,8 +1397,9 @@ function dlgCompra(c, p, cat) {
     if (!reventaCalc) { $("c-est").textContent = "Aún no hay suficientes anuncios de esta marca y tipo para estimar la reventa."; return; }
     const lo = reventaCalc[0] - pagado - ENVIO, hi = reventaCalc[1] - pagado - ENVIO;
     $("c-est").innerHTML = `Reventa estimada <b>${eur(reventaCalc[0])} – ${eur(reventaCalc[1])}</b>` + (pagado
-      ? ` · beneficio estimado <b class="${hi >= 0 ? "pos" : "neg"}">${sg(lo)} a ${sg(hi)}</b> (${sg(lo / 4)} a ${sg(hi / 4)} cada uno)` : "");
+      ? ` · beneficio estimado <b class="${hi >= 0 ? "pos" : "neg"}">${sg(lo)} a ${sg(hi)}</b> (${sg(lo / nC)} a ${sg(hi / nC)} cada uno)` : "");
   };
+  atarSocios("c-comprador", () => { nC = sociosMarcados().length || 1; calcEst(); });
   if (!z) {
     $("c-prenda").addEventListener("input", () => { if (!$("c-tipo").dataset.toc) { const t = adivinaTipo($("c-prenda").value); if (t) $("c-tipo").value = t; } calcEst(); });
     $("c-tipo").onchange = () => { $("c-tipo").dataset.toc = 1; calcEst(); };
@@ -1377,6 +1418,9 @@ function dlgCompra(c, p, cat) {
       cat: z ? "zapatillas" : "ropa"};
     if (!z) { d.tipo = $("c-tipo").value || ""; if (reventaCalc) d.reventa = reventaCalc; else if (!p?.reventa && !c?.reventa) d.reventa = null; }
     if (!d.prenda) return;
+    const socios = c?.venta ? sociosDe(c) : sociosMarcados();
+    if (!socios.length) return aviso("Marca quién compra.");
+    if (!c?.venta) d.socios = M.filter((m) => socios.includes(m));
     const archivo = $("c-foto").files?.[0];
     $("dlg").close();
     if (!db) return aviso("Sin conexión con la base de datos compartida.");
@@ -1387,11 +1431,11 @@ function dlgCompra(c, p, cat) {
       if (c) {
         // los pagos se toman de lo guardado ahora (alguien puede haber marcado un pago mientras editabas)
         await db.collection("compras").doc(c.id).update((ahora) => ({...d,
-          pagos: Object.fromEntries(M.filter((m) => m !== d.comprador).map((m) => [m, d.comprador === ahora.comprador ? !!ahora.pagos?.[m] : false]))}));
+          pagos: Object.fromEntries(sociosDe(d.socios ? d : ahora).filter((m) => m !== d.comprador).map((m) => [m, d.comprador === ahora.comprador ? !!ahora.pagos?.[m] : false]))}));
       } else {
         await db.collection("compras").add({...d, foto: d.foto || p?.foto || "", reventa: d.reventa || p?.reventa || null, creado: Date.now(), venta: null,
           oferta_id: p?.id ? String(p.id) : "",  // así la oferta sale como «ya comprada» para los demás
-          pagos: Object.fromEntries(M.filter((m) => m !== d.comprador).map((m) => [m, false]))});
+          pagos: Object.fromEntries(d.socios.filter((m) => m !== d.comprador).map((m) => [m, false]))});
         aviso("Compra apuntada"); location.hash = "#compras";
       }
     } catch (er) { aviso(textoError(er, "No se pudo guardar.")); }
@@ -1418,6 +1462,7 @@ function dlgPedido() {
     <button type="button" id="p-mas">＋ Añadir otro par</button>
     <div class="two"><label>Gastos del pedido (€)<input id="p-gastos" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
     <label>Lo pagó<select id="p-comprador">${M.map((m) => `<option ${m === yo ? "selected" : ""}>${m}</option>`).join("")}</select></label></div>
+    ${casillasSocios(M)}
     <label>Fecha<input id="p-fecha" type="date" value="${hoy()}"></label>
     <div class="est" id="p-est"></div>
     <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="p-no">Cancelar</button><button class="pri">Guardar pedido</button></div>`;
@@ -1426,24 +1471,25 @@ function dlgPedido() {
   const filas = () => [...$("p-lineas").querySelectorAll(".linea")];
   const calc = () => {
     const ls = filas(), g = +$("p-gastos").value || 0, total = ls.reduce((s, l) => s + (+l.querySelector(".p-precio").value || 0), 0);
-    $("p-est").innerHTML = `${ls.length} par${ls.length === 1 ? "" : "es"} · total <b>${eur(total + g)}</b> (${eur(g)} de gastos: ${eur(ls.length ? g / ls.length : 0)} por par) · ${eur((total + g) / 4)} cada uno`;
+    $("p-est").innerHTML = `${ls.length} par${ls.length === 1 ? "" : "es"} · total <b>${eur(total + g)}</b> (${eur(g)} de gastos: ${eur(ls.length ? g / ls.length : 0)} por par) · ${eur((total + g) / (sociosMarcados().length || 1))} cada uno`;
   };
   $("p-mas").onclick = () => { $("p-lineas").insertAdjacentHTML("beforeend", linea(n++)); calc(); };
   $("p-lineas").onclick = (e) => { const b = e.target.closest(".quitar"); if (b && filas().length > 1) { b.closest(".linea").remove(); calc(); } };
-  $("fm").oninput = calc; calc();
+  $("fm").oninput = calc; atarSocios("p-comprador", calc);
   $("p-no").onclick = () => $("dlg").close();
   $("fm").onsubmit = async (e) => {
     e.preventDefault();
     const ls = filas(), g = +$("p-gastos").value || 0, porPar = ls.length ? Math.floor(g / ls.length * 100) / 100 : 0;
     // los céntimos que sobran al repartir van al primer par, para que la suma sea exactamente lo que costó el pedido
     const resto = Math.round((g - porPar * ls.length) * 100) / 100;
-    const comprador = $("p-comprador").value, fecha = $("p-fecha").value || hoy(), ahora = Date.now();
+    const comprador = $("p-comprador").value, fecha = $("p-fecha").value || hoy(), ahora = Date.now(), socios = sociosMarcados();
+    if (!socios.length) return aviso("Marca quién compra.");
     const pedido = {id: "p" + ahora.toString(36), nombre: $("p-nombre").value.trim() || "Pedido " + fechaES(fecha), pares: ls.length};
     const lista = ls.map((l, i) => ({
       prenda: l.querySelector(".p-mod").value.trim(), marca: l.querySelector(".p-marca").value, talla: l.querySelector(".p-talla").value,
       precio: +l.querySelector(".p-precio").value || 0, gastos: i === 0 ? Math.round((porPar + resto) * 100) / 100 : porPar, comprador, fecha, url: enlace($("p-url").value.trim()),
-      cat: "zapatillas", pedido, foto: "", reventa: null, creado: ahora + i, venta: null,
-      pagos: Object.fromEntries(M.filter((m) => m !== comprador).map((m) => [m, false])),
+      cat: "zapatillas", pedido, foto: "", reventa: null, creado: ahora + i, venta: null, socios,
+      pagos: Object.fromEntries(socios.filter((m) => m !== comprador).map((m) => [m, false])),
     }));
     if (lista.some((x) => !x.prenda)) return;
     $("dlg").close();
@@ -1550,7 +1596,7 @@ function dlgAnuncio(c) {
     const p = +$("a-precio").value;
     if (!p) { $("a-est").textContent = "Pon el precio de venta para ver el beneficio estimado."; return; }
     const [lo, hi] = estimado(c, p);
-    $("a-est").innerHTML = `Beneficio estimado: <b class="${lo + MARGEN >= 0 ? "pos" : "neg"}">${sg(lo)} a ${sg(hi)}</b> (±${MARGEN} € sobre ${eur(p)} − ${eur(coste(c))}) · ${sg(lo / 4)} a ${sg(hi / 4)} cada uno`;
+    $("a-est").innerHTML = `Beneficio estimado: <b class="${lo + MARGEN >= 0 ? "pos" : "neg"}">${sg(lo)} a ${sg(hi)}</b> (±${MARGEN} € sobre ${eur(p)} − ${eur(coste(c))}) · ${sg(lo / nS(c))} a ${sg(hi / nS(c))} cada uno`;
   };
   // precio sugerido: botones que rellenan el precio (cada uno se gana 5 € o 10 €, sin perder dinero, o lo que dice el mercado)
   const s = preciosSugeridos(c);
@@ -1588,12 +1634,12 @@ function dlgVenta(c, pre = {}) {
       <label class="row" style="gap:6px"><input type="radio" name="cambio" value="si" ${cambio ? "checked" : ""}> Sí, cambió</label></div>` : ""}
     ${pre.precio ? `<p class="meta" style="margin:0">En Vinted se vendió por <b>${eur(pre.precio)}</b>. Si aceptasteis una oferta, pon el precio final.</p>` : ""}
     <label id="v-plab" ${subido && !cambio ? "hidden" : ""}>Precio real de venta (€)<input id="v-precio" type="number" step="0.01" min="0" ${subido && !cambio ? "" : "required"} value="${pre.precio && (cambio || !subido) ? pre.precio : ""}"></label>
-    <div class="two"><label>Lo cobra<select id="v-cob">${M.map((m) => `<option ${m === (pre.cobrador || yo) ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+    <div class="two"><label>Lo cobra<select id="v-cob">${sociosDe(c).map((m) => `<option ${m === (pre.cobrador || yo) ? "selected" : ""}>${m}</option>`).join("")}</select></label>
     <label>Fecha<input id="v-fecha" type="date" value="${hoy()}"></label></div>
     <label>Gastos de la venta (€)<input id="v-gastos" type="number" step="0.01" min="0" value="0" inputmode="decimal"></label>
     <p class="meta" style="margin:0">Envío que pagáis vosotros, embalaje, comisión… Se restan antes de repartir.</p>
     <div class="est" id="v-est"></div>
-    <p class="meta" style="margin:0">Quien cobra debe un cuarto de lo que queda (venta − gastos) a cada uno de los otros tres, cuando le llegue el dinero.</p>
+    <p class="meta" style="margin:0">Lo que queda (venta − gastos) se reparte entre ${nS(c)}: quien cobra da su parte a cada uno de los otros ${nS(c) - 1} cuando le llegue el dinero.</p>
     <label class="row" style="gap:8px;flex-wrap:nowrap"><input id="v-llegado" type="checkbox" style="width:20px;height:20px;min-height:0;flex:none"> El dinero ya ha llegado (Vinted lo da cuando el comprador la recibe)</label>
     <p class="meta" id="v-dac7" style="margin:0"></p>
     <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="v-no">Cancelar</button><button class="pri">Guardar</button></div>`;
@@ -1604,7 +1650,7 @@ function dlgVenta(c, pre = {}) {
   };
   const calc = () => {
     const p = precioFinal(), b = p - (+$("v-gastos").value || 0) - coste(c);
-    $("v-est").innerHTML = p ? `Beneficio real: <b class="${b >= 0 ? "pos" : "neg"}">${sg(b)}</b> (${sg(b / 4)} cada uno)` : "Pon el precio por el que se vendió.";
+    $("v-est").innerHTML = p ? `Beneficio real: <b class="${b >= 0 ? "pos" : "neg"}">${sg(b)}</b> (${sg(b / nS(c))} cada uno)` : "Pon el precio por el que se vendió.";
   };
   $("v-gastos").oninput = calc;
   $("fm").querySelectorAll("input[name=cambio]").forEach((r) => r.onchange = () => {
@@ -1627,7 +1673,7 @@ function dlgVenta(c, pre = {}) {
     const precio = precioFinal(); if (!precio) return;
     const cob = $("v-cob").value; $("dlg").close();
     guardar(c.id, {venta: {precio, gastos: +$("v-gastos").value || 0, precio_subido: subido || null, cobrador: cob, fecha: $("v-fecha").value || hoy(), llegado: $("v-llegado").checked ? hoy() : null,
-      pagos: Object.fromEntries(M.filter((m) => m !== cob).map((m) => [m, false]))}}, `Vendida por ${eur(precio)}`);
+      pagos: Object.fromEntries(sociosDe(c).filter((m) => m !== cob).map((m) => [m, false]))}}, `Vendida por ${eur(precio)}`);
   };
 }
 
@@ -1642,9 +1688,9 @@ function partidas() {
     l.push({...(n > 0 ? {de, a, n} : {de: a, a: de, n: -n}), c, tipo, m, k: `${tipo}:${c.id}:${m}`});
   };
   for (const c of compras) {
-    for (const m of M) if (m !== c.comprador && !c.pagos?.[m]) poner(c, "c", m, c.comprador, cuarto(coste(c)), m);
+    for (const m of sociosDe(c)) if (m !== c.comprador && !c.pagos?.[m]) poner(c, "c", m, c.comprador, parteDe(c, coste(c)), m);
     const v = c.venta;
-    if (v && haLlegado(v)) for (const m of M) if (m !== v.cobrador && !v.pagos?.[m]) poner(c, "v", v.cobrador, m, cuarto(neto(v)), m);
+    if (v && haLlegado(v)) for (const m of sociosDe(c)) if (m !== v.cobrador && !v.pagos?.[m]) poner(c, "v", v.cobrador, m, parteDe(c, neto(v)), m);
   }
   return l;
 }
@@ -1727,9 +1773,9 @@ function pintarDinero() {
   const ver = todasCerradas ? cerradas : cerradas.slice(0, CERRADAS);
   $("cerradas").innerHTML = !cerradas.length ? `<div class="empty">Cuando marquéis que ha llegado el dinero de una venta, aparecerá aquí.</div>`
     : `<div class="debt par"><div class="cab"><span class="arrow">Dinero llegado</span><b class="num">${eur(suma(cerradas))}</b><span class="meta">${nVentas(cerradas.length)}</span></div>
-      <div class="partidas">${ver.map((c) => { const v = c.venta, faltan = sinRepartir(v), b = beneficioDe(c);
+      <div class="partidas">${ver.map((c) => { const v = c.venta, faltan = sinRepartir(v, c), b = beneficioDe(c);
         return `<details class="cerrada" data-cer="${esc(c.id)}"${cerradasAbiertas.has(c.id) ? " open" : ""}><summary><span class="que">${nombrePrenda(c)}</span><b class="num">${eur(neto(v))}</b><span title="${faltan.length ? "Falta repartir" : "Repartido"}">${faltan.length ? "⏳" : "✅"}</span></summary>
-          <div class="meta">La cobró ${esc(v.cobrador)} · vendida el ${esc(fechaES(v.fecha))}${v.llegado ? ` · llegó el ${esc(fechaES(v.llegado))}` : ""}${gastos(v)}<br>Beneficio ${sg(b)} · ${faltan.length ? `falta dar su parte (${eur(cuarto(neto(v)))}) a ${esc(yJunto(faltan))}` : "reparto hecho"}</div>
+          <div class="meta">La cobró ${esc(v.cobrador)} · vendida el ${esc(fechaES(v.fecha))}${v.llegado ? ` · llegó el ${esc(fechaES(v.llegado))}` : ""}${gastos(v)}<br>Beneficio ${sg(b)} · ${faltan.length ? `falta dar su parte (${eur(parteDe(c, neto(v)))}) a ${esc(yJunto(faltan))}` : "reparto hecho"}</div>
           <button type="button" class="ghost" data-llego="${esc(c.id)}">Aún no ha llegado</button></details>`; }).join("")}</div>
       ${ver.length < cerradas.length ? `<button type="button" class="ghost" id="cer-mas">Ver las ${cerradas.length} ventas</button>` : ""}</div>`;
   if ($("cer-mas")) $("cer-mas").onclick = () => { todasCerradas = true; pintarDinero(); };
@@ -1748,14 +1794,14 @@ $("dinero").onclick = $("cerradas").onclick = (e) => {
 function pintarHistorial() {
   const l = []; let sinFecha = 0;
   for (const c of compras) {
-    for (const m of M) if (m !== c.comprador && c.pagos?.[m]) {
+    for (const m of sociosDe(c)) if (m !== c.comprador && c.pagos?.[m]) {
       const f = c.pagos_fecha?.[m]; if (!f) { sinFecha++; continue; }
-      l.push({f, de: m, a: c.comprador, n: cuarto(coste(c)), que: `su parte de la compra de ${c.prenda}`});
+      l.push({f, de: m, a: c.comprador, n: parteDe(c, coste(c)), que: `su parte de la compra de ${c.prenda}`});
     }
     const v = c.venta;
-    if (v) for (const m of M) if (m !== v.cobrador && v.pagos?.[m]) {
+    if (v) for (const m of sociosDe(c)) if (m !== v.cobrador && v.pagos?.[m]) {
       const f = v.pagos_fecha?.[m]; if (!f) { sinFecha++; continue; }
-      l.push({f, de: v.cobrador, a: m, n: cuarto(neto(v)), que: `su parte de la venta de ${c.prenda}`});
+      l.push({f, de: v.cobrador, a: m, n: parteDe(c, neto(v)), que: `su parte de la venta de ${c.prenda}`});
     }
   }
   l.sort((a, b) => b.f.localeCompare(a.f));
@@ -1790,11 +1836,11 @@ function agrupar(lista, clave) {
 }
 function resumenMeses() {
   const g = new Map();
-  const de = (k) => g.get(k) || g.set(k, {mes: k, compras: 0, invertido: 0, ventas: 0, cobrado: 0, gastos_venta: 0, beneficio: 0}).get(k);
+  const de = (k) => g.get(k) || g.set(k, {mes: k, compras: 0, invertido: 0, ventas: 0, cobrado: 0, gastos_venta: 0, beneficio: 0, partes: Object.fromEntries(M.map((m) => [m, 0]))}).get(k);
   for (const c of compras) {
     const k = mesDe(c.fecha); if (k) { const x = de(k); x.compras++; x.invertido += coste(c); }
     const v = c.venta, kv = v && mesDe(v.llegado || v.fecha);  // la ganancia cuenta en el mes en que llega el dinero
-    if (kv && haLlegado(v)) { const x = de(kv); x.ventas++; x.cobrado += +v.precio || 0; x.gastos_venta += +v.gastos || 0; x.beneficio += beneficioDe(c); }
+    if (kv && haLlegado(v)) { const x = de(kv); x.ventas++; x.cobrado += +v.precio || 0; x.gastos_venta += +v.gastos || 0; x.beneficio += beneficioDe(c); for (const m of sociosDe(c)) x.partes[m] += beneficioDe(c) / nS(c); }
   }
   return [...g.values()].sort((a, b) => a.mes.localeCompare(b.mes));
 }
@@ -1837,45 +1883,47 @@ function pintarResultados() {
   const ben = vend.reduce((s, c) => s + beneficioDe(c), 0), invV = vend.reduce((s, c) => s + coste(c), 0);
   const ds = vendidas.map((c) => dias(c.fecha, c.venta.fecha)).filter((d) => d !== null);
   const parados = compras.filter((c) => !c.venta && (dias(c.fecha) ?? 0) >= DIAS_PARADA).length;
-  const mesAct = hoy().slice(0, 7), benMes = resumenMeses().find((x) => x.mes === mesAct)?.beneficio || 0;
+  const mesAct = hoy().slice(0, 7), xMes = resumenMeses().find((x) => x.mes === mesAct), benMes = xMes?.beneficio || 0;
+  const pBen = partesDe(vend, beneficioDe), igual = new Set(M.map((m) => Math.round(pBen[m] * 100))).size === 1;
   const cl = (n) => n >= 0 ? "pos" : "neg";
-  // ganancias: el total del grupo, lo de cada uno (los cuatro lo mismo) y de dónde sale
+  // ganancias: el total del grupo, lo de cada uno y de dónde sale
   const vendidoPor = vend.reduce((s, c) => s + (+c.venta.precio || 0), 0), gastosV = vend.reduce((s, c) => s + (+c.venta.gastos || 0), 0);
   const stock = compras.filter((c) => !c.venta), enStock = stock.reduce((s, c) => s + coste(c), 0);
   const est = estimadoStock(stock), conDatos = stock.filter((c) => +c.objetivo || c.reventa).length;
   $("r-ganancias").innerHTML = `<h2>💰 Lo que hemos ganado</h2>
     <div class="kpis hero">
-      <div class="kpi"><b class="${cl(ben)}">${sg(ben)}</b><span>Entre los cuatro</span></div>
-      <div class="kpi"><b class="${cl(ben)}">${sg(ben / 4)}</b><span>Cada uno</span></div>
-      <div class="kpi"><b class="${cl(benMes)}">${sg(benMes)}</b><span>Este mes · ${sg(benMes / 4)} cada uno</span></div>
+      <div class="kpi"><b class="${cl(ben)}">${sg(ben)}</b><span>Entre todos</span></div>
+      <div class="kpi"><b class="${cl(igual ? pBen[M[0]] : pBen[yo] || 0)}">${sg(igual ? pBen[M[0]] : pBen[yo] || 0)}</b><span>${igual ? "Cada uno" : M.includes(yo) ? "Tu parte" : "Cada uno"}</span></div>
+      <div class="kpi"><b class="${cl(benMes)}">${sg(benMes)}</b><span>Este mes${xMes ? " · " + textoPartes(xMes.partes) : ""}</span></div>
     </div>
     ${porLlegar.length ? `<p class="meta" style="margin:0">⏳ Falta por contar ${nVentas(porLlegar.length)}: el dinero aún no ha llegado.</p>` : ""}
     ${info("ganancias", `<p>Solo cuentan las ventas cuyo dinero ha llegado. Cuando marquéis que llega el de una venta, se suma sola.</p><p>${vend.length ? `Sale de ${vend.length} venta${vend.length === 1 ? "" : "s"}: vendidas por ${eur(vendidoPor)} − ${eur(gastosV)} de gastos de venta − ${eur(invV)} que costaron = <b class="${cl(ben)}">${sg(ben)}</b>.`
       : vendidas.length ? "Todavía no ha llegado el dinero de ninguna venta." : "Todavía no habéis vendido nada: la ganancia empieza a contar con la primera venta."}</p>
-      ${stock.length ? `<p>Aún quedan ${stock.length} sin vender, que costaron ${eur(enStock)} (${eur(enStock / 4)} cada uno). Ese dinero vuelve cuando se vendan${conDatos
-      ? `; con el precio puesto o el de mercado de ${conDatos === stock.length ? "todas" : `${conDatos} de ellas`}, se ganaría entre ${sg(est[0])} y ${sg(est[1])} más (${sg(est[0] / 4)} a ${sg(est[1] / 4)} cada uno)` : ""}.</p>` : ""}`)}`;
+      ${stock.length ? `<p>Aún quedan ${stock.length} sin vender, que costaron ${eur(enStock)} (${textoPartes(partesDe(stock, coste), eur)}). Ese dinero vuelve cuando se vendan${conDatos
+      ? `; con el precio puesto o el de mercado de ${conDatos === stock.length ? "todas" : `${conDatos} de ellas`}, se ganaría entre ${sg(est[0])} y ${sg(est[1])} más (${textoPartes(partesDe(stock, (c) => estimadoStock([c])[0]))} a ${textoPartes(partesDe(stock, (c) => estimadoStock([c])[1]))})` : ""}.</p>` : ""}`)}`;
   $("r-kpis").innerHTML = [
     [invV ? pct(ben / invV * 100) : "—", "Rentabilidad", ""],
     [ds.length ? Math.round(ds.reduce((s, d) => s + d, 0) / ds.length) + " días" : "—", "De media en vender", ""],
     [String(parados), `Llevan ${DIAS_PARADA} días o más sin vender`, parados ? "neg" : ""],
   ].map(([v, t, c]) => `<div class="kpi"><b class="${c}">${v}</b><span>${t}</span></div>`).join("");
   // por mes: los últimos 12 meses con ventas o compras
-  barras("r-meses", resumenMeses().filter((x) => x.ventas).slice(-12).map((x) => ({lab: NOMBRE_MES(x.mes), v: x.beneficio, t: `${x.ventas} vendida${x.ventas === 1 ? "" : "s"}`})),
-    (r) => `${sg(r.v)} <span class="meta">· ${sg(r.v / 4)} cada uno · ${esc(r.t)}</span>`);
+  barras("r-meses", resumenMeses().filter((x) => x.ventas).slice(-12).map((x) => ({lab: NOMBRE_MES(x.mes), v: x.beneficio, p: x.partes, t: `${x.ventas} vendida${x.ventas === 1 ? "" : "s"}`})),
+    (r) => `${sg(r.v)} <span class="meta">· ${esc(textoPartes(r.p))} · ${esc(r.t)}</span>`);
   const conRent = (r) => `${sg(r.v)} <span class="meta">· ${r.inv ? pct(r.v / r.inv * 100) : "—"} · ${r.n} vend.</span>`;
   barras("r-marcas", agrupar(vend, (c) => c.marca || "Sin marca").sort((a, b) => b.ben - a.ben).map((x) => ({lab: x.k, v: x.ben, inv: x.inv, n: x.n})), conRent);
   barras("r-tipos", agrupar(vend, (c) => esZ(c) ? "👟 Zapatillas" : NOMBRE_TIPO[c.tipo || adivinaTipo(c.prenda)] || "Otras prendas")
     .sort((a, b) => b.ben - a.ben).map((x) => ({lab: x.k, v: x.ben, inv: x.inv, n: x.n})), conRent);
   barras("r-dias", agrupar(vendidas, (c) => c.marca || "Sin marca").filter((x) => x.nd).map((x) => ({lab: x.k, v: x.dias / x.nd, n: x.nd}))
     .sort((a, b) => a.v - b.v), (r) => `${Math.round(r.v)} días <span class="meta">· ${r.n} vend.</span>`);
-  // cada persona: por qué manos ha pasado el dinero (la ganancia es la misma para los cuatro y está arriba).
+  // cada persona: por qué manos ha pasado el dinero (la ganancia de cada uno está arriba).
   // «Pendiente» sale de deudas(), lo mismo que en Cuentas.
   const saldo = Object.fromEntries(M.map((m) => [m, 0]));
   deudas().forEach((x) => { saldo[x.de] -= x.n; saldo[x.a] += x.n; });
   const enCurso = enStock + porLlegar.reduce((s, c) => s + coste(c), 0);  // comprado y aún sin recuperar
-  const enPaz = (ben - enCurso) / 4;  // dinero llegado de ventas − todo lo comprado, entre cuatro
-  $("r-personas-nota").innerHTML = `Los cuatro ganáis lo mismo (<b class="${cl(ben)}">${sg(ben / 4)}</b> cada uno). Esta tabla no es la ganancia: dice quién ha pagado al comprar, quién ha recibido el dinero al vender y lo que le falta a cada uno para quedar en paz (lo mismo que en Cuentas).`
-    + (enCurso ? ` Al quedar en paz, cada uno llevaría ${sg(enPaz)}: la ganancia menos su parte de lo que aún no se ha vendido o cobrado (${eur(enCurso / 4)}).` : "");
+  const enCursoL = [...stock, ...porLlegar], pCurso = partesDe(enCursoL, coste);
+  const enPaz = Object.fromEntries(M.map((m) => [m, pBen[m] - pCurso[m]]));  // su ganancia − su parte de lo que aún no ha vuelto
+  $("r-personas-nota").innerHTML = `Lo que gana cada uno: <b>${esc(textoPartes(pBen))}</b>. Esta tabla no es la ganancia: dice quién ha pagado al comprar, quién ha recibido el dinero al vender y lo que le falta a cada uno para quedar en paz (lo mismo que en Cuentas).`
+    + (enCurso ? ` Al quedar en paz, llevaríais ${esc(textoPartes(enPaz))}: la ganancia menos la parte de cada uno de lo que aún no se ha vendido o cobrado (${esc(textoPartes(pCurso, eur))}).` : "");
   $("r-personas").innerHTML = `<table class="tabla"><thead><tr><th>Quién</th><th class="n">Pagó</th><th class="n">Recibió</th><th class="n">Pendiente</th></tr></thead><tbody>${M.map((m) => {
     const pago = compras.filter((c) => c.comprador === m).reduce((s, c) => s + coste(c), 0);
     const recibio = vend.filter((c) => c.venta.cobrador === m && haLlegado(c.venta)).reduce((s, c) => s + neto(c.venta), 0);
@@ -1894,17 +1942,17 @@ function descargar(nombre, cab, filas) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 $("exp-compras").onclick = () => descargar(`chollos-compras-${hoy()}.csv`,
-  ["Fecha compra", "Categoría", "Prenda", "Marca", "Talla", "Compró", "Precio", "Gastos", "Coste", "Estado", "Precio puesto", "Fecha venta", "Vendida por", "Gastos venta", "Cobró", "Beneficio", "Por persona", "Días hasta vender", "Pedido", "Dinero de la venta"],
+  ["Fecha compra", "Categoría", "Prenda", "Marca", "Talla", "Compró", "Precio", "Gastos", "Coste", "Estado", "Precio puesto", "Fecha venta", "Vendida por", "Gastos venta", "Cobró", "Beneficio", "Por persona", "Días hasta vender", "Pedido", "Dinero de la venta", "Se reparte entre"],
   [...compras].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map((c) => {
     const v = c.venta, b = beneficioDe(c);
     return [fechaES(c.fecha), esZ(c) ? "Zapatillas" : "Ropa", c.prenda, c.marca, c.talla || "", c.comprador, +c.precio || 0, +c.gastos || 0, coste(c),
       {vendida: "Vendida", en_venta: "En venta", sin_poner: "Sin poner a la venta"}[estadoDe(c)], +c.objetivo || "", v ? fechaES(v.fecha) : "",
-      v ? +v.precio || 0 : "", v ? +v.gastos || 0 : "", v?.cobrador || "", b ?? "", b === null ? "" : b / 4, v ? dias(c.fecha, v.fecha) ?? "" : "", c.pedido?.nombre || "",
-      !v ? "" : !haLlegado(v) ? "Por llegar" : v.llegado ? `Llegó el ${fechaES(v.llegado)}` : "Llegado"];
+      v ? +v.precio || 0 : "", v ? +v.gastos || 0 : "", v?.cobrador || "", b ?? "", b === null ? "" : b / nS(c), v ? dias(c.fecha, v.fecha) ?? "" : "", c.pedido?.nombre || "",
+      !v ? "" : !haLlegado(v) ? "Por llegar" : v.llegado ? `Llegó el ${fechaES(v.llegado)}` : "Llegado", sociosDe(c).join(", ")];
   }));
 $("exp-meses").onclick = () => descargar(`chollos-meses-${hoy()}.csv`,
-  ["Mes", "Compras", "Invertido", "Ventas", "Vendido por", "Gastos de venta", "Beneficio", "Por persona"],
-  resumenMeses().map((x) => [x.mes.slice(5) + "/" + x.mes.slice(0, 4), x.compras, x.invertido, x.ventas, x.cobrado, x.gastos_venta, x.beneficio, x.beneficio / 4]));
+  ["Mes", "Compras", "Invertido", "Ventas", "Vendido por", "Gastos de venta", "Beneficio", ...M],
+  resumenMeses().map((x) => [x.mes.slice(5) + "/" + x.mes.slice(0, 4), x.compras, x.invertido, x.ventas, x.cobrado, x.gastos_venta, x.beneficio, ...M.map((m) => x.partes[m])]));
 $("deudas").addEventListener("toggle", (e) => { const k = e.target.dataset?.par; if (k) paresAbiertos.set(k, e.target.open); }, true);
 $("deudas").onchange = (e) => {
   const k = e.target.dataset?.kp; if (!k) return;
